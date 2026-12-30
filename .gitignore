@@ -10,5 +10,5 @@ web/_*
 *.blend
 .wrangler/
 __pycache__/
-roblox/*.rbxlx
+roblox/*.rbxlx*
 roblox/hecho/
