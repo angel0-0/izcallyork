@@ -16,6 +16,6 @@ export function orillas(P, N, I, zona, ang = 30, W = .016) {
 export const TRAZO = /* glsl */`#include <color_fragment>
 { float px=max(length(dFdx(vLo)),length(dFdy(vLo)))+1e-6, le=1.-smoothstep(.012,.05,px), a=ru(vLo.xy*6.+vLo.z*4.3), b=ru(vLo.zy*19.+vLo.x*13.), c=ru(vLo.xz*46.+vLo.y*37.); int o=int(vO.w+.5), z=int(vK+.5); vec3 t=vec3(o%3,(o/3)%3,o/9);
   vec3 dt=mix(vec3(9.),vO.xyz,step(.5,t)*step(t,vec3(1.5))), db=mix(vec3(9.),vO.xyz,step(1.5,t)); float d1=min(min(dt.x,dt.y),dt.z), d2=min(min(db.x,db.y),db.z);
-  if(z<2) diffuseColor.rgb*=mix(1.,mix(.84,1.10,smoothstep(.30,.70,a))*mix(.94,1.05,step(.5,b)),le);
+  if(z<2) diffuseColor.rgb*=mix(1.,mix(.80,1.,smoothstep(.30,.70,a))*mix(.94,1.02,step(.5,b)),le);
   float g=max(.004+.011*b,px*.75), ti=(1.-smoothstep(g-px*.6,g+px*.6,d1))*(1.-.75*smoothstep(.02,.07,px)), h=max(.003+.007*c,px*.6), br=(1.-smoothstep(h-px*.6,h+px*.6,d2))*smoothstep(.34,.46,b+.22*(a-.5))*le;
   float f=1.-vFan; diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.35+.15,vec3(1.)),br*.8*f); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.012,.02),ti*.94*f); emi*=1.-ti*.9*f; }`;
