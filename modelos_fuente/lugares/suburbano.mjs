@@ -10,7 +10,7 @@ function estacion({ id, nombre, corto, eje, ladoB, edif, puente, hv, visto, apro
   L.sesga(inc, () => { L.g('anden'); const N = Math.round(LA / 12), D = LA / N;
     for (let i = 0; i < N; i++) { const a = i * D, b = a + D; L.lados('concreto_claro', R(a, -BA, b, BA), -.6, HA); L.plano('mosaico', R(a, -BA + .9, b, BA - .9), HA); for (const k of [-1, 1]) { L.plano('amarillo', R(a, k * (BA - .55), b, k * (BA - .9)), HA); L.plano('concreto_claro', R(a, k * (BA - .55), b, k * BA), HA); L.plano('balasto', R(a, k * BA, b, k * BW), .02); for (const r of [-.72, .72]) L.cajaO('riel', M.P((a + b) / 2, k * BV + r), ang, D, .1, .02, .22); for (let q = 0; q < 6; q++) L.cajaO('concreto', M.P(a + (q + .5) * D / 6, k * BV), ang, .35, 2.4, .02, .09); }
       for (let q = 0; q < 16; q++) { const x = a + .4 + rnd() * (D - 1.4), y = -3.4 + Math.floor(rnd() * 7) * .95, w = .8; L.plano(rnd() > .5 ? 'mosaico_claro' : 'mosaico_oscuro', R(x, y, x + w, y + w), HA + .012); } }
-    L.rampa(M.P(0, 0, HA), M.P(LA, 0, HA), 2 * BA); for (const k of [-1, 1]) L.pared(...M.P(0, k * BA), ...M.P(LA, k * BA), -1, HA - .3); for (const a of [0, LA]) { L.baranda([M.P(a, -BA), M.P(a, BA)], HA, { vidrio: 'malla' }); }
+    L.rampa(M.P(1.4, 0, HA), M.P(LA - .5, 0, HA), 2 * BA); /* piso del andén: empieza dentro del barandal de la cabecera; el juego lo prolonga 2 m antes y .6 m después */ for (const k of [-1, 1]) L.pared(...M.P(0, k * BA), ...M.P(LA, k * BA), -1, HA - .3); for (const a of [0, LA]) { L.baranda([M.P(a, -BA), M.P(a, BA)], HA, { vidrio: 'malla' }); }
     // muros bajos, columnas rojas y mallas laterales; techo azul
     for (const k of [-1, 1]) { const Y = k * BW; for (const [a, b] of [[0, LA]]) L.muro('concreto', M.P(a, Y), M.P(b, Y), -1, 1.2, .3); }
   });
