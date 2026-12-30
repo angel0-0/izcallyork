@@ -12,6 +12,15 @@ Abre http://localhost:8123
 
 El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego solo descarga los que tienes cerca.
 
+## Qué se puede hacer
+- Volar, caminar y manejar 11 vehículos (carros, motos, combi, microbús, camión), con velocidad ajustable. La tecla C cambia de cámara: de cerca, desde el volante o desde el cofre.
+- Correr carreras contra rivales por calles reales, o por una ruta sorpresa.
+- Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo).
+- Entrar a lugares como Luna Parc y el Palacio Municipal.
+- Ver crecer la ciudad de 2016 a 2023 (tecla L).
+
+![Desde el volante](capturas/08-cabina.jpg)
+
 ## Jugar en red local
     node servidor.mjs --lan
 
@@ -25,7 +34,7 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 - Calles, lugares y parte de los edificios: © colaboradores de OpenStreetMap (ODbL)
 - Huellas de edificios: Microsoft Building Footprints (ODbL)
 - Relieve: Copernicus GLO-30, © DLR/Airbus, provisto por ESA
-- Alturas: Google Open Buildings 2.5D Temporal (CC BY 4.0)
+- Alturas y año en que aparece cada edificio: Google Open Buildings 2.5D Temporal (CC BY 4.0)
 - Huellas donde Microsoft no trae nada: Google Open Buildings v3 (CC BY 4.0)
 
-Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.
+El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.

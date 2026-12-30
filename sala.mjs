@@ -6,8 +6,9 @@ export class Sala {
   lista() { this.todos({ t: 'lista', J: [...this.J].map(([id, j]) => ({ id, n: j.n })) }); }
   entra(manda) { if (this.J.size >= MAX) { manda(JSON.stringify({ t: 'lleno' })); return 0; } const id = ++this.id; this.J.set(id, { manda, n: 'Jugador ' + id, c: 0, t: Date.now() }); manda(JSON.stringify({ t: 'yo', id })); return id; }
   sale(id) { if (this.J.delete(id)) { this.todos({ t: 'sale', id }); this.lista(); } }
-  mensaje(id, txt) { const j = this.J.get(id); if (!j || typeof txt !== 'string' || txt.length > 3000) return; const h = Date.now(); if (h - j.t > 1000) { j.t = h; j.c = 0; } if (++j.c > 60) return; let m; try { m = JSON.parse(txt); } catch { return; }
-    if (m.t === 'e') { if (Array.isArray(m.s) && m.s.length <= 24 && m.s.every(num)) this.todos({ t: 'e', id, s: m.s }, id); }
+  mensaje(id, txt) { try { this.procesa(id, txt); } catch { } }
+  procesa(id, txt) { const j = this.J.get(id); if (!j || typeof txt !== 'string' || txt.length > 3000) return; const h = Date.now(); if (h - j.t > 1000) { j.t = h; j.c = 0; } if (++j.c > 60) return; let m; try { m = JSON.parse(txt); } catch { return; }
+    if (m.t === 'e') { if (Array.isArray(m.s) && m.s.length === 15 && m.s.every(num)) this.todos({ t: 'e', id, s: m.s }, id); }
     else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; this.lista(); }
     else if (m.t === 'claxon') this.todos({ t: 'claxon', id }, id);
     else if (m.t === 'fin') { if (num(m.s)) this.todos({ t: 'fin', id, s: m.s }, id); }
