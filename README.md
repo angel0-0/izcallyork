@@ -27,6 +27,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
 - Acariciar perros callejeros (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
+- Pasear por más de 1,200 parques con bancas; en muchos hay columpios, resbaladilla y niños jugando de día.
 - Tirar a canasta (mantén E a pie en una cancha de basquetbol) y hacer rachas.
 - Escapar de las patrullas: si te pasas altos, chocas o atropellas te persiguen, y hay multa si te alcanzan. Se apagan en el menú de Tráfico.
 - Patear una pelota en más de 300 canchas reales, a pie o en coche: cada gol paga $20, y con peatones encendidos hay cascarita.
@@ -39,6 +40,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 ![Patrullas](capturas/18-patrullas.jpg)
 ![Puente peatonal](capturas/20-puente-peatonal.jpg)
 ![Plaza de Tultitlán](capturas/21-tultitlan.jpg)
+![Juegos en un parque](capturas/25-parque.jpg)
 ![Parada de microbús](capturas/22-paradero.jpg)
 ![Tren Suburbano](capturas/13-tren.jpg)
 ![Desde el volante](capturas/08-cabina.jpg)
@@ -59,4 +61,4 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 - Alturas y año en que aparece cada edificio: Google Open Buildings 2.5D Temporal (CC BY 4.0)
 - Huellas donde Microsoft no trae nada: Google Open Buildings v3 (CC BY 4.0)
 
-El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Los rótulos, espadañas, gasolineras, puestos y monumentos sencillos salen del punto que marca el mapa, pero su forma es inventada; también los topes junto a las escuelas. Los lugares se modelaron a ojo; qué es real y qué es inventado está en `modelos_fuente/lugares/FICHAS.md`. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.
+El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Los rótulos, espadañas, gasolineras, puestos y monumentos sencillos salen del punto que marca el mapa, pero su forma es inventada; también los topes junto a las escuelas. El mapa marca juegos infantiles en 89 lugares; los de los demás parques son inventados. Los lugares se modelaron a ojo; qué es real y qué es inventado está en `modelos_fuente/lugares/FICHAS.md`. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.
