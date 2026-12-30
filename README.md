@@ -40,7 +40,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Patear una pelota en más de 300 canchas reales, a pie o en coche: cada gol paga $20, y con peatones encendidos hay cascarita.
 - Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Entrar a los negocios de la calle (tecla F junto a la puerta): tiendas, fondas, farmacias, bancos, gimnasios, maquinitas y más, con encargado y clientes. Los interiores son inventados según el giro de cada negocio.
-- Moverse a pie con estilo: rodar (X), barrerse (Mayús + X), rebotar y correr en paredes, treparse a las azoteas, doble salto y uno o dos ganchos (Q y E) para balancearse por la ciudad o subirse al techo de un vehículo en marcha. Se compran en Menú › Habilidades con lo que ganas jugando.
+- Moverse a pie con estilo: rodar (X), barrerse (Mayús + X), rebotar y correr en paredes, treparse a las azoteas, doble salto y uno o dos ganchos (Q y E) para balancearse por la ciudad o subirse al techo de un vehículo en marcha, o a caballito de alguien en moto. Se compran en Menú › Habilidades con lo que ganas jugando.
 - Hacer tu personaje en Menú › Personaje: piel, pelo, gorro, cara, ropa, altura y cuerpo, con vista previa que gira. Quien juegue contigo en red lo ve igual.
 - Ruta de azoteas (Menú › Minijuegos): doce aros sobre los techos contra reloj, con récord por zona y gancho prestado.
 - Pelear a puños, con bat, pistola, escopeta o ráfaga (teclas 5 a 9; clic ataca, clic derecho apunta, R recarga), y jugar broncas por oleadas. Nadie muere: caen noqueados.
