@@ -1,5 +1,5 @@
 // Une las fichas de intermedio/ en web/modelos/lugares/lugares.json, solo para los lugares cuyo GLB ya existe.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; const D = path.dirname(fileURLToPath(import.meta.url)), S = path.join(D, '../../web/modelos/lugares');
-const orden = ['luna_parc', 'palacio_municipal', 'espejo_lirios', 'monumentos_centro', 'tepotzotlan_san_francisco', 'arcos_sitio', 'perinorte', 'suburbano_lecheria', 'suburbano_cuautitlan', 'san_marcos'];
+const orden = ['luna_parc', 'palacio_municipal', 'kiosco_municipal', 'espejo_lirios', 'parque_esculturas', 'monumento_morelos', 'reloj_henry_ford', 'la_canastilla', 'alas_de_libertad', 'tepotzotlan_san_francisco', 'arcos_sitio', 'suburbano_lecheria', 'suburbano_cuautitlan', 'perinorte', 'san_marcos'];
 const ids = fs.readdirSync(path.join(D, 'intermedio')).filter(f => f.endsWith('.ficha.json')).map(f => f.slice(0, -11)).filter(i => fs.existsSync(path.join(S, i + '.glb'))).sort((a, b) => (orden.indexOf(a) + 99) % 99 - (orden.indexOf(b) + 99) % 99);
 const L = ids.map(i => JSON.parse(fs.readFileSync(path.join(D, 'intermedio', i + '.ficha.json')))); fs.writeFileSync(path.join(S, 'lugares.json'), '[\n' + L.map(l => JSON.stringify(l)).join(',\n') + '\n]\n'); console.log(ids.join(', '), (fs.statSync(path.join(S, 'lugares.json')).size / 1e3).toFixed(0) + ' kB');
