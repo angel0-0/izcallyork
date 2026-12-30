@@ -7,7 +7,7 @@
     "mapa": "node --max-old-space-size=14000 scripts/5_mosaicos.mjs && node --max-old-space-size=8000 scripts/6_lejanas.mjs && node scripts/7_trenes.mjs && node scripts/8_peatonales.mjs && node scripts/9_canchas.mjs && node scripts/10_juegos.mjs",
     "start": "node servidor.mjs",
     "lan": "node servidor.mjs --lan",
-    "datos": "node scripts/0_municipios.mjs && node scripts/1_osm.mjs && node scripts/2_edificios.mjs && node --max-old-space-size=12000 scripts/2b_huecos.mjs && node scripts/3_relieve.mjs && node scripts/4_alturas.mjs"
+    "datos": "node scripts/0_municipios.mjs && node scripts/1_osm.mjs && node scripts/2_edificios.mjs && node --max-old-space-size=12000 scripts/2b_huecos.mjs && node scripts/3_relieve.mjs && node scripts/3b_inegi.mjs && node scripts/4_alturas.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

@@ -12,15 +12,15 @@ let _s = 1234567; const azar = () => ((_s = Math.imul(_s ^ (_s >>> 15), 22468225
 const [cx0, cy0] = aXY(CAJA.w, CAJA.s), [cx1, cy1] = aXY(CAJA.e, CAJA.n);
 const I0 = Math.floor(cx0 / T), I1 = Math.ceil(cx1 / T), J0 = Math.floor(cy0 / T), J1 = Math.ceil(cy1 / T);
 const RX0 = I0 * T, RY0 = J0 * T, RW = (I1 - I0) * T / PASO + 1, RH = (J1 - J0) * T / PASO + 1;
-const dem = leer('relieve.json'); let Z = new Float32Array(RW * RH);
-{
+const rejillaDe = dem => { const Z = new Float32Array(RW * RH);
   const a = aXY(dem.lon0, dem.lat0), b = aXY(dem.lon0 + dem.dlon, dem.lat0 + dem.dlat), sx = b[0] - a[0], sy = b[1] - a[1];
   for (let r = 0; r < RH; r++) for (let c = 0; c < RW; c++) {
     let u = (RX0 + c * PASO - a[0]) / sx, v = (RY0 + r * PASO - a[1]) / sy; u = Math.max(0, Math.min(dem.w - 1.001, u)); v = Math.max(0, Math.min(dem.h - 1.001, v));
     const i = u | 0, j = v | 0, f = u - i, g = v - j, q = j * dem.w + i;
     Z[r * RW + c] = (dem.z[q] * (1 - f) + dem.z[q + 1] * f) * (1 - g) + (dem.z[q + dem.w] * (1 - f) + dem.z[q + dem.w + 1] * f) * g;
   }
-}
+  return Z; };
+let Z = rejillaDe(leer('relieve.json')); const inegi = fs.existsSync(path.join(DATOS, 'terreno.json')) ? rejillaDe(leer('terreno.json')) : null; // 3b_inegi.mjs
 const desenfoque = (A, n) => { for (let k = 0; k < n; k++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const B = new Float32Array(A.length); for (let r = 0; r < RH; r++) for (let c = 0; c < RW; c++) { const p = Math.max(0, r - dy) * RW + Math.max(0, c - dx), q = Math.min(RH - 1, r + dy) * RW + Math.min(RW - 1, c + dx); B[r * RW + c] = (A[p] + 2 * A[r * RW + c] + A[q]) / 4; } A = B; } return A; };
 
 // ---------- edificios crudos ----------
@@ -74,7 +74,7 @@ log('areas', areas.length, 'rios', rios.length);
 // el modelo del satélite incluye techos: suelo.mjs los resta. 'antes' es el relieve suavizado con el que se asentaron los lugares hechos a mano
 let urb = new Float32Array(RW * RH); for (const e of edif) { const c = Math.round((e.c[0] - RX0) / PASO), r = Math.round((e.c[1] - RY0) / PASO); if (c >= 0 && r >= 0 && c < RW && r < RH) urb[r * RW + c] += e.A / 625; }
 urb = desenfoque(urb.map(v => Math.min(1, v)), 6); const Zs = desenfoque(Z, 14), Zm = desenfoque(Z, 2);
-{ const antes = Z.map((_, i) => { const m = Math.min(1, urb[i] * 6); return Zm[i] * (1 - m) + (Zs[i] - 1.2) * m; }), fl = path.join(RAIZ, 'web', 'modelos', 'lugares', 'lugares.json'); const calles = leer('osm_vias.json').elements.filter(e => e.geometry && e.tags?.highway && !e.tags.bridge && !e.tags.tunnel && !/foot|steps|path|cycle|track|corridor|constr|propos/.test(e.tags.highway)).map(e => ({ P: geo(e.geometry), h: e.tags.highway.replace('_link', '') })); Z = aSuelo({ Z, RX0, RY0, PASO, RW, RH, desenfoque, dentro, edif, calles, lugares: fs.existsSync(fl) ? JSON.parse(fs.readFileSync(fl)) : [], antes, log }); }
+{ const antes = Z.map((_, i) => { const m = Math.min(1, urb[i] * 6); return Zm[i] * (1 - m) + (Zs[i] - 1.2) * m; }), fl = path.join(RAIZ, 'web', 'modelos', 'lugares', 'lugares.json'); const calles = leer('osm_vias.json').elements.filter(e => e.geometry && e.tags?.highway && !e.tags.bridge && !e.tags.tunnel && !/foot|steps|path|cycle|track|corridor|constr|propos/.test(e.tags.highway)).map(e => ({ P: geo(e.geometry), h: e.tags.highway.replace('_link', '') })); Z = aSuelo({ Z, RX0, RY0, PASO, RW, RH, desenfoque, dentro, edif, calles, inegi, lugares: fs.existsSync(fl) ? JSON.parse(fs.readFileSync(fl)) : [], antes, log }); }
 // carreteras principales también piden suelo parejo; el agua se aplana
 const agua = [];
 const enRejilla = (P, f) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of P) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } for (let r = Math.max(0, Math.ceil((b - RY0) / PASO)); r <= Math.min(RH - 1, Math.floor((d - RY0) / PASO)); r++) for (let q = Math.max(0, Math.ceil((a - RX0) / PASO)); q <= Math.min(RW - 1, Math.floor((c - RX0) / PASO)); q++) if (dentro(RX0 + q * PASO, RY0 + r * PASO, P)) f(r * RW + q); };

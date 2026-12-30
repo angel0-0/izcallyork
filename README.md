@@ -65,7 +65,7 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 ## Datos
 - Calles, lugares y parte de los edificios: © colaboradores de OpenStreetMap (ODbL)
 - Huellas de edificios: Microsoft Building Footprints (ODbL)
-- Relieve: Copernicus GLO-30, © DLR/Airbus, provisto por ESA
+- Relieve: Copernicus GLO-30, © DLR/Airbus, provisto por ESA, combinado con el Continuo de Elevaciones Mexicano 4.0 del INEGI; las pendientes están exageradas a propósito
 - Alturas y año en que aparece cada edificio: Google Open Buildings 2.5D Temporal (CC BY 4.0)
 - Huellas donde Microsoft no trae nada: Google Open Buildings v3 (CC BY 4.0)
 
