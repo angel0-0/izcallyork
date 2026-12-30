@@ -25,7 +25,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 23 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
 - Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
-- Cumplir 28 retos que recorren todo el juego, cada uno con su premio.
+- Cumplir 29 retos que recorren todo el juego, cada uno con su premio.
 - Llenar un álbum de 39 estampas: al encontrar cada una se pega con tu propia foto.
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
@@ -40,6 +40,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Entrar a los negocios de la calle (tecla F junto a la puerta): tiendas, fondas, farmacias, bancos, gimnasios, maquinitas y más, con encargado y clientes. Los interiores son inventados según el giro de cada negocio.
 - Persecución policial al instante (tecla 4): cada oleada trae más patrullas y se pierden una por una. Si te atoran, vas a las galeras del Ministerio Público más cercano. De ahí sales esperando, pagando la fianza, peleando con los custodios o por la ventana.
+- Policías y ladrones en red: una persona escapa dos minutos y medio y el resto de la sala la persigue en patrulla.
 - Dardos, hockey de mesa, tiro de feria y rayuela en la pestaña Minijuegos; los dos primeros también en las fondas y los locales de maquinitas. El hockey también se juega en red contra alguien de tu sala.
 - Subirse al Tren Suburbano: para en Tlalnepantla, San Rafael, Lechería, Tultitlán y Cuautitlán, y hay un ramal al AIFA (tecla F en el andén).
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
