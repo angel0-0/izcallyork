@@ -22,6 +22,7 @@ local Rarezas: { Rareza } = {
 local Tipos = {
 	r = { nombre = "Gorros y máscaras", texto = "Se ponen en la cabeza" },
 	g = { nombre = "Ganchos", texto = "Color del cable y forma de la punta" },
+	m = { nombre = "Mascotas", texto = "Camina contigo" },
 }
 
 -- Mismos números de lista que en el navegador: lo nuevo siempre va al final
@@ -46,6 +47,16 @@ local CRUDO: { [string]: { { { any } } } } = {
 		{ { "nebulosa", "saturno", "9a3fe0" } },
 		{ { "de luz", "rayo", "ffffff" } },
 	},
+	m = {
+		{ { "Chihuahua café" }, { "Gato gris" }, { "Perro negro" } },
+		{ { "Callejero" }, { "Gato naranja" }, { "Beagle" } },
+		{ { "Salchicha" }, { "Gato negro" }, { "Dálmata" } },
+		{ { "Pug" }, { "Gato siamés" }, { "Corgi" } },
+		{ { "Husky" }, { "Gato calicó" }, { "Pastor alemán" } },
+		{ { "Xoloitzcuintle" }, { "Gato esfinge" }, { "Dóberman" } },
+		{ { "Gran danés nebulosa" }, { "Gato nebulosa" }, { "Salchicha nebulosa" } },
+		{ { "Chihuahua de luz" }, { "Gato de luz" }, { "Pug de luz" } },
+	},
 }
 
 local Catalogo = { Rarezas = Rarezas, Tipos = Tipos, Cosas = {} :: { [string]: Cosa }, Listas = {} :: { [string]: { { Cosa } } } }
@@ -60,7 +71,7 @@ for tipo, porRareza in CRUDO do
 				tipo = tipo,
 				rareza = r,
 				nombre = if tipo == "g" then `Gancho {c[1]}` else c[1],
-				modelo = c[2],
+				modelo = if tipo == "m" then `m{r - 1}{n - 1}` else c[2],
 				color = if tipo == "g" then hex(c[3]) else nil,
 				tinte = if tipo == "r" and c[3] then hex(c[3]) else nil,
 			}

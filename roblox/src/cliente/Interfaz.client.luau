@@ -201,13 +201,11 @@ function cajas(tipo: string, sale: any?)
 	local T = (Catalogo.Tipos :: any)[tipo]
 	limpia(`Caja: {T.nombre}`)
 	local f = renglon(46)
-	local x = 0
-	for _, k in { "r", "g" } do
+	for i, k in { "r", "g", "m" } do
 		local q = (Catalogo.Tipos :: any)[k]
-		boton(q.nombre, { Position = UDim2.fromOffset(x, 3), Size = UDim2.fromOffset(196, 40), BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
+		boton(q.nombre, { Position = UDim2.new((i - 1) / 3, 0, 0, 3), Size = UDim2.new(1 / 3, -10, 0, 40), TextSize = 20, BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
 			cajas(k)
 		end)
-		x += 206
 	end
 	if sale then
 		for _, s in sale.sale do

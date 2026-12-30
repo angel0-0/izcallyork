@@ -206,7 +206,8 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
-| Cajas | Gorros y ganchos, 33 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Cajas | Gorros, ganchos y mascotas, 57 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Mascotas | Las 24 de las cajas del navegador. La que te pones camina contigo; en un vehículo no se ve | Sí: aparece en 0.15 s, pisa el suelo y te alcanza. Los colores se revisaron fuera de Studio |
 | Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Sí: con cinco personas, la tercera ya no entra a Barrio ni puede cambiar antes de 5 minutos |
 | Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
 | Autos | Sedán, pickup y combi propios, 12 estacionados; física en el teléfono de quien maneja, velocidad vigilada por el servidor | Sí: arranca, da vuelta y choca (hasta 50 km/h) |
