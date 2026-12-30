@@ -110,3 +110,5 @@ canvas#c { touch-action: none; }
 .tactil #rapida button { padding: 7px 9px; }
 @media (max-width: 900px) { #rapida { left: 14px; top: 84px; transform: none; justify-content: flex-start; max-width: calc(100vw - 28px); } }
 #marcador{position:absolute;right:14px;top:14px;display:grid;grid-template-columns:auto auto;border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);background:var(--papel);font:400 20px Impact,'Arial Narrow Bold',sans-serif;transform:rotate(1deg)}#marcador[hidden]{display:none}#marcador b{font-weight:400;padding:3px 12px;color:#fff}#marcador .r{background:#d8332b;text-align:right}#marcador .a{background:#1f5fae}#marcador i{grid-column:1/3;font:600 13px 'Trebuchet MS',sans-serif;text-align:center;padding:2px 8px;color:var(--tinta)}
+#policia.ol b{font:400 26px Impact,'Arial Narrow Bold',sans-serif;letter-spacing:0}
+#mini{position:fixed;inset:0;z-index:20;touch-action:none}#mini[hidden]{display:none}#mini canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}#mini .boton{position:absolute;left:14px;bottom:14px;font-size:20px}

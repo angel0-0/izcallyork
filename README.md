@@ -39,6 +39,8 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Patear una pelota en más de 300 canchas reales, a pie o en coche: cada gol paga $20, y con peatones encendidos hay cascarita.
 - Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Entrar a los negocios de la calle (tecla F junto a la puerta): tiendas, fondas, farmacias, bancos, gimnasios, maquinitas y más, con encargado y clientes. Los interiores son inventados según el giro de cada negocio.
+- Persecución policial al instante (tecla 4): cada oleada trae más patrullas y se pierden una por una. Si te atoran, vas a las galeras del Ministerio Público más cercano.
+- Dardos y hockey de mesa, en la pestaña Minijuegos o en las fondas y los locales de maquinitas.
 - Subirse al Tren Suburbano: para en Tlalnepantla, San Rafael, Lechería, Tultitlán y Cuautitlán, y hay un ramal al AIFA (tecla F en el andén).
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
