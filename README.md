@@ -28,6 +28,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
 - Acariciar perros callejeros (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
 - Volar en rampas de salto (triángulo amarillo en el minimapa): mide metros y segundos, y paga. A 90 km/h se saltan unos 65 m.
+- Ver cohetes de noche en fechas de fiesta (12 y 24 al 31 de diciembre, 1 y 6 de enero, 15 y 16 de septiembre) o todas las noches si lo pides en Ajustes; los más grandes salen hacia Tultepec.
 - Pasear por más de 1,200 parques con bancas; en muchos hay columpios, resbaladilla y niños jugando de día.
 - Tirar a canasta (mantén E a pie en una cancha de basquetbol) y hacer rachas.
 - Escapar de las patrullas: si te pasas altos, chocas o atropellas te persiguen, y hay multa si te alcanzan. Se apagan en el menú de Tráfico.
@@ -38,6 +39,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
 
 ![Salto en rampa](capturas/26-rampa.jpg)
+![Cohetes sobre Izcalli](capturas/27-cohetes.jpg)
 ![Lluvia](capturas/16-lluvia.jpg)
 ![Patrullas](capturas/18-patrullas.jpg)
 ![Puente peatonal](capturas/20-puente-peatonal.jpg)
