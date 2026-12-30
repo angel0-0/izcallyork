@@ -108,3 +108,4 @@ canvas#c { touch-action: none; }
 #controles dd { margin: 0; }
 .tactil #rapida { left: 142px; top: 72px; transform: none; justify-content: flex-start; max-width: 44vw; }
 .tactil #rapida button { padding: 7px 9px; }
+@media (max-width: 900px) { #rapida { left: 14px; top: 84px; transform: none; justify-content: flex-start; max-width: calc(100vw - 28px); } }
