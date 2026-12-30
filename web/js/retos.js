@@ -13,7 +13,7 @@ const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'maneja
   ['gol', 'Mete un gol a pie', 100], ['golcoche', 'Mete un gol con el coche', 200],
   ['encargos', 'Completa cinco encargos', 200, J => J.enc.banco.n >= 5, J => [min(5, J.enc.banco.n), 5]],
   ['gana', 'Gana una carrera contra rivales', 300], ['escapa', 'Pierde a las patrullas con tres estrellas', 300], ['multa', 'Paga una multa', 50],
-  ['fuga', 'Supera la oleada 3 de la persecución', 300], ['galeras', 'Conoce las galeras', 50], ['dardos', 'Gana una partida de dardos', 150], ['hockey', 'Gana en el hockey de mesa', 150],
+  ['fuga', 'Supera la oleada 3 de la persecución', 300], ['galeras', 'Conoce las galeras', 50], ['escapista', 'Escápate de galeras', 200], ['dardos', 'Gana una partida de dardos', 150], ['hockey', 'Gana en el hockey de mesa', 150],
   ['taller', 'Lleva una mejora al máximo', 200, J => Object.values(J.tal.d.v).some(t => max(t.mo, t.ll, t.ni) >= 3)],
   ['lluvia', 'Maneja de noche bajo la lluvia', 100, J => man(J) && J.AJ.lluvia > 0 && (J.AJ.hora > 20 || J.AJ.hora < 5) && a(J).rap > 14],
   ['pasado', 'Viaja a 2016 con la línea de tiempo', 50, J => J.lin.on],
