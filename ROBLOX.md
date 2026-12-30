@@ -156,6 +156,8 @@ Los golpes y las bandas no llevan nombres de grupos reales, ni se marca una colo
 | Divino | 0.1 % | 1,000 |
 | Milagro | 0.02 % | 5,000 |
 
+Hay una caja por tipo de cosa (mascotas, armas, vehículos, ganchos, ropa y accesorios), con 56 apariencias en total. Colores de rareza, en ese orden: gris, verde, azul, morado claro, dorado, rojo, morado nebulosa y blanco puro. Si una categoría tiene varias cosas, su probabilidad se reparte en partes iguales.
+
 Para venderlas en Roblox:
 
 - Mostrar la probabilidad de **cada artículo**, sumando 100 %, antes de pagar [5]. Aplica igual si se compran con moneda que se consigue con Robux.
