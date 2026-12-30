@@ -22,6 +22,8 @@ export class Sala {
     else if (m.t === 'p') { if (num(m.c) && fila(m.b, 6) && fila(m.m, 2) && num(m.f) && Array.isArray(m.A) && m.A.length <= 14 && m.A.every(a => a === 0 || fila(a, 4))) this.todos({ t: 'p', id, c: m.c, b: m.b, m: m.m, f: m.f, h: m.h ? 1 : 0, A: m.A }, id); }
     // policías y ladrones: 1 empieza, 2 lo atraparon, 3 se escapó, 0 se cancela
     else if (m.t === 'f') { if (![0, 1, 2, 3].includes(m.x) || m.x === 1 && !fila(m.p, 2)) return; this.todos({ t: 'f', id, x: m.x, n: j.n, p: m.x === 1 ? m.p : 0, q: num(m.q) ? m.q : 0 }, id); }
+    // algo que sale volando: 0 chancla, 1 mascota, 2 chorro, 3 confeti; solo para que se vea
+    else if (m.t === 't') { if ([0, 1, 2, 3].includes(m.k) && fila(m.p, 3) && fila(m.v, 3)) this.todos({ t: 't', id, k: m.k, p: m.p, v: m.v }, id); }
     // golpe a otra persona: solo le llega a ella, con tope de daño; 0 avisa que quedó noqueada
     else if (m.t === 'z') { if (num(m.d) && fila(m.v, 2)) this.J.get(m.a)?.manda(JSON.stringify({ t: 'z', id, n: j.n, d: Math.max(0, Math.min(60, m.d | 0)), v: m.v.map(q => Math.max(-1, Math.min(1, q))) })); }
     else if (m.t === 'hq') m.s ? this.busca(id, j) : this.suelta(id);

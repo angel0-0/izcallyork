@@ -40,6 +40,34 @@ const TRAMA = /* glsl */`
 // color a brochazos y tinta de grueso irregular en las uniones
 const TINTAR = /* glsl */`#include <color_fragment>
 { float a=ru(vLo.xy*24.+vLo.z*17.), b=ru(vLo.zy*66.+vLo.x*41.), px=fwidth(vLo.x)+fwidth(vLo.y)+fwidth(vLo.z), le=1.-smoothstep(.012,.05,px); diffuseColor.rgb*=mix(1.,mix(.80,1.12,smoothstep(.28,.72,a))*mix(.93,1.05,step(.5,b)),le*.85); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.012,.02),smoothstep(.36,.56,vTz*(.62+.75*b))*.95); diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.35+.16,vec3(1.)),step(vTz,-.5)*smoothstep(.12,.3,b+.25*a)); }`;
+// telas: 1 rayas, 2 rayas finas paradas, 3 cuadros, 4 puntos, 5 flores, 6 rombos, 7 camuflaje, 8 sarape, 9 talavera, 10 flamas, 11 mezclilla, 12 nebulosa, 13 lentejuela, 14 luz, 15 remendada. r = segundo color entre el primero, c = primer color
+export const ESTAMPA = /* glsl */`vec3 estampa(int k,vec3 p,vec3 n,vec3 r,vec3 c,inout vec3 e){ vec3 a=abs(n), f=vec3(1.)/max(c,vec3(.004)), o=vec3(1.); vec2 q=a.y>.8?p.xz:a.x>a.z?p.zy:p.xy; float w=fwidth(q.x)+fwidth(q.y)+1e-5;
+ if(k==1) o=mix(o,r,step(.5,fract(p.y*13.)));
+ else if(k==2) o=mix(o,r,step(.72,fract((a.x>a.z?p.z:p.x)*28.)));
+ else if(k==3){ vec2 g=step(.5,fract(q*11.)), h=step(.86,fract(q*11.+.32)); o=mix(o,r,(g.x+g.y)*.5); o*=1.-.45*max(h.x,h.y); }
+ else if(k==4){ vec2 g=q*17.; g.x+=.5*mod(floor(g.y),2.); o=mix(o,r,1.-smoothstep(.27,.27+w*17.,length(fract(g)-.5))); }
+ else if(k==5){ vec2 g=q*8.; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g); float h=h21(i+3.); vec2 d=fract(g)-.5-.12*vec2(h-.5,.5-h); float t=atan(d.y,d.x)+h*6., l=length(d), m=.25+.13*cos(t*5.); o=mix(o,vec3(.05,.28,.10)*f,step(.72,ru(q*20.+7.))); o=mix(o,h>.45?r:vec3(.95,.90,.80)*f,step(l,m)); o=mix(o,vec3(.95,.55,.04)*f,step(l,.085)); }
+ else if(k==6){ vec2 g=q*vec2(12.,8.); float d=abs(fract(g.x)-.5)+abs(fract(g.y)-.5); o=mix(o,r,step(d,.5)); vec2 h=abs(fract(vec2(g.x+g.y,g.x-g.y)+.5)-.5); o=mix(o,vec3(.9,.82,.65)*f,step(min(h.x,h.y),.035)); }
+ else if(k==7){ float m=ru(q*11.+p.z*3.), s=ru(q*13.+31.); o=mix(o,r,step(.56,m)); o=mix(o,vec3(.02,.02,.015)*f,step(.66,s)); o=mix(o,o*.45,step(.62,ru(q*9.+60.))); }
+ else if(k==8){ float t=fract(p.y*3.6+.1)*14.; int i=int(t); vec3 s=i==1||i==9?vec3(.9,.82,.65):i==2?vec3(.75,.05,.03):i==3?vec3(.92,.55,.04):i==4?vec3(.02,.42,.33):i==7?vec3(.03,.2,.55):i==8?vec3(.8,.12,.35):vec3(-1.); if(i==5||i==6) s=step(.5,fract(q.x*16.+(i==5?.5:0.)))>.5?r*c:vec3(.9,.82,.65); if(s.x>=0.) o=s*f; }
+ else if(k==9){ vec2 g=q*7.5, d=abs(fract(g)-.5); float l=length(d), t=atan(d.y,d.x); vec3 b=vec3(.88,.86,.8), z=vec3(.02,.09,.45); vec3 s=mix(b,z,step(abs(l-.36-.05*cos(t*4.)),.045)); s=mix(s,vec3(.92,.5,.03),step(l,.2+.09*cos(t*8.))); s=mix(s,z,step(l,.085)); s=mix(s,z,step(.47,max(d.x,d.y))); s=mix(s,z,step(length(d-.5),.15)); o=s*f; }
+ else if(k==10){ float y=p.y+.32, h=.13+.16*ru(vec2(q.x*22.,3.))+.05*sin(q.x*60.); o=mix(o,vec3(.75,.05,.02)*f,step(y,h+.045)); o=mix(o,vec3(.95,.3,.02)*f,step(y,h)); o=mix(o,vec3(.98,.68,.06)*f,step(y,h*.62)); }
+ else if(k==11){ float t=step(.5,fract((q.x+q.y)*95.)); o*=1.-.13*t*clamp(1.3-w*90.,0.,1.); o=mix(o,o*1.9+.1,smoothstep(.55,.8,ru(q*9.+4.))*.6); o=mix(o,vec3(.85,.42,.06)*f,step(abs(a.x>a.z?p.z:abs(p.x)-.06),.0022)*step(.4,fract(q.y*45.))); }
+ else if(k==12){ float m=ru(q*7.+uT*.06), s=ru(q*17.-uT*.09); vec3 z=mix(vec3(.02,.005,.12),vec3(.55,.06,.70),smoothstep(.35,.75,m)); z=mix(z,vec3(.05,.25,.95),smoothstep(.55,.85,s)); vec2 g=q*26.; float h=h21(floor(g)); z+=vec3(1.)*step(.86,h)*step(length(fract(g)-.5),.16)*(.55+.45*sin(uT*3.+h*80.)); o=z*f; e+=z*.35; }
+ else if(k==13){ vec2 g=q*46.; g.x+=.5*mod(floor(g.y),2.); float h=h21(floor(g)), l=length(fract(g)-.5); float b=.5+.5*sin(h*40.+uT*2.6+dot(vMundo.xz,vec2(9.,7.))); o*=mix(.35,1.,step(l,.46))*(.65+.6*b); o=mix(o,vec3(1.)*f,step(.93,b)*step(l,.4)); }
+ else if(k==14){ e+=vec3(.55,.56,.60)*(.8+.2*sin(uT*2.+p.y*14.)); float s=fract(p.y*3.1+p.x*2.3+p.z*1.7-uT*.35); o=mix(vec3(1.),vec3(1.,.72,.16),step(.86,s)+step(.74,s)*step(s,.78))*f; }
+ else if(k==15){ vec2 g=q*7.+.3, i=floor(g), d=abs(fract(g)-.5); float h=h21(i+9.); if(h>.55&&max(d.x,d.y)<.36){ o=h>.8?r:r*.55+.3; o*=.85+.3*step(.5,fract((q.x+q.y)*60.)); } if(h>.55&&abs(max(d.x,d.y)-.38)<.03&&fract((q.x+q.y)*42.)>.45) o=vec3(.9,.8,.6)*f; }
+ return o; }
+// dibujos para vehículos, en metros del propio vehículo: 20 franjas, 21 taxi viejo, 22 flamas al frente, 23 fileteado, 25 óxido, 26 calcas, 27 cinta de precaución; h = medio largo. Los demás son las telas de arriba, más grandes
+vec3 dibujo(int k,vec3 p,vec3 n,float h,vec3 r,vec3 c,inout vec3 e){ if(k<20) return estampa(k,p*(k==3||k==8?.42:.3),n,r,c,e); vec3 a=abs(n), f=vec3(1.)/max(c,vec3(.004)), o=vec3(1.); vec2 q=a.y>.7?p.xz:a.x>a.z?p.zy:p.xy; float x=abs(p.x);
+ if(k==20) o=mix(o,r,step(a.x,.8)*step(.09,x)*step(x,.30));
+ else if(k==21){ o=mix(o,vec3(.93,.91,.85)*f,step(1.02,p.y)); vec2 g=floor(vec2(p.z*7.,p.y*7.)); if(a.x>.5&&p.y>.572&&p.y<.857) o=mod(g.x+g.y,2.)<.5?vec3(.015)*f:vec3(.93,.91,.85)*f; }
+ else if(k==22){ float d=p.z+h, t=p.y*9.+p.x*7., l=.35+1.5*pow(ru(vec2(t*.55,3.)),1.6)+.16*sin(t*1.9); o=mix(o,vec3(.72,.04,.02)*f,step(d,l+.11)); o=mix(o,vec3(.95,.28,.02)*f,step(d,l)); o=mix(o,vec3(.98,.66,.05)*f,step(d,l*.62)); }
+ else if(k==23){ float w=.012, z=p.z*3.2, y0=.70+.07*sin(z), y1=.70-.07*sin(z), l=min(abs(p.y-y0),abs(p.y-y1)); vec2 d=vec2(fract(z/3.1416)-.5,p.y-.70); if(a.x>.5){ o=mix(o,r,step(l,w)); o=mix(o,r,step(abs(length(vec2(d.x*.98,d.y))-.05),.010)); o=mix(o,r,step(abs(p.y-.52),.008)+step(abs(p.y-.49),.004)); } else { float v=abs(x-.32-.10*sin(p.z*4.)); o=mix(o,r,step(v,w)+step(abs(x-.32+.10*sin(p.z*4.)),w)+step(abs(length(vec2(x-.32,mod(p.z,1.5708)-.785))-.06),.010)); } }
+ else if(k==25){ float m=ru(q*2.1+p.x)*.62+ru(q*7.)*.38, b=smoothstep(1.3,.2,p.y)*.10; vec3 ox=mix(vec3(.20,.055,.015),vec3(.42,.15,.04),step(.5,ru(q*23.))); o=mix(o,vec3(.06,.03,.02)*f,step(.60,m+b)); o=mix(o,ox*f,step(.615,m+b)); }
+ else if(k==26){ vec2 g=q*3.1; g.x+=.37*floor(g.y); vec2 i=floor(g); float u=h21(i+5.), t=(h21(i+17.)-.5)*1.4; vec2 d=mat2(cos(t),-sin(t),sin(t),cos(t))*(fract(g)-.5); float b=u<.4?length(d)-.33:u<.7?max(abs(d.x)-.40,abs(d.y)-.22):length(d)-.22-.09*cos(atan(d.y,d.x)*5.); vec3 z=u<.15?vec3(.8,.05,.03):u<.3?vec3(.95,.55,.04):u<.5?vec3(.03,.24,.6):u<.65?vec3(.75,.12,.35):u<.8?vec3(.06,.45,.2):vec3(.02); if(u>.12){ o=mix(o,vec3(.92)*f,step(b,.05)); o=mix(o,z*f,step(b,0.)); o=mix(o,vec3(.93,.88,.7)*f,step(b,0.)*(u<.5?step(length(d),.12):step(abs(d.y),.035)*step(abs(d.x),.2))); } }
+ else if(k==27){ float s=a.x>a.z?p.z:p.x; if(p.y>.42&&p.y<.66&&a.y<.7) o=mix(vec3(.015),vec3(.93,.60,.03),step(.5,fract((s+p.y)*2.6)))*f; }
+ return o; }`;
 export function comic(op = {}, ex = {}) {
   const m = new THREE.MeshToonMaterial({ gradientMap: g, ...op });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, ex.uniforms || {});
