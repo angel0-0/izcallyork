@@ -177,3 +177,19 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Visto**: Dos fotos de visitantes en Google Maps (2020 y 2023): pasarela angosta de tablones de distintos tonos sobre travesaños rojizos que sobresalen, malla verde agua a los dos lados, cables y tirantes de acero, torres de tubo verde, encinos y matorral seco, nopales, cerca de alambre. En el satélite se ve la pasarela cruzando la cañada, su sombra y dos techos rojizos cerca. OpenStreetMap lo registra como puente peatonal colgante de unos 42 m; de ahí salen sus extremos.
 - **Aproximado**: Altura de las torres, flecha de los cables, ancho de la pasarela, forma de los estribos de piedra. La barranca del juego casi no existía aquí (unos 2 m): se ahondó a unos 8 m siguiendo la cañada del satélite, con laderas caminables.
 - **Inventado**: Muros, puertas y ventanas de las dos cabañas (solo vi sus techos desde arriba; no se puede entrar), el círculo con troncos para fogata y los letreros. La profundidad real de la cañada no la encontré.
+
+## Palacio Municipal de Tultitlán
+
+`palacio_tultitlan` · ancla (6597, -836) · 42,744 triángulos · 12 pisos, 3 escaleras o rampas, 400 paredes, 2 entradas
+
+- **Visto**: Street View (2019, 2021 y 2026), una foto alta del frente y otras de la plaza: portal de arcos blancos con zoclo, impostas, claves y cornisa rojas, esquina ochavada, dos pisos arriba con bandas y marcos cafés, balcones de herrería, bloque volado con "PALACIO MUNICIPAL", torre blanca con reloj, dos antenas, arco blanco de remate escalonado, portales de cantera rosa con franja blanca, fuente de piso a cuadros, letras TULTITLÁN de colores, jardineras de barro, asta, jacarandas, quiosco de techo rojizo. Satélite: planta del palacio, techo claro sobre el patio, paneles solares.
+- **Aproximado**: Contornos de OpenStreetMap; alturas y número de arcos contados en las fotos. El arco, la fuente y las jardineras se corrieron unos 5 m al oriente para dejar libre la calle del juego. Trazo de los prados del jardín.
+- **Inventado**: Todo el interior: del patio solo vi el techo desde arriba (escalera, dos galerías, puertas y rótulos de oficinas). Rosetas del piso y figura de Hidalgo simplificadas. No puse las carpas que hoy cubren parte de la plaza, los escudos del frente (quedaron como placas lisas) ni la parroquia de San Antonio.
+
+## Xochitla Parque Ecológico
+
+`xochitla` · ancla (3344, 6579) · 54,785 triángulos · 18 pisos, 7 escaleras o rampas, 699 paredes, 2 entradas
+
+- **Visto**: Street View dentro del parque (2013), en la entrada (2026) y fotos de visitantes: plaza de piedra oscura con un chorro alto, piedras de río y rocas; letras XOCHITLA blancas con la O verde; silla gigante naranja y amarilla; cafetería naranja con toldos y jardineras redondas; torre de ladrillo con cúpula dorada, escalera marina y mástil; restaurante terracota con terraza de pilares, sombrillas amarillas y un volumen cubierto de hiedra; laberinto de setos bajos con arco; edificio ocre; tronco con cara; dos dinosaurios; gran paloma oscura sobre un montículo de pasto; lámina verde en la entrada. Satélite: alberca, casco de hacienda con techos rojos, canchas, techumbre blanca, montículo.
+- **Aproximado**: Posiciones tomadas del satélite; alturas a ojo. La paloma va en el montículo que se ve en el satélite, supongo que es ese. Fachadas del casco de hacienda (solo vi los techos). Solo se modeló el núcleo sur, la orilla del prado grande y el montículo; el parque mide casi un kilómetro.
+- **Inventado**: Interiores de la cafetería y del restaurante, trazo exacto del laberinto y su fuentecita, juegos infantiles (en el satélite se ve la plancha clara), lugar de los dinosaurios y del tronco con cara, portal de la entrada, taquilla, letreros y la profundidad de la alberca.
