@@ -1,7 +1,7 @@
 // Servidor local del juego: node servidor.mjs [puerto] [--lan]
 import http from 'http'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { pipeline } from 'stream'; import { fileURLToPath } from 'url'; import { WebSocketServer } from 'ws'; import { Sala } from './sala.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), 'web'), PUERTO = +process.argv.slice(2).find(a => /^\d+$/.test(a)) || 8123, LAN = process.argv.includes('--lan'), HOST = LAN ? '0.0.0.0' : '127.0.0.1';
-const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.svg': 'image/svg+xml' };
+const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const ips = () => LAN ? Object.values(os.networkInterfaces()).flat().filter(i => i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PUERTO}`) : [];
 export const srv = http.createServer((q, r) => {
   let p; try { p = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { r.writeHead(400).end(); return; } if (p.includes('\0')) { r.writeHead(400).end(); return; } if (p === '/lan.json') { r.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ lan: LAN, ips: ips() })); return; } if (p.endsWith('/')) p += 'index.html';
