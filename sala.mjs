@@ -3,7 +3,7 @@ const MAX = 16, limpia = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>&"]/
 export class Sala {
   constructor() { this.J = new Map(); this.id = 0; }
   todos(o, menos) { const s = JSON.stringify(o); for (const [i, j] of this.J) if (i !== menos) j.manda(s); }
-  lista() { this.todos({ t: 'lista', J: [...this.J].map(([id, j]) => ({ id, n: j.n })) }); }
+  lista() { this.todos({ t: 'lista', J: [...this.J].map(([id, j]) => ({ id, n: j.n, y: j.y })) }); }
   entra(manda) { if (this.J.size >= MAX) { manda(JSON.stringify({ t: 'lleno' })); return 0; } const id = ++this.id; this.J.set(id, { manda, n: 'Jugador ' + id, c: 0, t: Date.now() }); manda(JSON.stringify({ t: 'yo', id })); return id; }
   // hockey de mesa: se juntan de dos en dos y cada quien solo le escribe a su rival
   suelta(id) { const j = this.J.get(id), r = j && this.J.get(j.hr); if (!j) return; j.hq = 0; j.hr = 0; if (r) { r.hr = 0; r.manda('{"t":"hs"}'); } }
@@ -12,7 +12,7 @@ export class Sala {
   mensaje(id, txt) { try { this.procesa(id, txt); } catch { } }
   procesa(id, txt) { const j = this.J.get(id); if (!j || typeof txt !== 'string' || txt.length > 3000) return; const h = Date.now(); if (h - j.t > 1000) { j.t = h; j.c = 0; } if (++j.c > 60) return; let m; try { m = JSON.parse(txt); } catch { return; }
     if (m.t === 'e') { if (Array.isArray(m.s) && m.s.length === 15 && m.s.every(num)) this.todos({ t: 'e', id, s: m.s }, id); }
-    else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; this.lista(); }
+    else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; if (fila(m.y, 11)) j.y = m.y.map(v => Math.max(0, Math.min(20, v | 0))); this.lista(); }
     else if (m.t === 'claxon') this.todos({ t: 'claxon', id }, id);
     else if (m.t === 'fin') { if (num(m.s)) this.todos({ t: 'fin', id, s: m.s }, id); }
     // futbol: b = en qué cancha y equipo estoy, p = pelota y vecinos, k = patada, g = gol
