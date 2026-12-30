@@ -3,6 +3,9 @@
 -- E = studs por metro: con 3, una persona de Roblox mide lo mismo que en la versión de navegador.
 local E = 3
 
+-- AUTOS lo llena roblox/genera.mjs con lo que mide cada modelo
+local AUTOS = {} --[[AUTOS]]
+
 local Config = {
 	E = E,
 	DINERO_INICIAL = 300,
@@ -32,6 +35,7 @@ local Config = {
 	-- El servidor no deja pasar de aquí (con margen por retraso de la red)
 	VelMaxPie = 14 * E,
 	VelMaxGancho = 40 * E,
+	VelMaxAuto = 52 * E,
 
 	Habil = {
 		gancho = { nombre = "Gancho", precio = 2500 },
@@ -44,6 +48,11 @@ local Config = {
 		Policias = { color = 23, lema = "Persigue sin abusar", cupo = 0.3 },
 	},
 	CAMBIO_BANDO = 300, -- segundos de espera
+
+	-- medidas en metros, de los modelos propios; centro = altura del chasis sobre el piso
+	Autos = AUTOS,
+
+	Robo = { min = 160, max = 320, espera = 60, dura = 240, galeras = 30, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
 
 	Caja = { precio = 250, porVez = { 1, 5 } },
 	Encargo = { base = 40, porMetro = 0.55, radio = 6 * E, velMax = 32 },

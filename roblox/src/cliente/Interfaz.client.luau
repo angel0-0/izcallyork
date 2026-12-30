@@ -56,7 +56,7 @@ local dinero = texto("$0", 30, { Size = UDim2.fromOffset(116, 40), BackgroundTra
 borde(dinero)
 local punto = texto("•", 30, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), TextColor3 = Color3.new(1, 1, 1) }, gui)
 crea("UIStroke", { Thickness = 2, Color = TINTA }, punto)
-local aviso = texto("", 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(460, 46), BackgroundTransparency = 0, BackgroundColor3 = PAPEL, Visible = false, TextWrapped = true }, gui)
+local aviso = texto("", 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(520, 46), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 0, BackgroundColor3 = PAPEL, Visible = false, TextWrapped = true }, gui)
 borde(aviso)
 local nAviso = 0
 local function avisa(t: string)
@@ -108,6 +108,53 @@ RunService.Heartbeat:Connect(function()
 	if letrero and r and r:IsA("BasePart") and typeof(d) == "Vector3" then
 		letrero.Text = `Entrega · {math.floor((d - r.Position).Magnitude / Config.E)} m`
 	end
+end)
+
+-- ---------- botín y galeras ----------
+local estado = texto("", 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -64), Size = UDim2.fromOffset(420, 40), BackgroundTransparency = 0, BackgroundColor3 = ROJO, TextColor3 = PAPEL, Visible = false }, gui)
+borde(estado)
+local pagar = boton(`Pagar fianza · ${Config.Robo.fianza}`, { Name = "Fianza", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112), Size = UDim2.fromOffset(230, 42), BackgroundColor3 = AMA, Visible = false }, gui, function()
+	local ok, e = Pide:InvokeServer("fianza")
+	if not ok then
+		avisa(e)
+	end
+end)
+local function refresca()
+	local p, b = yo:GetAttribute("Preso"), yo:GetAttribute("Botin")
+	estado.Visible, pagar.Visible = p ~= nil or b ~= nil, p ~= nil
+	estado.Text = if p then `En galeras: {p} s` elseif b then `Llevas ${b} de botín: busca la bodega` else ""
+end
+yo:GetAttributeChangedSignal("Preso"):Connect(refresca)
+yo:GetAttributeChangedSignal("Botin"):Connect(refresca)
+
+-- los policías ven a quien trae botín; quien lo trae ve la bodega
+local seen: { [Player]: Highlight } = {}
+task.spawn(function()
+	local Zona = require(Compartido:WaitForChild("Zona"))
+	local bod = crea("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one, Position = Zona.bodega + Vector3.new(0, 9, 0) }, Workspace)
+	local bb = crea("BillboardGui", { Size = UDim2.fromOffset(150, 40), AlwaysOnTop = true, MaxDistance = 5000, Enabled = false }, bod)
+	borde(texto("Bodega", 24, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = ROJO, TextColor3 = PAPEL }, bb))
+	while true do
+		task.wait(0.4)
+		bb.Enabled = yo:GetAttribute("Botin") ~= nil
+		for _, j in Players:GetPlayers() do
+			local c = j.Character
+			local ver = j ~= yo and c ~= nil and j:GetAttribute("Buscado") == true and yo.Team ~= nil and yo.Team.Name == "Policias"
+			local h = seen[j]
+			if ver and (not h or h.Parent ~= c) then
+				if h then
+					h:Destroy()
+				end
+				seen[j] = crea("Highlight", { FillColor = ROJO, OutlineColor = AMA, FillTransparency = 0.6 }, c)
+			elseif not ver and h then
+				h:Destroy()
+				seen[j] = nil :: any
+			end
+		end
+	end
+end)
+Players.PlayerRemoving:Connect(function(j)
+	seen[j] = nil :: any
 end)
 
 -- ---------- panel ----------

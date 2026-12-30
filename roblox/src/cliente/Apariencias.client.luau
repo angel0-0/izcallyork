@@ -15,8 +15,8 @@ local Modelos = Compartido:WaitForChild("Modelos")
 type Hecha = { fijo: MeshPart?, tinte: MeshPart? }
 local hechas: { [string]: Hecha } = {}
 
--- grupo: { color, vértices (int16, 1/20000 m), triángulos (uint16) } en base64
-local function malla(grupos: { any }): MeshPart?
+-- grupo: { color, vértices (int16, 1/escala m), triángulos (uint16) } en base64
+local function malla(grupos: { any }, escala: number): MeshPart?
 	if #grupos == 0 then
 		return nil
 	end
@@ -24,16 +24,24 @@ local function malla(grupos: { any }): MeshPart?
 	if not em then
 		return nil
 	end
-	local lo, hi = Vector3.one * 1e9, Vector3.one * -1e9
+	-- primero la caja que la envuelve: los vértices se guardan ya centrados, porque la malla conserva su origen al cambiar de tamaño
+	local lo, hi, V = Vector3.one * 1e9, Vector3.one * -1e9, {}
 	for i, g in grupos do
 		local pv = EncodingService:Base64Decode(buffer.fromstring(g[2]))
+		V[i] = table.create(buffer.len(pv) // 6)
+		for v = 0, buffer.len(pv) // 6 - 1 do
+			local q = Vector3.new(buffer.readi16(pv, v * 6), buffer.readi16(pv, v * 6 + 2), buffer.readi16(pv, v * 6 + 4)) / escala
+			lo, hi = lo:Min(q), hi:Max(q)
+			V[i][v + 1] = q
+		end
+	end
+	local medio = (lo + hi) / 2
+	for i, g in grupos do
 		local pi = EncodingService:Base64Decode(buffer.fromstring(g[3]))
 		local col = em:AddColor(Color3.fromHex(g[1]), 1)
 		local ids = {}
-		for v = 0, buffer.len(pv) // 6 - 1 do
-			local q = Vector3.new(buffer.readi16(pv, v * 6), buffer.readi16(pv, v * 6 + 2), buffer.readi16(pv, v * 6 + 4)) / 20000
-			lo, hi = lo:Min(q), hi:Max(q)
-			ids[v] = em:AddVertex(q)
+		for v, q in V[i] do
+			ids[v - 1] = em:AddVertex(q - medio)
 		end
 		for f = 0, buffer.len(pi) // 6 - 1 do
 			local a, b, c = ids[buffer.readu16(pi, f * 6)], ids[buffer.readu16(pi, f * 6 + 2)], ids[buffer.readu16(pi, f * 6 + 4)]
@@ -56,7 +64,7 @@ local function malla(grupos: { any }): MeshPart?
 	p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
 	p.Material = Enum.Material.SmoothPlastic
 	p.DoubleSided = true
-	p:SetAttribute("Centro", (lo + hi) / 2) -- la parte queda centrada en su caja: aquí se guarda dónde iba
+	p:SetAttribute("Centro", medio) -- la parte queda centrada en su caja: aquí se guarda dónde iba
 	return p
 end
 
@@ -76,7 +84,7 @@ local function modelo(nombre: string): Hecha?
 	cola = true
 	local ok, r = pcall(function(): Hecha
 		local d = (require)(m) :: any
-		return { fijo = malla(d.fijo), tinte = malla(d.tinte) }
+		return { fijo = malla(d.fijo, d.escala), tinte = malla(d.tinte, d.escala) }
 	end)
 	cola = false
 	if ok then
@@ -141,9 +149,45 @@ local function vesteGorro(j: Player)
 	end
 	local caja = Instance.new("Model")
 	caja.Name = "GorroIzcalli"
-	pega(h, cabeza, cabeza.Size.Y / 0.292, CFrame.new(0, -0.02 * cabeza.Size.Y, 0), cosa.tinte, caja)
+	pega(h, cabeza, cabeza.Size.Y / 0.255, CFrame.new(0, -0.01 * cabeza.Size.Y, 0), cosa.tinte, caja)
 	caja.Parent = c
 	propios(false)
+end
+
+-- ---------- autos ----------
+local CollectionService = game:GetService("CollectionService")
+local function visteAuto(o: Instance)
+	local m = o :: Model
+	local ch = m:WaitForChild("Chasis", 10)
+	if not ch or not ch:IsA("BasePart") or m:FindFirstChild("Vista") then
+		return
+	end
+	local tipo = m:GetAttribute("Tipo") :: string
+	local F = (Config.Autos :: any)[tipo]
+	local cuerpo, rueda = modelo("auto_" .. tipo), modelo("rueda_" .. tipo)
+	if not cuerpo or not rueda or not m.Parent then
+		return
+	end
+	local vis = Instance.new("Model")
+	vis.Name = "Vista"
+	pega(cuerpo, ch, Config.E, CFrame.new(0, -F.centro * Config.E, 0), m:GetAttribute("Color") :: Color3?, vis)
+	for _, r in F.ruedas do
+		local d = Instance.new("Model")
+		local base = CFrame.new((Vector3.new(r[1], r[2], r[3]) - Vector3.new(0, F.centro, 0)) * Config.E)
+		pega(rueda, ch, Config.E, base, nil, d)
+		for _, w in d:GetDescendants() do
+			if w:IsA("Weld") then
+				w:SetAttribute("Rueda", base)
+				w:SetAttribute("Frente", r[3] < 0)
+			end
+		end
+		d.Parent = vis
+	end
+	vis.Parent = m
+end
+CollectionService:GetInstanceAddedSignal("Carro"):Connect(visteAuto)
+for _, o in CollectionService:GetTagged("Carro") do
+	task.spawn(visteAuto, o)
 end
 
 -- ---------- cables ----------

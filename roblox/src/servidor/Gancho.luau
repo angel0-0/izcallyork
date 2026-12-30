@@ -122,13 +122,18 @@ function Gancho.inicia()
 					suelta(j)
 				end
 				local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")
-				if e.pos and not (h and h.SeatPart) then
+				local auto = h ~= nil and h.SeatPart ~= nil
+				if e.pos then
 					local d = Vector3.new(p.X - e.pos.X, 0, p.Z - e.pos.Z).Magnitude / (ahora - e.tp)
 					-- después de soltar todavía lleva vuelo unos segundos
-					local tope = if ahora < e.hasta + 3 then Config.VelMaxGancho else Config.VelMaxPie
+					local tope = if auto then Config.VelMaxAuto elseif ahora < e.hasta + 3 then Config.VelMaxGancho else Config.VelMaxPie
 					if d > tope * 1.25 then
 						e.faltas += 1
 						if e.faltas >= 2 then
+							if h and auto then
+								h.Sit = false
+								task.wait()
+							end
 							raiz.CFrame = CFrame.new(e.pos)
 							raiz.AssemblyLinearVelocity = Vector3.zero
 							Remoto:FireClient(j, "suelta")
