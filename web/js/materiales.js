@@ -12,15 +12,22 @@ float cj(vec2 p,vec2 c,vec2 h){vec2 q=abs(p-c)-h;return max(q.x,q.y);}
 void pon(inout vec3 c,float d,vec3 k,float lw,float px){c=mix(k,c,smoothstep(-px,px,d));c=mix(c,TINTA,(1.-smoothstep(lw,lw+px*1.4,abs(d)))*clamp(lw*2.2/px,0.,1.));}
 void raya(inout vec3 c,float d,float lw,float px,float a){c=mix(c,TINTA,a*(1.-smoothstep(lw,lw+px*1.3,abs(d)))*clamp(lw*2.2/px,0.,1.));}
 `;
-// medio tono (puntos tipo serigrafía) en las sombras, pegado al mundo; el tamaño de celda salta por octavas para verse parejo a cualquier distancia
+// medio tono (puntos tipo serigrafía) solo en la sombra que cae sobre el piso; paredes, autos y gente en sombra llevan color plano más oscuro.
+// Los puntos van pegados al mundo y su celda salta por octavas para verse pareja a cualquier distancia
 const TRAMA = /* glsl */`
-{ vec3 dif=max(diffuseColor.rgb,vec3(.003)); float luz=dot(reflectedLight.directDiffuse,vec3(.3333))*PI/(dot(dif*uSol,vec3(.3333))+1e-4);
-  vec3 an=abs(normalize(cross(dFdx(vMundo),dFdy(vMundo)))); vec2 q=an.y>.6?vMundo.xz:an.x>an.z?vMundo.zy:vMundo.xy;
+{ vec3 dif=max(diffuseColor.rgb,vec3(.003)); float luz=dot(reflectedLight.directDiffuse,vec3(.3333))*PI/(dot(dif*uSol,vec3(.3333))+1e-4), esp=0.;
+#if NUM_DIR_LIGHTS > 0
+  esp=texture2D(gradientMap,vec2(dot(normal,directionalLights[0].direction)*.5+.5,0.)).r;
+#endif
+  float dorso=1.-step(.3,esp), som=(1.-dorso)*clamp(1.-luz/max(esp,.3),0.,1.);
+  float piso=smoothstep(.62,.72,abs(normalize(cross(dFdx(vMundo),dFdy(vMundo))).y))*step(.01,FUERZA);
+  outgoingLight*=mix(vec3(1.),vec3(.80,.77,.87),max(dorso,som*(1.-piso))*uTrama*(1.-uNoche*.55));
+  if(som*piso>.02){ vec2 q=vMundo.xz;
   float w=max(length(dFdx(q)),length(dFdy(q)))+1e-6, niv=log2(w*TAM_PUNTO), n0=floor(niv), me=smoothstep(.55,1.,niv-n0);
-  float tono=mix(.0,.46,1.-smoothstep(.05,.40,luz)); tono=max(tono,.15*(1.-smoothstep(.55,.86,luz))); tono*=(.72+.5*ru(q*.35))*FUERZA; if(an.y<.6) tono*=.80+.45*smoothstep(3.2,0.,abs(vMundo.y-floor(vMundo.y/9.)*9.));
+  float tono=.40*smoothstep(.10,.95,som)*piso*(.80+.35*ru(q*.35))*FUERZA;
   float marca=0.; if(uPuntos>.5){ for(int i=0;i<2;i++){ float cel=exp2(n0+float(i)); vec2 g=mat2(.7071,-.7071,.7071,.7071)*q/cel; vec2 ce=fract(g)-.5; float r=sqrt(tono/PI)*1.12, aa=w/cel*.9; marca+=(1.-smoothstep(r-aa,r+aa,length(ce)))*step(.02,tono)*(i==0?1.-me:me); } }
   else { float cel=exp2(n0)*1.2, t=(q.x+q.y)/cel, aa=fwidth(t); marca=1.-smoothstep(tono*.42,tono*.42+aa,abs(fract(t)-.5)); marca*=step(.02,tono); }
-  outgoingLight=mix(outgoingLight,outgoingLight*vec3(.40,.36,.48),clamp(marca,0.,1.)*uTrama*(1.-uNoche*.55)); }
+  outgoingLight=mix(outgoingLight,outgoingLight*vec3(.40,.36,.48),clamp(marca,0.,1.)*uTrama*(1.-uNoche*.55)); } }
 #include <opaque_fragment>`;
 export function comic(op = {}, ex = {}) {
   const m = new THREE.MeshToonMaterial({ gradientMap: g, ...op });
@@ -32,7 +39,7 @@ export function comic(op = {}, ex = {}) {
 #endif
  vMundo=(modelMatrix*wp).xyz; }\n` + (ex.vm || ''));
     if (ex.vb) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + ex.vb);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n#define TAM_PUNTO 9.\n#define FUERZA ' + (ex.fuerza ?? 1).toFixed(2) + '\nuniform float uNoche,uT,uTrama,uPuntos,uLluvia; uniform vec3 uSol;\n' + RUIDO + (ex.fp || ''))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n#define TAM_PUNTO 6.\n#define FUERZA ' + (ex.fuerza ?? 1).toFixed(2) + '\nuniform float uNoche,uT,uTrama,uPuntos,uLluvia; uniform vec3 uSol;\n' + RUIDO + (ex.fp || ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\nvec3 emi=vec3(0.);\n' + (ex.fm || '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;').replace('#include <opaque_fragment>', ex.sinTrama ? '#include <opaque_fragment>' : TRAMA); };
   m.customProgramCacheKey = () => (ex.clave || '') + (ex.sinTrama ? 's' : 'c'); return m;
 }

@@ -95,3 +95,16 @@ canvas#c { touch-action: none; }
 .tactil #estampa { top: 112px; width: 180px; }
 @media (max-height: 460px) { .hoja { padding: 12px 16px; } h1 { font-size: 40px; } }
 #gm { touch-action: none; }
+/* barra rápida y controles a la mano */
+#rapida { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: min(760px, 52vw); }
+#rapida button { pointer-events: auto; cursor: pointer; font: 600 13px "Trebuchet MS", sans-serif; color: var(--tinta); background: rgba(246,236,210,.88); border: 2px solid var(--tinta); padding: 3px 9px; }
+#rapida button.si { background: var(--ama); }
+#rapida button.no { background: #b9ad92; color: #5d5346; }
+#rapida button:hover, #rapida button:focus-visible { background: #fff; color: var(--tinta); outline: 0; }
+#controles { position: absolute; right: 26px; top: 92px; pointer-events: auto; cursor: pointer; background: rgba(27,22,32,.9); color: var(--papel); border: 3px solid var(--papel); box-shadow: 0 0 0 3px var(--tinta); padding: 10px 16px 12px; width: min(330px, 62vw); max-height: calc(100vh - 280px); overflow: auto; }
+#controles b { font: 400 22px Impact, "Arial Narrow Bold", sans-serif; color: var(--ama); }
+#controles dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 6px 0 0; font-size: 14px; }
+#controles dt { font: 400 15px Impact, "Arial Narrow Bold", sans-serif; letter-spacing: .03em; color: var(--ama); white-space: nowrap; }
+#controles dd { margin: 0; }
+.tactil #rapida { left: 142px; top: 72px; transform: none; justify-content: flex-start; max-width: 44vw; }
+.tactil #rapida button { padding: 7px 9px; }
