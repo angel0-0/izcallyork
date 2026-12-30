@@ -78,7 +78,8 @@ local function dispara(j: Player, dir: any)
 	local v = dir * A.vel * Config.E + r.AssemblyLinearVelocity * 0.3 + Vector3.new(0, 1.2 * Config.E, 0)
 	local q: Tiro = { id = n, j = j, p = r.Position + Vector3.new(0, 1.8, 0) + dir * 2, v = v, t = 0 }
 	table.insert(T, q)
-	Remoto:FireAllClients("sale", q.id, q.p, q.v)
+	-- sale volando la mascota que trae puesta; sin mascota, el chihuahua de siempre
+	Remoto:FireAllClients("sale", q.id, q.p, q.v, j:GetAttribute("Mascota"))
 end
 
 function Armas.saca(j: Player): (boolean, string?)

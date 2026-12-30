@@ -107,4 +107,33 @@ function Mallas.pega(h: Hecha, a: BasePart, esc: number, desde: CFrame, tinte: C
 	end
 end
 
+-- una mascota completa sobre su base: cuerpo y cuatro patas. Regresa las patas para moverlas, o nil si ya no hace falta
+export type Pata = { w: Weld, base: CFrame, fase: number }
+function Mallas.animal(id: string, base: BasePart, esc: number, sigue: () -> boolean): { Pata }?
+	local P = ((require)(script.Parent:WaitForChild("Patas")) :: any)[id]
+	local cu, de, tr = Mallas.modelo(id .. "_cuerpo"), Mallas.modelo(id .. "_del"), Mallas.modelo(id .. "_tra")
+	if not P or not cu or not de or not tr or not sigue() then
+		return nil
+	end
+	local patas: { Pata } = {}
+	Mallas.pega(cu, base, esc, CFrame.identity, nil, base)
+	for k, h in { del = de, tra = tr } :: { [string]: Hecha } do
+		for _, l in { -1, 1 } do
+			local q = P[k]
+			local caja = Instance.new("Model")
+			local en = CFrame.new(Vector3.new(q.X * l, q.Y, q.Z) * esc)
+			Mallas.pega(h, base, esc, en, nil, caja)
+			for _, w in caja:GetDescendants() do
+				if w:IsA("Weld") then
+					-- trote: se mueven juntas las patas cruzadas
+					table.insert(patas, { w = w, base = en, fase = if (k == "del") == (l == 1) then 0 else math.pi })
+					w:SetAttribute("Centro", en:ToObjectSpace(w.C0))
+				end
+			end
+			caja.Parent = base
+		end
+	end
+	return patas
+end
+
 return Mallas

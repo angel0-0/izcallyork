@@ -8,12 +8,10 @@ local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Config = require(Compartido:WaitForChild("Config"))
 local Catalogo = require(Compartido:WaitForChild("Catalogo"))
 local Mallas = require(Compartido:WaitForChild("Mallas"))
-local Patas = require(Compartido:WaitForChild("Patas"))
 
 local ES = Config.E * 1.55 -- un poco más grandes que de verdad, igual que en el navegador
 local LEJOS = 90 * Config.E
-type Pata = { w: Weld, base: CFrame, fase: number }
-type Animal = { id: string, base: Part, patas: { Pata }, p: Vector3, g: number, vel: number, paso: number, lista: boolean }
+type Animal = { id: string, base: Part, patas: { Mallas.Pata }, p: Vector3, g: number, vel: number, paso: number }
 local A: { [Player]: Animal } = {}
 
 local function quita(j: Player)
@@ -32,32 +30,15 @@ local function arma(j: Player, id: string, donde: Vector3)
 	base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch = true, false, false, false
 	base.CFrame = CFrame.new(donde)
 	base.Parent = Workspace
-	local a: Animal = { id = id, base = base, patas = {}, p = donde, g = 0, vel = 0, paso = 0, lista = false }
+	local a: Animal = { id = id, base = base, patas = {}, p = donde, g = 0, vel = 0, paso = 0 }
 	A[j] = a
 	task.spawn(function()
-		local P = (Patas :: any)[id]
-		local cu, de, tr = Mallas.modelo(id .. "_cuerpo"), Mallas.modelo(id .. "_del"), Mallas.modelo(id .. "_tra")
-		if not P or not cu or not de or not tr or A[j] ~= a then
-			return
+		local patas = Mallas.animal(id, base, ES, function()
+			return A[j] == a
+		end)
+		if patas then
+			a.patas = patas
 		end
-		Mallas.pega(cu, base, ES, CFrame.identity, nil, base)
-		for k, h in { del = de, tra = tr } :: { [string]: any } do
-			for _, l in { -1, 1 } do
-				local q = P[k]
-				local caja = Instance.new("Model")
-				local en = CFrame.new(Vector3.new(q.X * l, q.Y, q.Z) * ES)
-				Mallas.pega(h, base, ES, en, nil, caja)
-				for _, w in caja:GetDescendants() do
-					if w:IsA("Weld") then
-						-- trote: se mueven juntas las patas cruzadas
-						table.insert(a.patas, { w = w, base = en, fase = if (k == "del") == (l == 1) then 0 else math.pi })
-						w:SetAttribute("Centro", en:ToObjectSpace(w.C0))
-					end
-				end
-				caja.Parent = base
-			end
-		end
-		a.lista = true
 	end)
 end
 

@@ -15,24 +15,30 @@ local Pide = Remotos:WaitForChild("Pide") :: RemoteFunction
 local yo = Players.LocalPlayer
 local A, ES = Config.Lanza, Config.E
 
-type Perro = { m: Model, p: Vector3, v: Vector3, t: number, corre: boolean, g: number, s: number }
+type Perro = { m: Model, patas: { Mallas.Pata }, p: Vector3, v: Vector3, t: number, corre: boolean, g: number, s: number }
 local P: { [number]: Perro } = {}
+local cayo: { [number]: Vector3 } = {} -- los que llegaron antes de terminar de armarse
 local COL = { "e2442f", "f7c531", "2b86c5", "5fae3e", "e38fb0", "7d4bb0", "ff8a2a" }
 
-local function perro(): Model?
-	local h = Mallas.modelo("perro")
-	if not h then
-		return nil
-	end
+local function perro(mascota: string): (Model?, { Mallas.Pata })
 	local m = Instance.new("Model")
 	local base = Instance.new("Part")
 	base.Size, base.Transparency = Vector3.one * 0.2, 1
 	base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch = true, false, false, false
 	base.Parent = m
 	m.PrimaryPart = base
-	Mallas.pega(h, base, ES * 1.5, CFrame.identity, nil, m)
+	local patas = if mascota ~= "" then Mallas.animal(mascota, base, ES * 1.5, function()
+		return true
+	end) else nil
+	if not patas then
+		local h = Mallas.modelo("perro")
+		if not h then
+			return nil, {}
+		end
+		Mallas.pega(h, base, ES * 1.5, CFrame.identity, nil, m)
+	end
 	m.Parent = Workspace
-	return m
+	return m, patas or {}
 end
 
 local function confeti(p: Vector3)
@@ -55,17 +61,24 @@ local function confeti(p: Vector3)
 	Debris:AddItem(b, 0.4)
 end
 
-Remoto.OnClientEvent:Connect(function(que, a, b, c)
+Remoto.OnClientEvent:Connect(function(que, a, b, c, d)
 	if que == "sale" then
-		local m = perro()
+		local m, patas = perro(if type(d) == "string" then d else "")
 		if m then
-			P[a] = { m = m, p = b, v = c, t = 0, corre = false, g = 0, s = math.random() * 6 }
+			local fin = cayo[a]
+			P[a] = { m = m, patas = patas, p = fin or b, v = c, t = 0, corre = fin ~= nil, g = math.random() * 6.28, s = math.random() * 6 }
 		end
+		cayo[a] = nil
 	elseif que == "explota" then
 		confeti(b)
 		local q = P[a]
 		if q then
 			q.corre, q.p, q.t, q.g = true, b, 0, math.random() * 6.28
+		else
+			cayo[a] = b
+			task.delay(5, function()
+				cayo[a] = nil
+			end)
 		end
 	elseif que == "empuja" then
 		local ch = yo.Character
@@ -79,7 +92,7 @@ Remoto.OnClientEvent:Connect(function(que, a, b, c)
 	end
 end)
 
-RunService.PreRender:Connect(function(dt)
+RunService.Heartbeat:Connect(function(dt)
 	for id, q in P do
 		q.t += dt
 		if q.corre then
@@ -98,6 +111,9 @@ RunService.PreRender:Connect(function(dt)
 			q.v -= Vector3.new(0, A.gravedad * ES * dt, 0)
 			q.p += q.v * dt
 			q.m:PivotTo(CFrame.lookAt(q.p, q.p + q.v) * CFrame.Angles(math.sin(q.t * 22) * 0.15, 0, 0))
+		end
+		for _, w in q.patas do
+			w.w.C0 = w.base * CFrame.Angles(math.sin(q.t * 18 + w.fase) * 0.7, 0, 0) * (w.w:GetAttribute("Centro") :: CFrame)
 		end
 		if q.t > 5 then
 			q.m:Destroy()
