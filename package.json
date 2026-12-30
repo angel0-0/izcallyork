@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.1.0",
   "scripts": {
-    "mapa": "node --max-old-space-size=14000 scripts/5_mosaicos.mjs && node --max-old-space-size=8000 scripts/6_lejanas.mjs && node scripts/7_trenes.mjs && node scripts/8_peatonales.mjs",
+    "mapa": "node --max-old-space-size=14000 scripts/5_mosaicos.mjs && node --max-old-space-size=8000 scripts/6_lejanas.mjs && node scripts/7_trenes.mjs && node scripts/8_peatonales.mjs && node scripts/9_canchas.mjs",
     "start": "node servidor.mjs",
     "lan": "node servidor.mjs --lan",
     "datos": "node scripts/0_municipios.mjs && node scripts/1_osm.mjs && node scripts/2_edificios.mjs && node --max-old-space-size=12000 scripts/2b_huecos.mjs && node scripts/3_relieve.mjs && node scripts/4_alturas.mjs"
