@@ -99,3 +99,5 @@ Personas y mascotas se esculpen en el navegador (`web/js/escultor.js`, `cuerpo.j
     node roblox/genera.mjs
 
 Escribe `roblox/izcalli-york.rbxlx` (no va al repositorio), una primera prueba con 460 × 460 m reales alrededor de Luna Parc. Se abre con Roblox Studio. El diseño y lo que falta están en [ROBLOX.md](ROBLOX.md).
+
+Lo que se carga en los encargos (comida, caja de moto, letrero de taxi, maleta) y las monedas salen de `modelos_fuente/objetos.py` a `web/modelos/objetos.json`, y las dibuja `web/js/carga.js`. La tinta y los brillos de autos y motos se calculan al cargar en `web/js/tinta.js`.
