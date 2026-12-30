@@ -26,6 +26,7 @@ export class Vehiculo {
     this.cd = .5 * 1.2 * (t.cx || .36) * W * H * .84 * (this.moto ? .6 : 1); this.mu = t.gr; }
   pon(x, y, g, z) { this.x = x; this.y = y; this.g = g; this.vx = this.vy = this.vz = this.w = this.pit = this.vp = this.rol = this.vr = this.incl = this.dir = 0; this.z = z ?? this.w0.piso(x, y, 1e9); this.marcha = 1; for (const r of this.rued) { r.om = 0; r.gz = null; } }
   get v() { return this.vx * Math.sin(this.g) + this.vy * Math.cos(this.g); }
+  giroMax(v2) { return Math.min(this.t.giro * Math.PI / 180, Math.atan(this.E * this.mu * G * 1.12 / Math.max(9, v2)) + .045); }
   get rap() { return Math.hypot(this.vx, this.vy); }
   // ctl: { gas, freno, dir, mano, nitro }
   avanza(dt, ctl) { const n = Math.max(1, Math.min(14, Math.ceil(dt * 240))), h = dt / n; this.golpe *= Math.exp(-dt * 6); for (let i = 0; i < n; i++) this.paso(h, ctl, i % 2 === 0); this.choques(ctl); }
@@ -35,7 +36,7 @@ export class Vehiculo {
     let gas = c.gas || 0, fr = c.freno || 0, rev = this.marcha < 0; if (!rev && fr > .1 && gas < .1 && vf < .6) { this.marcha = -1; rev = true; } else if (rev && gas > .1 && vf > -.8) { this.marcha = 1; rev = false; } if (rev) { [gas, fr] = [fr, gas]; }
     this.gas += lim(gas - this.gas, -dt * 9, dt * 6); this.fre += lim(fr - this.fre, -dt * 14, dt * 8);
     // dirección: menos ángulo a más velocidad y contravolante suave al derrapar
-    const mx = t.giro * Math.PI / 180, amax = Math.min(mx, Math.atan(this.E * this.mu * G * 1.12 / Math.max(9, vf * vf)) + .045), beta = V > 4 ? Math.atan2(vl, V) : 0, ayuda = rev ? 0 : lim(beta * .62, -.42, .42); let ob = lim((c.dir || 0) * amax + (abs(beta) > .05 ? ayuda : 0), -mx, mx); const vd = (2.6 - 1.5 * Math.min(1, V / 45)) * dt; this.dir += lim(ob - this.dir, -vd, vd);
+    const mx = t.giro * Math.PI / 180, amax = this.giroMax(vf * vf), beta = V > 4 ? Math.atan2(vl, V) : 0, ayuda = rev ? 0 : lim(beta * .62, -.42, .42); let ob = lim((c.dir || 0) * amax + (abs(beta) > .05 ? ayuda : 0), -mx, mx); const vd = (2.6 - 1.5 * Math.min(1, V / 45)) * dt; this.dir += lim(ob - this.dir, -vd, vd);
     // motor
     let om = 0, nm = 0; for (const r of rued) if (r.mot) { om += r.om * r.mot; nm += r.mot; } om /= nm; const wr = t.rl * Math.PI / 30, rel = rev ? -this.rr : this.rel[this.marcha - 1]; let wm = abs(om * rel); const piso = wr * .16; const emb = Math.max(piso + this.gas * wr * .26, wm); this.rpm += (Math.max(wm, V < 9 && this.gas > .05 ? emb : piso) * 9.549 - this.rpm) * Math.min(1, dt * 16); this.camb = Math.max(0, this.camb - dt);
     if (!rev && this.camb <= 0) { const ba = .55 + .37 * this.gas; if (wm > wr * ba && this.marcha < this.rel.length) { this.marcha++; this.camb = .32; } else if (this.marcha > 1) { const wb = abs(om) * this.rel[this.marcha - 2]; if (wb < wr * (.36 + .3 * this.gas)) { this.marcha--; this.camb = .3; } } }

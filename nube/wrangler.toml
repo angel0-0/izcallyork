@@ -1,0 +1,16 @@
+name = "izcalli-york"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = ["/sala"]
+
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "SalaDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SalaDO"]

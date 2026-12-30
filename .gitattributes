@@ -1,0 +1,5 @@
+* text=auto eol=lf
+web/mundo/** -text -diff
+*.glb binary
+*.jpg binary
+*.webp binary

@@ -29,3 +29,5 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font:400 19px Impact;padding:
 table.teclas{border-collapse:collapse;width:100%}.teclas td{padding:4px 8px;border-bottom:1.5px solid #cdbf98;vertical-align:top}.teclas td:first-child{white-space:nowrap;font-family:Impact;font-weight:400;letter-spacing:.03em}
 footer{font-size:11px;font-weight:400;margin-top:14px;color:#5d5346}
 @media(max-width:640px){.des{grid-template-columns:1fr 70px}.des span{grid-column:1/-1}#vel{font-size:60px}#mapa{width:130px;height:130px}}
+#nombres i{position:absolute;left:0;top:0;font:400 15px Impact;font-style:normal;background:var(--papel);border:2px solid var(--tinta);padding:0 7px;white-space:nowrap}
+#jug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}#jug span{border:2.5px solid var(--tinta);background:var(--ama);padding:2px 10px}

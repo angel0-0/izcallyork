@@ -3,4 +3,5 @@ datos/
 .claude/
 *.log
 tmp/
-web/mundo/
+modelos_fuente/lugares/renders/
+modelos_fuente/lugares/intermedio/
