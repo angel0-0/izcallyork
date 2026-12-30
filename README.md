@@ -14,6 +14,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 
 ## Qué se puede hacer
 - Volar, caminar y manejar 11 vehículos (carros, motos, combi, microbús, camión), con velocidad ajustable. La tecla C cambia de cámara: de cerca, desde el volante o desde el cofre.
+- **Motos con peso.** Se acuestan para dar vuelta y se enderezan poco a poco, según el modelo. Si frenas acostado pierden tracción, y si mantienes el freno a fondo te caes (se puede quitar en Ajustes). Hay doce: Italika WS 150 y FT 150, Pulsar N250, Dominar 400, CFMoto 450 NK y 450 SR-R, Panigale V4, Scout Bobber, R 1250 GS, Hayabusa, una deportiva y una motoneta. Los cambios manuales sirven en todas. Son modelos propios inspirados en las reales; las marcas son de sus dueños y no participan en este proyecto.
 - Cambiar todo sin pausar desde la barra de arriba (tecla J): sonido, música, carros, estacionados, peatones, patrullas, baches, topes, llantas y vehículo. La tecla I muestra los controles.
 - Manejar con cambios automáticos o manuales (E sube, Q baja), con llantas normales, de agarre total o de drift, y con velocidad máxima de hasta 400 km/h.
 - Caer en baches que solo sacuden o que te sacan volando; también se apagan.

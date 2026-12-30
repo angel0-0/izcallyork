@@ -442,5 +442,395 @@
    "inclinacion_x": -0.9,
    "gira_en": "z local"
   }
+ },
+ "ws150.glb": {
+  "largo": 1.942,
+  "ancho": 0.75,
+  "ancho_sin_espejos": 0.75,
+  "alto": 1.19,
+  "distancia_ejes": 1.29,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.235,
+  "radio_rueda_trasera": 0.235,
+  "altura_cm": 0.55,
+  "masa_kg": 114,
+  "ojos_conductor": [
+   0,
+   1.42,
+   0.18
+  ],
+  "triangulos": 3754,
+  "tipo": "moto",
+  "caja_min": [
+   -0.375,
+   0,
+   -0.88
+  ],
+  "caja_max": [
+   0.375,
+   1.19,
+   1.062
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.9,
+    -0.37
+   ],
+   "inclinacion_x": 0.46,
+   "gira_en": "y local"
+  }
+ },
+ "ft150.glb": {
+  "largo": 1.947,
+  "ancho": 0.79,
+  "ancho_sin_espejos": 0.79,
+  "alto": 1.232,
+  "distancia_ejes": 1.29,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.3,
+  "radio_rueda_trasera": 0.3,
+  "altura_cm": 0.55,
+  "masa_kg": 119,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4240,
+  "tipo": "moto",
+  "caja_min": [
+   -0.395,
+   0,
+   -0.945
+  ],
+  "caja_max": [
+   0.395,
+   1.232,
+   1.002
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.9,
+    -0.36
+   ],
+   "inclinacion_x": 0.45,
+   "gira_en": "y local"
+  }
+ },
+ "pulsar.glb": {
+  "largo": 1.956,
+  "ancho": 0.79,
+  "ancho_sin_espejos": 0.79,
+  "alto": 1.184,
+  "distancia_ejes": 1.351,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.3,
+  "radio_rueda_trasera": 0.305,
+  "altura_cm": 0.55,
+  "masa_kg": 162,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4386,
+  "tipo": "moto",
+  "caja_min": [
+   -0.395,
+   0,
+   -0.975
+  ],
+  "caja_max": [
+   0.395,
+   1.184,
+   0.98
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.9,
+    -0.38
+   ],
+   "inclinacion_x": 0.43,
+   "gira_en": "y local"
+  }
+ },
+ "dominar.glb": {
+  "largo": 2.073,
+  "ancho": 0.85,
+  "ancho_sin_espejos": 0.85,
+  "alto": 1.29,
+  "distancia_ejes": 1.453,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.305,
+  "radio_rueda_trasera": 0.315,
+  "altura_cm": 0.55,
+  "masa_kg": 190,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4468,
+  "tipo": "moto",
+  "caja_min": [
+   -0.425,
+   0,
+   -1.031
+  ],
+  "caja_max": [
+   0.425,
+   1.29,
+   1.041
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.93,
+    -0.42
+   ],
+   "inclinacion_x": 0.44,
+   "gira_en": "y local"
+  }
+ },
+ "cf450nk.glb": {
+  "largo": 1.98,
+  "ancho": 0.83,
+  "ancho_sin_espejos": 0.83,
+  "alto": 1.175,
+  "distancia_ejes": 1.37,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.3,
+  "radio_rueda_trasera": 0.31,
+  "altura_cm": 0.55,
+  "masa_kg": 165,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4298,
+  "tipo": "moto",
+  "caja_min": [
+   -0.415,
+   0,
+   -0.985
+  ],
+  "caja_max": [
+   0.415,
+   1.175,
+   0.995
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.9,
+    -0.39
+   ],
+   "inclinacion_x": 0.43,
+   "gira_en": "y local"
+  }
+ },
+ "cf450sr.glb": {
+  "largo": 1.98,
+  "ancho": 0.71,
+  "ancho_sin_espejos": 0.71,
+  "alto": 1.109,
+  "distancia_ejes": 1.37,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.3,
+  "radio_rueda_trasera": 0.31,
+  "altura_cm": 0.55,
+  "masa_kg": 168,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4348,
+  "tipo": "moto",
+  "caja_min": [
+   -0.355,
+   0,
+   -0.985
+  ],
+  "caja_max": [
+   0.355,
+   1.109,
+   0.995
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.88,
+    -0.38
+   ],
+   "inclinacion_x": 0.42,
+   "gira_en": "y local"
+  }
+ },
+ "panigale.glb": {
+  "largo": 2.099,
+  "ancho": 0.73,
+  "ancho_sin_espejos": 0.73,
+  "alto": 1.115,
+  "distancia_ejes": 1.469,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.305,
+  "radio_rueda_trasera": 0.325,
+  "altura_cm": 0.55,
+  "masa_kg": 198,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4608,
+  "tipo": "moto",
+  "caja_min": [
+   -0.365,
+   0,
+   -1.039
+  ],
+  "caja_max": [
+   0.365,
+   1.115,
+   1.059
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.88,
+    -0.42
+   ],
+   "inclinacion_x": 0.42,
+   "gira_en": "y local"
+  }
+ },
+ "scout.glb": {
+  "largo": 2.212,
+  "ancho": 0.87,
+  "ancho_sin_espejos": 0.87,
+  "alto": 0.986,
+  "distancia_ejes": 1.562,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.325,
+  "radio_rueda_trasera": 0.325,
+  "altura_cm": 0.55,
+  "masa_kg": 246,
+  "ojos_conductor": [
+   0,
+   1.22,
+   0.28
+  ],
+  "triangulos": 4676,
+  "tipo": "moto",
+  "caja_min": [
+   -0.435,
+   0,
+   -1.106
+  ],
+  "caja_max": [
+   0.435,
+   0.986,
+   1.106
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.84,
+    -0.44
+   ],
+   "inclinacion_x": 0.52,
+   "gira_en": "y local"
+  }
+ },
+ "gs1250.glb": {
+  "largo": 2.19,
+  "ancho": 0.92,
+  "ancho_sin_espejos": 0.92,
+  "alto": 1.42,
+  "distancia_ejes": 1.525,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.335,
+  "radio_rueda_trasera": 0.33,
+  "altura_cm": 0.55,
+  "masa_kg": 249,
+  "ojos_conductor": [
+   0,
+   1.56,
+   0.16
+  ],
+  "triangulos": 5060,
+  "tipo": "moto",
+  "caja_min": [
+   -0.46,
+   0,
+   -1.097
+  ],
+  "caja_max": [
+   0.46,
+   1.42,
+   1.093
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    1.02,
+    -0.44
+   ],
+   "inclinacion_x": 0.45,
+   "gira_en": "y local"
+  }
+ },
+ "hayabusa.glb": {
+  "largo": 2.112,
+  "ancho": 0.73,
+  "ancho_sin_espejos": 0.73,
+  "alto": 1.138,
+  "distancia_ejes": 1.48,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.3,
+  "radio_rueda_trasera": 0.32,
+  "altura_cm": 0.55,
+  "masa_kg": 264,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 4518,
+  "tipo": "moto",
+  "caja_min": [
+   -0.365,
+   0,
+   -1.04
+  ],
+  "caja_max": [
+   0.365,
+   1.138,
+   1.072
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.89,
+    -0.4
+   ],
+   "inclinacion_x": 0.42,
+   "gira_en": "y local"
+  }
  }
 }

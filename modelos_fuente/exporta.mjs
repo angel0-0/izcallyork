@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { lee } from './verifica.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)).replace(/\\/g, '/'), SAL = AQUI + '/../web/modelos', TMP = process.env.TMP_MODELOS || AQUI + '/revision';
 const BA = process.env.BA || AQUI + '/../../tools/baku/current/bin/ba.exe';
-const TODOS = ['sedan', 'vocho', 'deportivo', 'moto', 'pickup', 'combi', 'suv', 'motoneta', 'taxi', 'microbus', 'camion'];
+const TODOS = ['sedan', 'vocho', 'deportivo', 'moto', 'pickup', 'combi', 'suv', 'motoneta', 'taxi', 'microbus', 'camion', 'ws150', 'ft150', 'pulsar', 'dominar', 'cf450nk', 'cf450sr', 'panigale', 'scout', 'gs1250', 'hayabusa'];
 fs.mkdirSync(TMP, { recursive: true }); fs.mkdirSync(SAL, { recursive: true });
 const fj = SAL + '/vehiculos.json', J = fs.existsSync(fj) ? JSON.parse(fs.readFileSync(fj, 'utf8')) : {};
 const r3 = (x) => +x.toFixed(3);
