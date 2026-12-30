@@ -34,6 +34,10 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
 
 ![Lluvia](capturas/16-lluvia.jpg)
+![Patrullas](capturas/18-patrullas.jpg)
+![Puente peatonal](capturas/20-puente-peatonal.jpg)
+![Plaza de Tultitlán](capturas/21-tultitlan.jpg)
+![Parada de microbús](capturas/22-paradero.jpg)
 ![Tren Suburbano](capturas/13-tren.jpg)
 ![Desde el volante](capturas/08-cabina.jpg)
 
