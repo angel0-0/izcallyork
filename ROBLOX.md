@@ -204,7 +204,7 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
-| Cajas | Gorros y ganchos, 30 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Cajas | Gorros y ganchos, 33 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
 | Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Cambio de bando, sí; cupos, no |
 | Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
 | Guardado | DataStore con candado, reintentos y guardado cada 3 minutos | No: necesita un lugar publicado |
