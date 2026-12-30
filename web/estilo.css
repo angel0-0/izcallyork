@@ -13,6 +13,10 @@ h1,h2,#vel,#marcha,#grande,#calle,.boton,nav button{font-family:Impact,"Arial Na
 #ayuda{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(27,22,32,.82);color:var(--papel);padding:6px 14px;border-radius:4px;font-size:13px;text-align:center;transition:opacity .6s;max-width:min(720px,60vw)}#ayuda b{color:var(--ama)}
 #aviso{position:fixed;z-index:5;pointer-events:none;left:50%;top:15%;transform:translateX(-50%) rotate(-1.5deg);background:var(--papel);border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:6px 18px;font-size:18px;opacity:0;transition:opacity .25s}#aviso.ve{opacity:1}
 #grande{position:absolute;inset:0;display:grid;place-items:center;font-size:min(22vw,190px);font-style:italic;color:var(--ama);-webkit-text-stroke:5px var(--tinta);text-shadow:9px 9px 0 var(--tinta);text-align:center;line-height:1}
+#policia{position:absolute;right:26px;top:18px;text-align:center;background:var(--papel);border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:4px 14px 7px;min-width:150px}
+#policia[hidden]{display:none}
+#policia b{display:block;font:400 30px/1 'Segoe UI Symbol',sans-serif;color:#e2442f;letter-spacing:2px}
+#policia span{font-weight:700;font-size:14px}
 #carrera{position:absolute;right:26px;top:18px;text-align:right;background:var(--papel);border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:8px 14px;min-width:190px}#carrera b{font:400 42px/1 Impact}#carrera .fila{display:flex;justify-content:space-between;gap:18px;font-size:13px}#carrera .yo{color:var(--rojo)}
 #fps{position:absolute;right:8px;top:4px;font:12px monospace;color:#fff;text-shadow:1px 1px 0 #000}
 #mira{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--papel);border:1.5px solid var(--tinta);display:none}
@@ -73,6 +77,7 @@ canvas#c { touch-action: none; }
 .tactil #vel { font-size: 50px; }
 .tactil #rpm, .tactil #nitro { width: 150px; height: 11px; margin: 4px auto 0; }
 .tactil #carrera { top: 112px; right: 14px; transform: scale(.82); transform-origin: right top; }
+.tactil #policia { top: 112px; right: 14px; transform: scale(.82); transform-origin: right top; }
 .tactil #estampa { top: 112px; width: 180px; }
 @media (max-height: 460px) { .hoja { padding: 12px 16px; } h1 { font-size: 40px; } }
 #gm { touch-action: none; }
