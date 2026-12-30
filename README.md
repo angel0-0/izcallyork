@@ -21,6 +21,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 23 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
 - Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
+- Cumplir 20 retos que recorren todo el juego, cada uno con su premio.
 - Llenar un álbum de 39 estampas: al encontrar cada una se pega con tu propia foto.
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.

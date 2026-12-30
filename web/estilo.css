@@ -17,6 +17,12 @@ h1,h2,#vel,#marcha,#grande,#calle,.boton,nav button{font-family:Impact,"Arial Na
 #policia[hidden]{display:none}
 #policia b{display:block;font:400 30px/1 'Segoe UI Symbol',sans-serif;color:#e2442f;letter-spacing:2px}
 #policia span{font-weight:700;font-size:14px}
+.retos{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:5px}
+.retos li{display:flex;align-items:center;gap:7px;border:2px solid var(--tinta);background:#fffaf0;padding:4px 8px;font-size:14px;line-height:1.2}
+.retos li.ya{background:var(--ama)}
+.retos i{font-style:normal;font-size:17px}
+.retos span{flex:1}
+.retos small{opacity:.75}
 #tiro{position:absolute;left:50%;bottom:19%;transform:translateX(-50%) skewX(-8deg);width:300px;text-align:center}
 #tiro[hidden]{display:none}
 #tiro b{display:inline-block;font-size:15px;background:var(--papel);border:2px solid var(--tinta);padding:1px 10px;margin-bottom:5px}
