@@ -44,7 +44,8 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Hacer tu personaje en Menú › Personaje: piel, pelo, gorro, cara, ropa, altura y cuerpo, con vista previa que gira. Quien juegue contigo en red lo ve igual.
 - Pegarse entre jugadores en red, solo si los dos lo prenden en Menú › Habilidades.
 - Ruta de azoteas (Menú › Minijuegos): doce aros sobre los techos contra reloj, con récord por zona y gancho prestado.
-- Pelear a puños, con bat, pistola, escopeta o ráfaga (teclas 5 a 9; clic ataca, clic derecho apunta, R recarga), y jugar broncas por oleadas. Nadie muere: caen noqueados.
+- Pelear con armas de juguete (teclas 5 a 0): puños, bat inflable, chancla que regresa, cañón de confeti, lanzapintura y lanzachihuahuas, que también sirve para saltar. Clic ataca, clic derecho apunta y R recarga. Hay broncas por oleadas y nadie muere.
+- Abrir cajas sorpresa con dinero del juego (Menú › Cajas): 24 apariencias para chihuahuas, pintura y cable, con las probabilidades a la vista.
 - Persecución policial al instante (tecla 4): cada oleada trae más patrullas y se pierden una por una. Si te atoran, vas a las galeras del Ministerio Público más cercano. De ahí sales esperando, pagando la fianza, peleando con los custodios o por la ventana.
 - Policías y ladrones en red: una persona escapa dos minutos y medio y el resto de la sala la persigue en patrulla.
 - Dardos, hockey de mesa, tiro de feria y rayuela en la pestaña Minijuegos; los dos primeros también en las fondas y los locales de maquinitas. El hockey también se juega en red contra alguien de tu sala.

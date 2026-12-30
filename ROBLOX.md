@@ -81,7 +81,7 @@ El primer gancho se **presta gratis** en la ruta de azoteas **[ya existe]**, que
 
 ### Armas: opciones, no escalera
 
-Puños gratis, bat $400, pistola $1,500, escopeta $3,200 y ráfaga $5,200 **[ya existe]**. Cada una tiene su distancia; la cara no debe ganarle siempre a la barata. Para Roblox conviene cambiarlas por versiones de juguete: lanzapintura, resortera, pistola de confeti, chancla que regresa. Encajan con el tono y bajan el riesgo de una clasificación de edad más alta.
+Todas son de juguete **[ya existe]**: puños gratis, bat inflable $400, chancla que regresa $1,500, cañón de confeti $3,200, lanzapintura $5,200 y lanzachihuahuas $9,500. Cada una tiene su distancia; la cara no debe ganarle siempre a la barata. El lanzachihuahuas también avienta a quien lo usa, así que se combina con el gancho. Los chihuahuas siempre salen ilesos.
 
 ### Ritmo buscado
 
@@ -116,7 +116,7 @@ Los golpes y las bandas no llevan nombres de grupos reales, ni se marca una colo
 
 1. Se vende **tiempo, estilo y comodidad**, no ganar peleas.
 2. Todo lo que afecta el juego también se consigue jugando.
-3. Sin cajas al azar pagadas en el lanzamiento.
+3. Las cajas sorpresa solo dan apariencias y muestran sus probabilidades antes de comprar.
 4. Nada de ventas que interrumpan una persecución ni cuentas regresivas falsas.
 
 ### Pases (pago único)
@@ -143,6 +143,26 @@ Los golpes y las bandas no llevan nombres de grupos reales, ni se marca una colo
 - **Temporada**, 399 cada 8 semanas: ruta gratis para todos y ruta de paga solo cosmética.
 - **Servidores privados**, 100 al mes: para amigos, carreras y videos.
 
+### Cajas sorpresa **[ya existe, con dinero del juego]**
+
+| Categoría | Probabilidad | Una de cada |
+|---|---|---|
+| Común | 48 % | 2 |
+| Poco común | 26.38 % | 4 |
+| Raro | 19 % | 5 |
+| Épico | 4 % | 25 |
+| Legendario | 1.8 % | 56 |
+| Mítico | 0.7 % | 143 |
+| Divino | 0.1 % | 1,000 |
+| Milagro | 0.02 % | 5,000 |
+
+Para venderlas en Roblox:
+
+- Mostrar la probabilidad de **cada artículo**, sumando 100 %, antes de pagar [5]. Aplica igual si se compran con moneda que se consigue con Robux.
+- Revisar `ArePaidRandomItemsRestricted` y ocultar la compra a quien la tenga restringida. A esas personas se les ofrece el artículo a precio fijo.
+- El sorteo lo hace el servidor, nunca el teléfono.
+- Recomiendo dos cosas que Roblox no exige en lo que consulté: una garantía (por ejemplo, un Legendario seguro cada 80 cajas) y un tope diario de compras. Con 0.02 %, sin garantía, alguien podría gastar muchísimo y no ver nunca un Milagro.
+
 ### Armas
 
 Se venden **apariencias**, no daño: bat de lucha libre, confeti tricolor, onomatopeyas propias. Un arma mejor por dinero real espanta a quien no paga, que es la mayoría y la que llena los servidores.
@@ -165,7 +185,7 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 ## 6. Reglas de Roblox que cambian el diseño
 
 - **Edad:** las cuentas de 5 a 8 años solo entran a juegos "Minimal" o "Mild" que pasaron revisión; las de 9 a 15 también a "Moderate" [4]. Conviene apuntar a **Mild**: sin sangre y con noqueados que desaparecen. Hay que contestar el cuestionario antes de publicar. No encontré una regla clara sobre robos y armas: hay que revisarla ahí mismo.
-- **Azar pagado:** si algo aleatorio se compra con Robux, o con moneda comprada con Robux, hay que mostrar todas las probabilidades y ocultarlo a quien lo tenga restringido [5]. Por eso queda fuera al inicio.
+- **Azar pagado:** si algo aleatorio se compra con Robux, o con moneda comprada con Robux, hay que mostrar todas las probabilidades y ocultarlo a quien lo tenga restringido [5]. Las cajas de la sección 5 ya consideran esto.
 - **Marcas:** los vehículos de hoy usan nombres reales (Italika, Ducati, BMW y otros). Para Roblox, nombres, logos y formas inventadas: "Ítaca 150", "Panthera V4". Igual con tiendas y corporaciones de policía.
 - **Mapa:** las calles salen de OpenStreetMap y piden dar crédito a sus colaboradores; las alturas también tienen su propia licencia. El crédito va en la descripción y dentro del juego.
 - **Fotos aéreas y satelitales:** no se suben a Roblox. El piso se rehace con texturas propias.
@@ -196,7 +216,7 @@ Todo lo que da dinero, daño o rango se decide **en el servidor**. El gancho se 
 
 ## 9. Por decidir
 
-- ¿Armas de juguete o realistas de caricatura? Recomiendo juguete.
+- ¿Garantía y tope diario en las cajas? Recomiendo ambos.
 - ¿"Cholo" como nombre visible o solo como estilo dentro de Barrio? Recomiendo lo segundo: es una cultura, no un delito.
 - ¿Nombre final? "Izcalli York" funciona; falta revisar que esté libre.
 
