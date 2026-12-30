@@ -1,5 +1,433 @@
 {
-"luna_parc":[{"nombre":"desde la calle oriente","inicio":[2309,237.5,0],"metas":[{"n":"rotonda PB","p":[2277,261,1.4]},{"n":"atrio PB","p":[2245,280,1.4]},{"n":"puerta norte","p":[2240,342,1.4]},{"n":"almacén PB","p":[2262,215,1.4]},{"n":"puente N1","p":[2252.2,285.7,7]},{"n":"almacén N1","p":[2290,215,7]},{"n":"zona de comida","p":[2239,325,12.6]},{"n":"cine N2","p":[2241,266,12.6]},{"n":"ventanal N2","p":[2297,241,12.6]},{"n":"final puente norte","p":[2231.8,357.3,1.4]},{"n":"puente oriente","p":[2325,239.4,7]}]},{"nombre":"desde la explanada","inicio":[2343.4,241.8,2.7],"op":{"suelo":2.7},"metas":[{"n":"rotonda N1 borde","p":[2286,253,7]}]},{"nombre":"desde la colonia","inicio":[2244,366.2,-3.9],"op":{"suelo":-3.9},"metas":[{"n":"rotonda PB","p":[2277,261,1.4]}]}],
-"palacio_municipal":[{"nombre":"desde el estacionamiento sur","inicio":[2427,182,0.9],"op":{"suelo":"terreno"},"metas":[{"n":"vestíbulo","p":[2378,212,0.95]},{"n":"mostrador","p":[2374.5,212.5,0.95]},{"n":"junto a la fuente","p":[2424,212,0.3]},{"n":"asta","p":[2420,199.5,1.2]},{"n":"letras","p":[2438,247,0]},{"n":"Juárez","p":[2451.5,232.5,0.5]},{"n":"escenario","p":[2463,286,0.8]},{"n":"grada alta","p":[2448,282,0.7]},{"n":"terreno norte","p":[2410,268,-0.8]}]}],
-"espejo_lirios":[{"nombre":"puentes desde la orilla sur","inicio":[1133,-503],"op":{"suelo":"terreno"},"metas":[{"n":"mirador","p":[1116,-455.5,0.75]},{"n":"isleta sur","p":[1085,-400,0.9]},{"n":"lomo del puente poniente","p":[1064.7,-431.5,1.7]},{"n":"orilla poniente","p":[1050,-455]}]},{"nombre":"muelle","inicio":[1428,-212],"op":{"suelo":"terreno"},"metas":[{"n":"punta del muelle","p":[1396,-219.7,0.5]}]},{"nombre":"palapa 1","inicio":[974,-245],"op":{"suelo":"terreno"},"metas":[{"n":"dentro","p":[985,-243,6.55]}]}],
-"tepotzotlan_san_francisco":[{"nombre":"desde la plaza","inicio":[992,6409],"op":{"suelo":"terreno"},"metas":[{"n":"puerta","p":[1017.5,6405.5,0.6]},{"n":"nave","p":[1037,6403.4,0.6]},{"n":"frente al altar","p":[1059,6399.5,0.92]},{"n":"costado sur","p":[1040,6391]}]}]}
+ "luna_parc": [
+  {
+   "nombre": "desde la calle oriente",
+   "inicio": [
+    2309,
+    237.5,
+    0
+   ],
+   "metas": [
+    {
+     "n": "rotonda PB",
+     "p": [
+      2277,
+      261,
+      1.4
+     ]
+    },
+    {
+     "n": "atrio PB",
+     "p": [
+      2245,
+      280,
+      1.4
+     ]
+    },
+    {
+     "n": "puerta norte",
+     "p": [
+      2240,
+      342,
+      1.4
+     ]
+    },
+    {
+     "n": "almacén PB",
+     "p": [
+      2262,
+      215,
+      1.4
+     ]
+    },
+    {
+     "n": "puente N1",
+     "p": [
+      2252.2,
+      285.7,
+      7
+     ]
+    },
+    {
+     "n": "almacén N1",
+     "p": [
+      2290,
+      215,
+      7
+     ]
+    },
+    {
+     "n": "zona de comida",
+     "p": [
+      2239,
+      325,
+      12.6
+     ]
+    },
+    {
+     "n": "cine N2",
+     "p": [
+      2241,
+      266,
+      12.6
+     ]
+    },
+    {
+     "n": "ventanal N2",
+     "p": [
+      2297,
+      241,
+      12.6
+     ]
+    },
+    {
+     "n": "final puente norte",
+     "p": [
+      2231.8,
+      357.3,
+      1.4
+     ]
+    },
+    {
+     "n": "puente oriente",
+     "p": [
+      2325,
+      239.4,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "desde la explanada",
+   "inicio": [
+    2343.4,
+    241.8,
+    2.7
+   ],
+   "op": {
+    "suelo": 2.7
+   },
+   "metas": [
+    {
+     "n": "rotonda N1 borde",
+     "p": [
+      2286,
+      253,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "desde la colonia",
+   "inicio": [
+    2244,
+    366.2,
+    -3.9
+   ],
+   "op": {
+    "suelo": -3.9
+   },
+   "metas": [
+    {
+     "n": "rotonda PB",
+     "p": [
+      2277,
+      261,
+      1.4
+     ]
+    }
+   ]
+  }
+ ],
+ "palacio_municipal": [
+  {
+   "nombre": "desde el estacionamiento sur",
+   "inicio": [
+    2427,
+    182,
+    0.9
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "vestíbulo",
+     "p": [
+      2378,
+      212,
+      0.95
+     ]
+    },
+    {
+     "n": "mostrador",
+     "p": [
+      2374.5,
+      212.5,
+      0.95
+     ]
+    },
+    {
+     "n": "junto a la fuente",
+     "p": [
+      2424,
+      212,
+      0.3
+     ]
+    },
+    {
+     "n": "asta",
+     "p": [
+      2420,
+      199.5,
+      1.2
+     ]
+    },
+    {
+     "n": "letras",
+     "p": [
+      2438,
+      247,
+      0
+     ]
+    },
+    {
+     "n": "Juárez",
+     "p": [
+      2451.5,
+      232.5,
+      0.5
+     ]
+    },
+    {
+     "n": "escenario",
+     "p": [
+      2463,
+      286,
+      0.8
+     ]
+    },
+    {
+     "n": "grada alta",
+     "p": [
+      2448,
+      282,
+      0.7
+     ]
+    },
+    {
+     "n": "terreno norte",
+     "p": [
+      2410,
+      268,
+      -0.8
+     ]
+    }
+   ]
+  }
+ ],
+ "espejo_lirios": [
+  {
+   "nombre": "puentes desde la orilla sur",
+   "inicio": [
+    1133,
+    -503
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "mirador",
+     "p": [
+      1116,
+      -455.5,
+      0.75
+     ]
+    },
+    {
+     "n": "isleta sur",
+     "p": [
+      1085,
+      -400,
+      0.9
+     ]
+    },
+    {
+     "n": "lomo del puente poniente",
+     "p": [
+      1064.7,
+      -431.5,
+      1.7
+     ]
+    },
+    {
+     "n": "orilla poniente",
+     "p": [
+      1050,
+      -455
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "muelle",
+   "inicio": [
+    1428,
+    -212
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "punta del muelle",
+     "p": [
+      1396,
+      -219.7,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "palapa 1",
+   "inicio": [
+    974,
+    -245
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "dentro",
+     "p": [
+      985,
+      -243,
+      6.55
+     ]
+    }
+   ]
+  }
+ ],
+ "tepotzotlan_san_francisco": [
+  {
+   "nombre": "desde la plaza",
+   "inicio": [
+    992,
+    6409
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "puerta",
+     "p": [
+      1017.5,
+      6405.5,
+      0.6
+     ]
+    },
+    {
+     "n": "nave",
+     "p": [
+      1037,
+      6403.4,
+      0.6
+     ]
+    },
+    {
+     "n": "frente al altar",
+     "p": [
+      1059,
+      6399.5,
+      0.92
+     ]
+    },
+    {
+     "n": "costado sur",
+     "p": [
+      1040,
+      6391
+     ]
+    }
+   ]
+  }
+ ],
+ "kiosco_municipal": [
+  {
+   "nombre": "desde la explanada",
+   "inicio": [
+    2500,
+    150
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "piso del kiosco",
+     "p": [
+      2510.6,
+      164.3,
+      1.1
+     ]
+    }
+   ]
+  }
+ ],
+ "arcos_sitio": [
+  {
+   "nombre": "por arriba, de poniente a oriente",
+   "inicio": [
+    -11556,
+    12340
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "quiebre",
+     "p": [
+      -11391,
+      12356,
+      6.25
+     ]
+    },
+    {
+     "n": "extremo oriente",
+     "p": [
+      -11085,
+      12340,
+      6.25
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "mirador",
+   "inicio": [
+    -11062,
+    12487
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "centro del mirador",
+     "p": [
+      -11070,
+      12475,
+      -4.8
+     ]
+    }
+   ]
+  }
+ ]
+}

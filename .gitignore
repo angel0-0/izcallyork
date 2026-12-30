@@ -5,3 +5,5 @@ datos/
 tmp/
 modelos_fuente/lugares/renders/
 modelos_fuente/lugares/intermedio/
+capturas/*.mp4
+web/_*

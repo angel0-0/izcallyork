@@ -1,6 +1,6 @@
 // Materiales estilo cómic: luz por escalones, tramado en sombra y fachadas dibujadas con tinta
 import * as THREE from '../lib/three.module.js';
-export const U = { uNoche: { value: 0 }, uT: { value: 0 }, uSol: { value: new THREE.Color(1, 1, 1) }, uTrama: { value: 1 }, uPuntos: { value: 1 } };
+export const U = { uNoche: { value: 0 }, uT: { value: 0 }, uSol: { value: new THREE.Color(1, 1, 1) }, uTrama: { value: 1 }, uPuntos: { value: 1 }, uAnio: { value: 7 } };
 const g = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0, 150, 205, 255, 255]), 8, 1, THREE.RedFormat); g.minFilter = g.magFilter = THREE.NearestFilter; g.needsUpdate = true;
 export const degradado = g;
 const RUIDO = /* glsl */`
@@ -79,9 +79,12 @@ vec3 fachada(out vec3 e){ e=vec3(0.); float k=vK; vec2 p=vU; float px=max(fwidth
   else { c*=1.-.14*smoothstep(.6,.68,ru(vec2(p.x*.8,p.y*.5)+vMundo.xz*.05)); }
   return c; }
 `;
+const BROTA = 'float fa=clamp(uAnio-aA.x+1.,0.,1.); fa=1.-(1.-fa)*(1.-fa); transformed.y-=(1.-fa)*(aA.y*2.+2.);';
 export const edificios = comic({ side: THREE.DoubleSide }, { clave: 'edif',
-  vp: 'attribute vec2 aU; attribute vec4 aC,aD; varying vec2 vU; varying vec3 vC; flat varying vec4 vD; flat varying float vK;', vb: 'vU=aU; vC=aC.rgb/255.; vK=aC.a; vD=aD;',
-  fp: FACHADA, fm: 'vec3 fa=fachada(emi); diffuseColor.rgb=pow(fa,vec3(2.2));' });
+  vp: 'uniform float uAnio; attribute vec4 aA; flat varying float vNu; attribute vec2 aU; attribute vec4 aC,aD; varying vec2 vU; varying vec3 vC; flat varying vec4 vD; flat varying float vK;', vb: 'vU=aU; vC=aC.rgb/255.; vK=aC.a; vD=aD; vNu=0.; if(aA.x>.5){ ' + BROTA + ' vNu=step(uAnio,6.999)*(1.-smoothstep(.6,1.6,uAnio-aA.x)); }',
+  fp: 'flat varying float vNu;' + FACHADA, fm: 'vec3 fa=fachada(emi); diffuseColor.rgb=pow(mix(fa,vec3(1.,.72,.12)*(.45+.55*dot(fa,vec3(.3333))),vNu*.8),vec3(2.2));' });
+// la sombra de un edificio que aún no existe también se hunde
+export const sombraEdif = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); sombraEdif.onBeforeCompile = s => { s.uniforms.uAnio = U.uAnio; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uAnio; attribute vec4 aA;').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(aA.x>.5){ ' + BROTA + ' }'); };
 export const suelo = mapa => { const m = comic({ map: mapa }, { clave: 'suelo', fm: `{ vec2 q=vMundo.xz; float w=max(fwidth(q.x),fwidth(q.y)); float a=ru(q*.9), b=ru(q*3.7+a*2.); diffuseColor.rgb*=1.-.10*step(.58,b)*clamp(1.4-w*3.,0.,1.); diffuseColor.rgb*=.95+.10*step(.5,ru(q*.21)); float verde=diffuseColor.g-max(diffuseColor.r,diffuseColor.b); if(verde>.03){ float t=fract((q.x*.8+q.y*.35)*3.+ru(q*2.)*2.); diffuseColor.rgb*=1.-.22*step(.72,t)*step(.45,ru(q*1.3+5.))*clamp(1.4-w*7.,0.,1.);} }` }); return m; };
 export const agua = comic({ color: 0x2f8fb0, transparent: true, opacity: .93 }, { clave: 'agua', sinTrama: true, fm: `{ vec2 q=vMundo.xz*.11; float w=fwidth(q.x); float a=ru(q+uT*.12)+.5*ru(q*2.3-uT*.17); float l=abs(fract(a*2.6)-.5); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.86,.90),(1.-smoothstep(.05,.05+fwidth(a)*3.,l))*.75*clamp(1.-w*3.,0.,1.)); diffuseColor.rgb*=.9+.2*step(.75,a); }` });
 export const lineas = new THREE.LineBasicMaterial({ color: 0x17131c, depthWrite: false });

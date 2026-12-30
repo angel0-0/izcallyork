@@ -18,15 +18,15 @@ export const dentro = (p, q) => { let r = false; for (let i = 0, j = q.length - 
 export const semilla = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 export class Lugar {
-  constructor({ id, nombre, ancla, colores = {} }) { Object.assign(this, { id, nombre, ancla }); this.col = { ...COLORES, ...colores }; this.grupos = {}; this.dz = 0; this.g('exterior'); this.pisos = []; this.escaleras = []; this.paredes = []; this.entradas = []; this.quitar = []; this.aplanar = []; }
+  constructor({ id, nombre, ancla, colores = {} }) { Object.assign(this, { id, nombre, ancla }); this.col = { ...COLORES, ...colores }; this.grupos = {}; this.dz = 0; this.ciz = () => 0; this.g('exterior'); this.pisos = []; this.escaleras = []; this.paredes = []; this.entradas = []; this.quitar = []; this.aplanar = []; }
   g(n) { this.G = this.grupos[n] ||= { cols: {}, uv: /letrero/.test(n) }; return this; }
   // cara plana: puntos en sentido antihorario vistos desde afuera
-  cara(mat, pts, uv) { const M = this.G.cols[mat] ||= { p: [], f: [], n: [], u: [] }; const i0 = M.p.length / 3; for (const q of pts) M.p.push(q[0], q[1], q[2] + this.dz); for (let i = 0; i < pts.length; i++) M.f.push(i0 + i); M.n.push(pts.length); if (uv) for (const t of uv) M.u.push(t[0], t[1]); return this; }
+  cara(mat, pts, uv) { const M = this.G.cols[mat] ||= { p: [], f: [], n: [], u: [] }; const i0 = M.p.length / 3; for (const q of pts) M.p.push(q[0], q[1], q[2] + this.dz + this.ciz(q[0], q[1])); for (let i = 0; i < pts.length; i++) M.f.push(i0 + i); M.n.push(pts.length); if (uv) for (const t of uv) M.u.push(t[0], t[1]); return this; }
   // polígono horizontal con huecos
   plano(mat, poly, z, { huecos = [], abajo = false } = {}) {
     if (!huecos.length && poly.length <= 4) { const p = ccw(poly).map(q => [q[0], q[1], z]); return this.cara(mat, abajo ? p.reverse() : p); }
     const all = [ccw(poly), ...huecos.map(h => ccw(h).reverse())], v = [], hi = []; for (const [k, r] of all.entries()) { if (k) hi.push(v.length / 2); for (const q of r) v.push(q[0], q[1]); }
-    const t = earcut(v, hi); const M = this.G.cols[mat] ||= { p: [], f: [], n: [], u: [] }; const i0 = M.p.length / 3; for (let i = 0; i < v.length; i += 2) M.p.push(v[i], v[i + 1], z + this.dz);
+    const t = earcut(v, hi); const M = this.G.cols[mat] ||= { p: [], f: [], n: [], u: [] }; const i0 = M.p.length / 3; for (let i = 0; i < v.length; i += 2) M.p.push(v[i], v[i + 1], z + this.dz + this.ciz(v[i], v[i + 1]));
     for (let i = 0; i < t.length; i += 3) { let [a, b, c] = [t[i], t[i + 1], t[i + 2]]; const s = (v[b * 2] - v[a * 2]) * (v[c * 2 + 1] - v[a * 2 + 1]) - (v[c * 2] - v[a * 2]) * (v[b * 2 + 1] - v[a * 2 + 1]); if (s < 0) [b, c] = [c, b]; if (Math.abs(s) < 1e-7) continue; if (abajo) [b, c] = [c, b]; M.f.push(i0 + a, i0 + b, i0 + c); M.n.push(3); }
     return this;
   }
@@ -51,7 +51,7 @@ export class Lugar {
     const tramo = (d0, d1, za, zb, col) => { if (d1 - d0 < .01 || zb - za < .01) return; const m = (d0 + d1) / 2; this.cajaO(mat, [a[0] + u[0] * m, a[1] + u[1] * m], ang, d1 - d0, esp, za, zb); if (pared && col) this.pared(a[0] + u[0] * d0, a[1] + u[1] * d0, a[0] + u[0] * d1, a[1] + u[1] * d1, za, zb); };
     for (const h of H) { tramo(d, h.d0, z0, z1, true); tramo(h.d0, h.d1, z0, h.z0 ?? z0, true); tramo(h.d0, h.d1, h.z1 ?? z1, z1, (h.z1 ?? z1) - z0 < 2.1); d = h.d1; } tramo(d, L, z0, z1, true); return this;
   }
-  pared(x1, y1, x2, y2, z0, z1) { this.paredes.push([x1, y1, x2, y2, z0 + this.dz, z1 + this.dz].map(v => +v.toFixed(2))); return this; }
+  pared(x1, y1, x2, y2, z0, z1) { const c0 = this.ciz(x1, y1), c1 = this.ciz(x2, y2); this.paredes.push([x1, y1, x2, y2, z0 + this.dz + Math.min(c0, c1), z1 + this.dz + Math.max(c0, c1)].map(v => +v.toFixed(2))); return this; }
   piso(poly, altura, extra = {}) { this.pisos.push({ poligono: ccw(poly).map(q => q.map(v => +v.toFixed(2))), altura: +(altura + this.dz).toFixed(2), ...extra }); return this; }
   // letrero: plano con UV; n = ángulo de la normal (hacia donde mira)
   letrero(texto, c, n, w, h) { const G = this.G; this.g('letreros'); const u = [-Math.sin(n), Math.cos(n)]; const x = (a, b) => [c[0] + u[0] * a * w / 2, c[1] + u[1] * a * w / 2, c[2] + b * h / 2]; this.cara('letrero_' + texto, [x(-1, -1), x(1, -1), x(1, 1), x(-1, 1)], [[0, 0], [1, 0], [1, 1], [0, 1]]); this.G = G; return this; }
@@ -68,9 +68,11 @@ export class Lugar {
     return this.rampa(p0, p1, ancho);
   }
   // plano inclinado caminable, sin geometría
-  rampa(p0, p1, ancho) { const f = p => [p[0], p[1], p[2] + this.dz].map(v => +v.toFixed(2)); this.escaleras.push({ desde: f(p0), hasta: f(p1), ancho }); return this; }
+  rampa(p0, p1, ancho) { const f = p => [p[0], p[1], p[2] + this.dz + this.ciz(p[0], p[1])].map(v => +v.toFixed(2)); this.escaleras.push({ desde: f(p0), hasta: f(p1), ancho }); return this; }
   // dibuja algo rígido apoyado a la altura dz
   en(dz, f) { const d = this.dz; this.dz = d + dz; f(); this.dz = d; return this; }
+  // dibuja algo inclinado: fn(x,y) = lo que sube cada punto
+  sesga(fn, f) { const c = this.ciz; this.ciz = fn; f(); this.ciz = c; return this; }
   // árbol caricaturesco de bajo polígono
   arbol(x, y, z, h = 6, r = 2, { mat = 'follaje', n = 7, copas = 2 } = {}) { this.cil('tronco', x, y, z, z + h * .5, h * .035 + .08, h * .02 + .06, 6, { tapa: null }); for (let k = 0; k < copas; k++) { const zz = z + h * (.34 + .26 * k), rr = r * (1 - .22 * k), a = h * .42; this.torno(k % 2 ? 'follaje_oscuro' : mat, x + (k ? .25 * r : 0), y, [[0, zz], [rr * .85, zz + a * .22], [rr, zz + a * .5], [rr * .62, zz + a * .85], [0, zz + a]], n, k); } return this; }
   arbusto(x, y, z, r = .7, mat = 'follaje') { return this.torno(mat, x, y, [[r * .8, z], [r, z + r * .5], [r * .6, z + r * 1.1], [0, z + r * 1.35]], 7); }

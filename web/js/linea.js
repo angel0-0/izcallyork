@@ -1,0 +1,10 @@
+// Línea de tiempo 2016-2023: los edificios brotan en el año en que el satélite los detecta por primera vez
+import { U } from './materiales.js';
+export class Linea {
+  constructor(J) { this.J = J; this.on = false; this.v = 7; this.va = 0; this.ac = [0]; const A = J.mundo.ix.anios || []; let s = 0; for (let i = 1; i < 8; i++) this.ac[i] = s += A[i] || 0; this.hay = s > 0; const d = this.el = document.createElement('div'); d.id = 'linea'; d.hidden = true; d.innerHTML = '<b></b><div>' + Array.from({ length: 8 }, (_, i) => `<i>${2016 + i}</i>`).join('') + '<u></u></div><small></small>'; document.querySelector('#hud').append(d); }
+  tecla(k) { if (k === 'KeyL') this.on && this.va ? (this.va = 0) : this.inicia(); else if (this.on && (k === 'Comma' || k === 'Period')) { this.va = 0; this.meta = Math.max(0, Math.min(7, Math.round(this.meta ?? this.v) + (k === 'Period' ? 1 : -1))); } else if (this.on && k === 'KeyK') this.cierra(); else return false; return true; }
+  inicia() { if (!this.hay) return this.J.aviso('Este mapa no trae los años anteriores.'); if (!this.on) this.v = 0; else if (this.v >= 7) this.v = 0; this.on = true; this.va = .55; this.meta = null; this.el.hidden = false; }
+  cierra() { this.on = false; this.v = 7; this.va = 0; this.meta = null; this.el.hidden = true; this.pon(); }
+  pon() { U.uAnio.value = this.v; const t = this.v >= 7; if (t !== this.t) { this.t = t; for (const B of this.J.mundo.b.values()) if (B.nue) B.nue.visible = t; } }
+  avanza(dt) { if (!this.on) return; if (this.va) { this.v = Math.min(7, this.v + dt * this.va); if (this.v >= 7) this.va = 0; } else if (this.meta != null) { const d = this.meta - this.v; this.v += Math.sign(d) * Math.min(Math.abs(d), dt * 1.4); } this.pon(); const a = Math.floor(this.v + .001), f = this.v - a, n = Math.round(this.ac[a] + (a < 7 ? (this.ac[a + 1] - this.ac[a]) * f : 0)), e = this.el; e.children[0].textContent = 2016 + a; e.querySelector('u').style.width = this.v / 7 * 100 + '%'; e.lastChild.textContent = `+${n.toLocaleString('es-MX')} edificios detectados desde 2016 · L reproducir · , . año · K cerrar`; }
+}

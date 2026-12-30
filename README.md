@@ -19,8 +19,7 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 
 ## Volver a generar el mapa
     npm run datos                     # descarga los datos abiertos (lee unos 4 GB por streaming, guarda menos de 1)
-    node --max-old-space-size=14000 scripts/5_mosaicos.mjs
-    node scripts/6_lejanas.mjs
+    npm run mapa
 
 ## Datos
 - Calles, lugares y parte de los edificios: © colaboradores de OpenStreetMap (ODbL)
