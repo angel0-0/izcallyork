@@ -31,6 +31,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
+- Que la mascota que saques en las cajas camine contigo (se apaga en Menú › Cajas).
 - Acariciar perros callejeros de 13 razas (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
 - Volar en rampas de salto (triángulo amarillo en el minimapa): mide metros y segundos, y paga. A 90 km/h se saltan unos 65 m.
 - Ver cohetes de noche en fechas de fiesta (12 y 24 al 31 de diciembre, 1 y 6 de enero, 15 y 16 de septiembre) o todas las noches si lo pides en Ajustes; los más grandes salen hacia Tultepec.
