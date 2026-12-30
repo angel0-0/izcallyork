@@ -1,5 +1,5 @@
 // Taller: el dinero de encargos, estampas, goles y carreras se gasta aquí. Las mejoras son de cada tipo de vehículo; el claxon y el sombrero, tuyos.
-import * as THREE from '../lib/three.module.js'; import { TIPOS, MEDIDAS } from './fisica.js'; import { U, comic } from './materiales.js'; import { mezcla, caja, cil } from './piezas.js'; import { pesos } from './encargos.js';
+import * as THREE from '../lib/three.module.js'; import { TIPOS, MEDIDAS } from './fisica.js'; import { U, comic } from './materiales.js'; import { mezcla, caja, cil } from './piezas.js'; import { lee, pesos } from './encargos.js';
 const { min, max, sin, cos } = Math;
 const MEJ = { mo: ['Motor', 'más fuerza', [600, 1200, 2400]], ll: ['Llantas', 'más agarre', [400, 900, 1800]], ni: ['Nitro', 'dura más', [500, 1000, 2000]] };
 const NEON = [['Sin neón', 0], ['Neón rosa', 350, '#ff2f8e'], ['Neón azul', 350, '#1fa0ff'], ['Neón verde', 350, '#3dff5a'], ['Neón morado', 350, '#a04bff']];
@@ -9,7 +9,7 @@ const GOR = [['Sin sombrero', 0], ['Gorra', 120], ['Sombrero de paja', 250], ['S
 // dónde va el alerón: altura y distancia desde el centro hacia atrás, en partes de la medida del vehículo
 const AL = { sedan: [.68, .46], vocho: [.56, .46], deportivo: [.72, .45], taxi: [.68, .45], suv: [.99, .42], combi: [1, .44], pickup: [.66, .47], microbus: [1, .45], camion: [1, .46] };
 export class Taller {
-  constructor(J) { this.J = J; try { this.d = JSON.parse(localStorage.taller || '{}'); } catch { this.d = {}; } this.d.cl ??= 0; this.d.go ??= 0; this.d.ten ??= {}; this.d.v ??= {}; this.mallas(); }
+  constructor(J) { this.J = J; this.d = lee('taller'); this.d.cl ??= 0; this.d.go ??= 0; this.d.ten ??= {}; this.d.v ??= {}; this.mallas(); }
   de(t) { return this.d.v[t] ||= { mo: 0, ll: 0, ni: 0, ne: 0, al: 0 }; }
   guarda() { try { localStorage.taller = JSON.stringify(this.d); } catch { } }
   mallas() { const es = this.J.es, pin = comic({ vertexColors: true }, { clave: 'pint' }), M = (L, m = pin) => { const o = new THREE.Mesh(mezcla(L), m); o.visible = false; o.castShadow = true; o.frustumCulled = false; o.rotation.order = 'YXZ'; es.add(o); return o; };

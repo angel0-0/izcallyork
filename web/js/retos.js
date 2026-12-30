@@ -1,5 +1,5 @@
 // Retos: una lista de cosas por hacer que recorre todo el juego. Se cumplen solos y pagan.
-import { pesos } from './encargos.js';
+import { lee, pesos } from './encargos.js';
 const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'manejar' && J.auto, L = [
   ['tren', 'Súbete al Suburbano', 100, J => J.tren.yo],
   ['alto', 'Vuela a más de mil metros', 50, J => J.modo === 'volar' && J.pos.z - J.mundo.alto(J.pos.x, J.pos.y) > 1000],
@@ -19,7 +19,7 @@ const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'maneja
   ['amigos', 'Juega con alguien más', 150, J => J.red?.otros.size > 0],
   ['diez', 'Junta diez estampas', 250, J => J.est.n >= 10, J => [min(10, J.est.n), 10]] ];
 export class Retos {
-  constructor(J) { this.J = J; this.t = 0; this.x = null; try { this.d = JSON.parse(localStorage.retos) || {}; } catch { this.d = {}; } this.m = +this.d.m || 0; }
+  constructor(J) { this.J = J; this.t = 0; this.x = null; this.d = lee('retos'); this.m = +this.d.m || 0; }
   get n() { return L.filter(r => this.d[r[0]]).length; }
   pon(id) { const r = L.find(r => r[0] === id), J = this.J; if (!r || this.d[id]) return; this.d[id] = 1; this.guarda(); const b = J.enc.banco; b.total += r[2]; localStorage.banco = JSON.stringify(b); setTimeout(() => { J.aviso(`Reto cumplido: ${r[1]} · +${pesos(r[2])} (${this.n} de ${L.length})`, 4500); [523, 784, 1046].forEach((h, i) => setTimeout(() => J.son.bip?.(h, .14), i * 100)); }, 900); }
   guarda() { this.d.m = Math.round(this.m); try { localStorage.retos = JSON.stringify(this.d); } catch { } }

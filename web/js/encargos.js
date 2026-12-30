@@ -1,6 +1,8 @@
 // GPS por calles reales y encargos de taxi y reparto: tarifa por distancia, propina por tiempo y cuidado, y racha
 import * as THREE from '../lib/three.module.js'; import { ropa } from './flota.js'; import { tiempo } from './carrera.js';
 const { hypot, atan2, sin, cos, max, min, round, floor, abs, random: az } = Math, lim = (v, a, b) => v < a ? a : v > b ? b : v, vuelta = a => atan2(sin(a), cos(a)), uno = L => L[floor(az() * L.length)], dist = m => m < 950 ? Math.max(10, round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1) + ' km';
+// lo guardado en el navegador, aunque venga dañado
+export const lee = k => { try { return JSON.parse(localStorage[k] || '{}') || {}; } catch { return {}; } };
 export const pesos = v => '$' + round(v).toLocaleString('es-MX');
 const FL = 16, PASO = 6;
 // flecha pintada en el piso: tinta abajo y amarillo encima
@@ -32,7 +34,7 @@ const ORIGEN = { taxi: ['mall', 'hospital', 'supermarket', 'townhall', 'cinema',
 const QUE = { restaurant: 'comida corrida', fast_food: 'tacos', bakery: 'pan dulce', pharmacy: 'medicina', cafe: 'café', ice_cream: 'nieve', pastry: 'un pastel', butcher: 'carnitas' }, GENTE = ['Doña Lucha', 'Don Ramiro', 'Karla', 'Iván', 'La maestra Rosy', 'Memo', 'Fernanda', 'El Profe', 'Ximena', 'Don Chema', 'Paty', 'Ulises', 'Abril', 'La señora Tere', 'Kevin', 'Regina'];
 const DICE = { golpe: ['¡Con cuidado, que traigo prisa pero no tanta!', '¡Ay, mi cuello!', '¡Joven, el carro!', '¿Dónde sacó la licencia?'], rapido: ['¡Más despacio, por favor!', '¡Esto no es la carrera Panamericana!', 'Le juro que sí alcanzo a llegar…'], sube: ['Buenas, ¿me lleva?', '¡Qué bueno que pasó!', 'Voy tarde, písele tantito.', 'Buenas tardes, joven.'], bien: ['¡Muchas gracias, quédese con el cambio!', 'Maneja muy bien, eh.', '¡Que le vaya bonito!'], mal: ['Bueno… ya llegamos, que es ganancia.', 'La próxima me voy en combi.', 'Tenga lo justo y ya.'], paquete: ['¡No lo vayas a voltear!', '¡Se va a llegar todo revuelto!', 'Eso sonó caro…'], entrega: ['¡Llegó calientito, gracias!', '¡Qué rápido!', '¡Ya hacía hambre!'], rojo: ['¡Oiga, estaba en rojo!', '¡El alto, el alto!', 'Yo aquí me persigno…'], tope: ['¡El tope, el TOPE!', '¡Ay, mi columna!', 'Ese sí lo sentí hasta el alma.'], entregaMal: ['Oiga, esto viene todo aplastado.', 'Pues… se agradece el intento.'] };
 export class Encargos {
-  constructor(J) { this.J = J; this.est = 'no'; this.o = {}; this.banco = Object.assign({ total: 0, n: 0, racha: 0, mejor: 0 }, JSON.parse(localStorage.banco || '{}')); }
+  constructor(J) { this.J = J; this.est = 'no'; this.o = {}; this.banco = Object.assign({ total: 0, n: 0, racha: 0, mejor: 0 }, lee('banco')); for (const k in this.banco) if (!Number.isFinite(this.banco[k])) this.banco[k] = 0; }
   // punto de la orilla derecha de la calle junto a un lugar
   orilla(x, y) { const c = this.J.calle(x, y, 8); if (!c || hypot(c.x - x, c.y - y) > 220) return null; const R = this.J.mundo.red, w = R.W[c.e] * (R.F[c.e] & 1 ? .5 : .25) + 1.1; return { x: c.x, y: c.y, z: c.z, g: c.g, px: c.x + cos(c.g) * w, py: c.y - sin(c.g) * w }; }
   busca(tipos, x, y, a, b) { const L = this.J.lista.filter(l => { if (!tipos.includes(l[1]) || !l[0]) return false; const d = hypot(l[2] - x, l[3] - y); return d > a && d < b; }); for (let k = 0; k < 14 && L.length; k++) { const l = uno(L), o = this.orilla(l[2], l[3]); if (o) return { ...o, n: l[0], t: l[1] }; } return null; }
