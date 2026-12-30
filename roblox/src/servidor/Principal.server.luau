@@ -1,0 +1,126 @@
+--!strict
+-- Arranque del servidor: todo lo que da dinero, cosas o bando se decide aquí
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Compartido = ReplicatedStorage.Compartido
+local Remotos = ReplicatedStorage.Remotos
+local Config = require(Compartido.Config)
+local M = script.Parent.Modulos
+local Datos = require(M.Datos)
+local Cajas = require(M.Cajas)
+local Gancho = require(M.Gancho)
+local Encargos = require(M.Encargos)
+local Bandos = require(M.Bandos)
+
+Players.CharacterAutoLoads = false
+Datos.inicia()
+Gancho.inicia()
+Encargos.inicia()
+
+local function personaje(j: Player, c: Model)
+	Gancho.mueve(j)
+	local h = c:WaitForChild("Humanoid", 10)
+	if not h or not h:IsA("Humanoid") then
+		return
+	end
+	h.WalkSpeed = Config.Camina
+	h.UseJumpPower = false
+	h.JumpHeight = 5
+	h.Died:Connect(function()
+		task.wait(5)
+		if j.Parent then
+			j:LoadCharacterAsync()
+		end
+	end)
+end
+
+local function entra(j: Player)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local d = Instance.new("IntValue")
+	d.Name = "Dinero"
+	d.Parent = ls
+	ls.Parent = j
+	local ok, por = Datos.carga(j)
+	if not ok then
+		Datos.olvida(j)
+		if j.Parent then
+			j:Kick(por or "No se pudo cargar tu partida.")
+		end
+		return
+	end
+	Gancho.entra(j)
+	local p = Datos.de(j)
+	Bandos.pon(j, if p and (Config.Bandos :: any)[p.bando] then p.bando else "Civiles")
+	Datos.publica(j)
+	j.CharacterAdded:Connect(function(c)
+		personaje(j, c)
+	end)
+	j:LoadCharacterAsync()
+end
+
+Players.PlayerAdded:Connect(entra)
+for _, j in Players:GetPlayers() do
+	task.spawn(entra, j)
+end
+Players.PlayerRemoving:Connect(function(j)
+	Gancho.sale(j)
+	Encargos.sale(j)
+	Cajas.olvida(j)
+	Bandos.sale(j)
+	Datos.guarda(j, true)
+	Datos.olvida(j)
+end)
+
+local pide: RemoteFunction = Remotos.Pide
+local veces: { [Player]: { n: number, t: number } } = {}
+Players.PlayerRemoving:Connect(function(j)
+	veces[j] = nil
+end)
+local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
+	abre = Cajas.abre,
+	pon = Cajas.pon,
+	bando = function(j, cual)
+		local ok, e = Bandos.cambia(j, cual)
+		if ok then
+			j:LoadCharacterAsync()
+		end
+		return ok, e
+	end,
+	mio = function(j)
+		local p = Datos.de(j)
+		return p ~= nil, if p then { tiene = p.tiene, puesto = p.puesto, habil = p.habil } else nil
+	end,
+	compra = function(j, k)
+		local h = type(k) == "string" and (Config.Habil :: any)[k]
+		local p = Datos.de(j)
+		if not h or not p then
+			return false, "Eso no se vende."
+		end
+		if p.habil[k] then
+			return false, "Ya es tuyo."
+		end
+		if h.pide and not p.habil[h.pide] and not (h.pide == "gancho" and Config.GANCHO_PRESTADO) then
+			return false, "Primero consigue el gancho."
+		end
+		if not Datos.cobra(j, h.precio) then
+			return false, `Te faltan ${h.precio - p.dinero}.`
+		end
+		p.habil[k] = true
+		Datos.publica(j)
+		return true, nil
+	end,
+}
+pide.OnServerInvoke = function(j: Player, que: any, a: any, b: any)
+	local k = veces[j] or { n = 0, t = os.clock() }
+	veces[j] = k
+	if os.clock() - k.t > 1 then
+		k.n, k.t = 0, os.clock()
+	end
+	k.n += 1
+	local f = type(que) == "string" and HACE[que]
+	if k.n > 10 or not f then
+		return false, "Más despacio."
+	end
+	return f(j, a, b)
+end

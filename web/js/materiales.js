@@ -23,12 +23,15 @@ const TRAMA = /* glsl */`
   float piso=smoothstep(.62,.72,abs(normalize(cross(dFdx(vMundo),dFdy(vMundo))).y))*step(.01,FUERZA);
   outgoingLight*=mix(vec3(1.),vec3(.80,.77,.87),max(dorso,som*(1.-piso))*uTrama*(1.-uNoche*.55));
 #ifdef TINTADO
+#ifndef TINTO
+#define TINTO 1.
+#endif
   { // achurado a pluma en la sombra, pegado al objeto; el trazo cambia de grueso y se corta. Brillo pintado en la orilla iluminada
   vec3 an=abs(vNo); vec2 q=an.x>an.y&&an.x>an.z?vLo.zy:an.y>an.z?vLo.xz:vLo.xy; float w=max(length(dFdx(q)),length(dFdy(q)))+1e-6, nv=log2(w*7.5), n0=floor(nv), me=smoothstep(.6,1.,nv-n0);
   float osc=max(dorso,som*.9), medio=(1.-dorso)*(1.-step(.75,esp)), ton=osc*.62+medio*.26, mk=0.;
   for(int i=0;i<2;i++){ float cel=exp2(n0+float(i)), t=(q.x+q.y)/cel+.35*ru(q/cel*.35), la=(q.x-q.y)/cel, id=floor(t), gr=ton*(.45+1.0*ru(vec2(id*7.3,la*.16+id))), aa=w/cel*1.5; mk+=(1.-smoothstep(gr-aa,gr+aa,abs(fract(t)-.5)*2.))*step(.05,ton)*(i==0?1.-me:me); }
-  outgoingLight=mix(outgoingLight,outgoingLight*vec3(.27,.23,.33),clamp(mk,0.,1.)*.8*uTrama*(1.-uNoche*.4));
-  float ori=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight+=diffuseColor.rgb*step(.75,esp)*(1.-som)*smoothstep(.5,.56,ori+.12*ru(vLo.xy*40.+vLo.z*31.))*(1.-smoothstep(.70,.76,ori))*.38*uSol; }
+  outgoingLight=mix(outgoingLight,outgoingLight*vec3(.27,.23,.33),clamp(mk,0.,1.)*.8*TINTO*uTrama*(1.-uNoche*.4));
+  float ori=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight+=diffuseColor.rgb*step(.75,esp)*(1.-som)*smoothstep(.5,.56,ori+.12*ru(vLo.xy*40.+vLo.z*31.))*(1.-smoothstep(.70,.76,ori))*.38*TINTO*uSol; }
 #endif
   if(som*piso>.02){ vec2 q=vMundo.xz;
   float w=max(length(dFdx(q)),length(dFdy(q)))+1e-6, niv=log2(w*TAM_PUNTO), n0=floor(niv), me=smoothstep(.55,1.,niv-n0);
@@ -78,10 +81,11 @@ export function comic(op = {}, ex = {}) {
 #endif
  vMundo=(modelMatrix*wp).xyz; }\n` + (ex.vm || ''));
     if (ex.tinta) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tz; varying float vTz; varying vec3 vLo, vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTz=tz; vLo=position; vNo=objectNormal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define TINTADO\nvarying float vTz; varying vec3 vLo, vNo;').replace('#include <color_fragment>', TINTAR); }
+    if (ex.trazo) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define TINTADO').replace('#include <color_fragment>', ex.trazo);
     if (ex.vb) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + ex.vb);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n#define TAM_PUNTO 6.\n#define FUERZA ' + (ex.fuerza ?? 1).toFixed(2) + '\nuniform float uNoche,uT,uTrama,uPuntos,uLluvia; uniform vec3 uSol;\n' + RUIDO + (ex.fp || ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\nvec3 emi=vec3(0.);\n' + (ex.fm || '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;').replace('#include <opaque_fragment>', ex.sinTrama ? '#include <opaque_fragment>' : TRAMA); };
-  m.customProgramCacheKey = () => (ex.clave || '') + (ex.sinTrama ? 's' : 'c') + (ex.tinta ? 't' : ''); return m;
+  m.customProgramCacheKey = () => (ex.clave || '') + (ex.sinTrama ? 's' : 'c') + (ex.tinta ? 't' : '') + (ex.trazo ? 'z' : ''); return m;
 }
 const FACHADA = /* glsl */`
 varying vec2 vU; varying vec3 vC; flat varying vec4 vD; flat varying float vK;

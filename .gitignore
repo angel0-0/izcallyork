@@ -10,3 +10,4 @@ web/_*
 *.blend
 .wrangler/
 __pycache__/
+roblox/*.rbxlx

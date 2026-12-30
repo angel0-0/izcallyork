@@ -1,0 +1,257 @@
+--!strict
+-- Dinero, cargas del gancho, avisos, destino del encargo, bandos y cajas
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local Remotos = ReplicatedStorage:WaitForChild("Remotos")
+local Config = require(Compartido:WaitForChild("Config"))
+local Catalogo = require(Compartido:WaitForChild("Catalogo"))
+local Pide = Remotos:WaitForChild("Pide") :: RemoteFunction
+local yo = Players.LocalPlayer
+
+local TINTA, PAPEL, AMA, ROJO = Color3.fromHex("1b1620"), Color3.fromHex("f6ecd2"), Color3.fromHex("f7c531"), Color3.fromHex("e2442f")
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.ZIndexBehavior = "Izcalli", false, Enum.ZIndexBehavior.Sibling
+gui.Parent = yo:WaitForChild("PlayerGui")
+
+local function crea(clase: string, props: { [string]: any }, padre: Instance?): any
+	local o = Instance.new(clase)
+	for k, v in props do
+		(o :: any)[k] = v
+	end
+	o.Parent = padre
+	return o
+end
+local function borde(o: Instance, g: number?, c: Color3?)
+	crea("UIStroke", { Thickness = g or 3, Color = c or TINTA, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+end
+local function texto(t: string, tam: number, props: { [string]: any }, padre: Instance?): TextLabel
+	local o = crea("TextLabel", { Text = t, TextSize = tam, Font = Enum.Font.Bangers, TextColor3 = TINTA, BackgroundTransparency = 1 }, nil)
+	for k, v in props do
+		o[k] = v
+	end
+	o.Parent = padre
+	return o
+end
+local function boton(t: string, props: { [string]: any }, padre: Instance?, f: () -> ()): TextButton
+	local o = crea("TextButton", { Text = t, TextSize = 22, Font = Enum.Font.Bangers, TextColor3 = TINTA, BackgroundColor3 = PAPEL, AutoButtonColor = true, BorderSizePixel = 0 }, nil)
+	for k, v in props do
+		o[k] = v
+	end
+	borde(o)
+	o.Parent = padre
+	o.Activated:Connect(f)
+	return o
+end
+
+-- ---------- siempre a la vista ----------
+local dinero = texto("$0", 34, { Position = UDim2.fromOffset(16, 64), Size = UDim2.fromOffset(170, 44), BackgroundTransparency = 0, BackgroundColor3 = AMA }, gui)
+borde(dinero)
+local punto = texto("•", 30, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), TextColor3 = Color3.new(1, 1, 1) }, gui)
+crea("UIStroke", { Thickness = 2, Color = TINTA }, punto)
+local aviso = texto("", 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(460, 46), BackgroundTransparency = 0, BackgroundColor3 = PAPEL, Visible = false, TextWrapped = true }, gui)
+borde(aviso)
+local nAviso = 0
+local function avisa(t: string)
+	nAviso += 1
+	local n = nAviso
+	aviso.Text, aviso.Visible = t, true
+	task.delay(3.5, function()
+		if n == nAviso then
+			aviso.Visible = false
+		end
+	end)
+end
+(Remotos:WaitForChild("Aviso") :: RemoteEvent).OnClientEvent:Connect(avisa)
+
+local function cambia(k: string, f: (any) -> ())
+	yo:GetAttributeChangedSignal(k):Connect(function()
+		f(yo:GetAttribute(k))
+	end)
+	f(yo:GetAttribute(k))
+end
+cambia("Dinero", function(v)
+	dinero.Text = `${v or 0}`
+end)
+cambia("Cargas", function(v)
+	punto.Text = if yo:GetAttribute("TieneGancho") then string.rep("•", math.max(1, v or 0)) else "·"
+	punto.TextColor3 = if (v or 0) > 0 then AMA else ROJO
+end)
+
+-- ---------- destino del encargo ----------
+local marca: Part? = nil
+local letrero: TextLabel? = nil
+cambia("Destino", function(v)
+	if marca then
+		marca:Destroy()
+		marca, letrero = nil, nil
+	end
+	if typeof(v) ~= "Vector3" then
+		return
+	end
+	local m = crea("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(60, Config.Encargo.radio * 1.4, Config.Encargo.radio * 1.4), CFrame = CFrame.new(v + Vector3.new(0, 28, 0)) * CFrame.Angles(0, 0, math.pi / 2), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = AMA, Transparency = 0.7 }, Workspace)
+	local b = crea("BillboardGui", { Size = UDim2.fromOffset(150, 40), AlwaysOnTop = true, MaxDistance = 5000, StudsOffsetWorldSpace = Vector3.new(0, 10, 0) }, m)
+	local l = texto("", 24, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = AMA }, b)
+	borde(l)
+	marca, letrero = m, l
+end)
+RunService.Heartbeat:Connect(function()
+	local c, d = yo.Character, yo:GetAttribute("Destino")
+	local r = c and c:FindFirstChild("HumanoidRootPart")
+	if letrero and r and r:IsA("BasePart") and typeof(d) == "Vector3" then
+		letrero.Text = `Entrega · {math.floor((d - r.Position).Magnitude / Config.E)} m`
+	end
+end)
+
+-- ---------- panel ----------
+local panel = crea("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.9, 0, 0.84, 0), BackgroundColor3 = PAPEL, BorderSizePixel = 0, Visible = false, ZIndex = 5 }, gui)
+crea("UISizeConstraint", { MaxSize = Vector2.new(760, 620) }, panel)
+borde(panel, 5)
+local titulo = texto("", 40, { Position = UDim2.fromOffset(20, 10), Size = UDim2.new(1, -90, 0, 44), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ROJO }, panel)
+local lista = crea("ScrollingFrame", { Position = UDim2.fromOffset(16, 62), Size = UDim2.new(1, -32, 1, -78), BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = TINTA }, panel)
+crea("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, lista)
+crea("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 16), PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5) }, lista)
+boton("X", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12), Size = UDim2.fromOffset(42, 42), BackgroundColor3 = ROJO, TextColor3 = PAPEL }, panel, function()
+	panel.Visible = false
+end)
+local orden = 0
+local function limpia(t: string)
+	titulo.Text = t
+	orden = 0
+	for _, o in lista:GetChildren() do
+		if o:IsA("GuiObject") then
+			o:Destroy()
+		end
+	end
+	panel.Visible = true
+end
+local function renglon(alto: number, color: Color3?): Frame
+	orden += 1
+	return crea("Frame", { Size = UDim2.new(1, 0, 0, alto), BackgroundColor3 = color or PAPEL, BackgroundTransparency = if color then 0 else 1, BorderSizePixel = 0, LayoutOrder = orden }, lista)
+end
+local function parrafo(t: string)
+	orden += 1
+	texto(t, 17, { Font = Enum.Font.GothamMedium, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = orden }, lista)
+end
+
+local mio: any = { tiene = {}, puesto = {} }
+local tipoVisto = "r"
+local cajas: (tipo: string, sale: any?) -> ()
+function cajas(tipo: string, sale: any?)
+	tipoVisto = tipo
+	local T = (Catalogo.Tipos :: any)[tipo]
+	limpia(`Caja: {T.nombre}`)
+	local f = renglon(46)
+	local x = 0
+	for k, q in Catalogo.Tipos :: any do
+		boton(q.nombre, { Position = UDim2.fromOffset(x, 3), Size = UDim2.fromOffset(196, 40), BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
+			cajas(k)
+		end)
+		x += 206
+	end
+	if sale then
+		for _, s in sale.sale do
+			local c = Catalogo.Cosas[s.id]
+			local R = Catalogo.Rarezas[c.rareza]
+			local g = renglon(44, R.color)
+			borde(g)
+			local l = texto(`  {R.nombre}: {c.nombre}{if s.repetida then `  (repetido, +${R.regresa})` else "  ¡NUEVO!"}`, 26, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if c.rareza == 7 then PAPEL else TINTA }, g)
+			l.TextTransparency = 1
+			TweenService:Create(l, TweenInfo.new(0.35), { TextTransparency = 0 }):Play()
+		end
+	end
+	local g = renglon(52)
+	for i, n in Config.Caja.porVez do
+		boton(`Abrir {n} · ${n * Config.Caja.precio}`, { Position = UDim2.fromOffset((i - 1) * 206, 4), Size = UDim2.fromOffset(196, 44), BackgroundColor3 = AMA }, g, function()
+			local ok, r = Pide:InvokeServer("abre", tipoVisto, n)
+			if ok then
+				mio.tiene, mio.puesto = r.tiene, r.puesto
+				cajas(tipoVisto, r)
+			else
+				avisa(r)
+			end
+		end)
+	end
+	parrafo(`{T.texto}. Solo cambian cómo te ves, nunca dan ventaja, y se pagan con dinero que ganas jugando. Probabilidad de cada cosa:`)
+	for r, L in Catalogo.Listas[tipo] do
+		local R = Catalogo.Rarezas[r]
+		for _, c in L do
+			local tiene = mio.tiene[c.id]
+			local h = renglon(38, R.color)
+			borde(h, 2)
+			texto(`  {R.nombre} · {c.nombre}`, 21, { Size = UDim2.new(1, -200, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if r == 7 then PAPEL else TINTA }, h)
+			texto(string.format("%.3f %%", Catalogo.probabilidad(c.id)), 21, { Position = UDim2.new(1, -200, 0, 0), Size = UDim2.fromOffset(86, 38), TextColor3 = if r == 7 then PAPEL else TINTA }, h)
+			if tiene then
+				local puesto = mio.puesto[c.tipo] == c.id
+				boton(if puesto then "Quitar" else "Poner", { Position = UDim2.new(1, -106, 0, 4), Size = UDim2.fromOffset(98, 30), TextSize = 19, BackgroundColor3 = if puesto then AMA else PAPEL }, h, function()
+					local ok, q = Pide:InvokeServer("pon", c.id)
+					if ok then
+						mio.tiene, mio.puesto = q.tiene, q.puesto
+						cajas(tipoVisto)
+					else
+						avisa(q)
+					end
+				end)
+			end
+		end
+	end
+end
+
+local function bandos()
+	limpia("¿De qué lado estás?")
+	for n, b in Config.Bandos :: any do
+		local g = renglon(76, BrickColor.new(b.color).Color)
+		borde(g)
+		texto(`  {if n == "Policias" then "Policías" else n}`, 34, { Size = UDim2.new(1, -150, 0, 40), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = PAPEL }, g)
+		texto(`   {b.lema}`, 18, { Font = Enum.Font.GothamMedium, Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, -150, 0, 28), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = PAPEL }, g)
+		boton("Entrar", { Position = UDim2.new(1, -132, 0, 18), Size = UDim2.fromOffset(118, 40) }, g, function()
+			local ok, e = Pide:InvokeServer("bando", n)
+			if ok then
+				panel.Visible = false
+			else
+				avisa(e)
+			end
+		end)
+	end
+	parrafo("Cambiar es gratis; después hay que esperar 5 minutos.")
+end
+
+local function tienda()
+	limpia("Habilidades")
+	for _, k in { "gancho", "cable" } do
+		local h = (Config.Habil :: any)[k]
+		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo"))
+		local g = renglon(56, Color3.new(1, 1, 1))
+		borde(g)
+		texto(`  {h.nombre}`, 28, { Size = UDim2.new(1, -180, 1, 0), TextXAlignment = Enum.TextXAlignment.Left }, g)
+		boton(if ya then "Ya lo traes" else `${h.precio}`, { Position = UDim2.new(1, -164, 0, 8), Size = UDim2.fromOffset(150, 40), BackgroundColor3 = if ya then PAPEL else AMA }, g, function()
+			if ya then
+				return
+			end
+			local ok, e = Pide:InvokeServer("compra", k)
+			if ok then
+				tienda()
+			else
+				avisa(e)
+			end
+		end)
+	end
+end
+
+local menu = crea("Frame", { Position = UDim2.fromOffset(16, 118), Size = UDim2.fromOffset(170, 170), BackgroundTransparency = 1 }, gui)
+crea("UIListLayout", { Padding = UDim.new(0, 9) }, menu)
+boton("Cajas", { Size = UDim2.new(1, 0, 0, 38) }, menu, function()
+	local ok, r = Pide:InvokeServer("mio")
+	if ok then
+		mio.tiene, mio.puesto = r.tiene, r.puesto
+	end
+	cajas("r")
+end)
+boton("Bando", { Size = UDim2.new(1, 0, 0, 38) }, menu, bandos)
+boton("Habilidades", { Size = UDim2.new(1, 0, 0, 38) }, menu, tienda)
+task.delay(4, function()
+	avisa("Q: gancho · Mayús: correr · Toma un paquete en la caja amarilla")
+end)
