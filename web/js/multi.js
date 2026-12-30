@@ -4,8 +4,8 @@ const COL = [...PINTURAS, lin('#e8e4d8'), lin('#8fc4a0')], cual = c => COL.findI
 export class Multi {
   constructor(J) { this.J = J; this.otros = new Map(); this.est = 'no'; this.t = 0; this.nombres = []; this.cap = document.createElement('div'); this.cap.id = 'nombres'; document.querySelector('#hud').append(this.cap); }
   conecta(nombre, sala = 'izcalli') { this.cierra(); this.lleno = false; this.n = nombre; const w = this.w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/sala?n=${encodeURIComponent(sala)}`); this.est = 'conectando'; w.onopen = () => { this.est = 'si'; this.saluda(); this.J.ui.refresca('multi'); }; w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } this.llega(m); }; w.onclose = () => { if (this.w !== w) return; const a = this.est; this.est = 'no'; this.limpia(); if (!this.lleno) this.J.aviso(a === 'conectando' ? 'No se pudo conectar a la sala.' : 'Se cerró la conexión.'); this.J.ui.refresca('multi'); }; }
-  saluda() { this.manda({ t: 'hola', n: this.n, y: this.J.yo?.Y }); }
-  viste(o, q) { if (!q?.y) return; const k = q.y.join(); if (o.yk === k) return; o.yk = k; o.ropa = ropaDe(q.y); o.rop0 = o.ropa; o.eq = undefined; }
+  saluda() { this.manda({ t: 'hola', n: this.n, y: this.J.yo?.Y.slice(0, 11), q: this.J.yo?.Y.slice(11), c: ['a', 'v', 'm', 'g'].map(k => this.J.caj?.d.u[k] || '') }); }
+  viste(o, q) { if (!q?.y) return; o.caj = q.c || []; const y = [...q.y, ...(q.q || [])], k = y.join(); if (o.yk === k) return; o.yk = k; o.ropa = ropaDe(y); o.rop0 = o.ropa; o.eq = undefined; }
   cierra() { const w = this.w; this.w = null; w?.close(); this.est = 'no'; this.limpia(); }
   limpia() { this.J.mini?.llega({ t: 'hs' }); if (this.J.car) this.J.car.H = []; if (this.J.tren) this.J.tren.t0 = Date.now() / 1000 - this.J.t; this.otros.clear(); this.nombres = []; this.cap.innerHTML = ''; }
   manda(o) { if (this.w?.readyState === 1) this.w.send(JSON.stringify(o)); }

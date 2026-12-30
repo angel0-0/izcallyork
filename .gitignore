@@ -9,3 +9,4 @@ capturas/*.mp4
 web/_*
 *.blend
 .wrangler/
+__pycache__/

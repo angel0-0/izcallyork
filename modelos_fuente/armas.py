@@ -106,10 +106,19 @@ def garra():
     return a
 def agua():
     a = Arma(); a.puno('#ff8a2a', (0, -.07, .015), .14); a.placa('#3fbf5a', [(.06, .0), (.07, .05), (-.03, .062), (-.24, .058), (-.27, .035), (-.24, .008), (-.05, .0)], .06, b=.01); a.torno('#7fd4ff', [(-.09, .036), (-.07, .044), (.03, .044), (.05, .03)], (0, .1, 0), 11); a.torno('#ff8a2a', [(.045, .02), (.07, .02)], (0, .1, 0), 8, .003); a.torno('#ff8a2a', [(-.265, .02), (-.3, .024), (-.315, .014)], (0, .034, 0), 10, .003); [a.caja('#2a2630', (0, .032, -.13 - i * .025), (.064, .028, .007), 0, (.3, 0, 0), tinta=True) for i in range(4)]; a.caja('#f7c531', (0, .032, -.03), (.066, .026, .06), .005); return a
-S = {}
-for n, f in dict(bat=bat, chancla=chancla, confeti=confeti, pintura=pintura, lanza=lanza, garra=garra, agua=agua).items():
-    a = f(); S[n] = []; t = 0
-    for col, (p, q, z) in a.g.items():
-        P = struct.pack('<%dh' % len(p), *[max(-32767, min(32767, round(v * 20000))) for v in p]); N = struct.pack('<%db' % len(q), *[max(-127, min(127, round(v * 127))) for v in q]); T = struct.pack('<%db' % len(z), *z); S[n].append([col] + [base64.b64encode(x).decode() for x in (P, N, T)]); t += len(z) // 3
-    print('ARMA', n, t, 'triangulos')
-r = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'modelos'); os.makedirs(r, exist_ok=True); json.dump(S, open(os.path.join(r, 'armas.json'), 'w'), separators=(',', ':'))
+# cada color: vértices sin repetir (posición, normal, tz) e índices. Con "-- nombre nombre" solo rehace esos y conserva los demás
+def guarda(archivo, F):
+    import sys
+    r = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'modelos', archivo); solo = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; S = json.load(open(r)) if solo else {}; b6 = lambda x: base64.b64encode(x).decode()
+    for n, f in F.items():
+        if solo and n not in solo: continue
+        a = f(); S[n] = []; t = 0
+        for col, (p, q, z) in a.g.items():
+            D = {}; I = []
+            for i in range(len(z)):
+                k = (*[max(-32767, min(32767, round(v * 20000))) for v in p[i * 3:i * 3 + 3]], *[max(-127, min(127, round(v * 127))) for v in q[i * 3:i * 3 + 3]], z[i]); I.append(D.setdefault(k, len(D)))
+            K = list(D); P = [v for k in K for v in k[:3]]; N = [v for k in K for v in k[3:6]]; T = [k[6] for k in K]
+            S[n].append([col, b6(struct.pack('<%dh' % len(P), *P)), b6(struct.pack('<%db' % len(N), *N)), b6(struct.pack('<%db' % len(T), *T)), b6(struct.pack('<%dH' % len(I), *I))]); t += len(z) // 3
+        print('MODELO', n, t, 'triangulos')
+    json.dump({k: S[k] for k in F if k in S}, open(r, 'w'), separators=(',', ':'))
+if __name__ == '__main__': guarda('armas.json', dict(bat=bat, chancla=chancla, confeti=confeti, pintura=pintura, lanza=lanza, garra=garra, agua=agua))
