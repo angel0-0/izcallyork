@@ -61,6 +61,10 @@ function Robos.roba(j: Player)
 		return Aviso:FireClient(j, `La caja está vacía. Vuelve en {math.ceil(falta)} s.`)
 	end
 	cajaLista = os.clock() + R.espera
+	local escudo = j.Character and j.Character:FindFirstChildOfClass("ForceField")
+	if escudo then
+		escudo:Destroy() -- robar quita la protección de quien acaba de aparecer
+	end
 	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Progreso.extra(Rangos.de(j, "Asaltante")))
 	botin[j] = { cuanto = cuanto, t = os.clock() }
 	j:SetAttribute("Buscado", true)

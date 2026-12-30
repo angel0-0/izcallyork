@@ -28,10 +28,21 @@ local function bando(j: Player): string
 	return if j.Team then j.Team.Name else ""
 end
 
+function Armas.sinEscudo(j: Player)
+	local e = j.Character and j.Character:FindFirstChildOfClass("ForceField")
+	if e then
+		e:Destroy()
+	end
+end
+
 -- ¿el tiro de a mueve a b?
 function Armas.cuenta(a: Player, b: Player): boolean
 	if a == b then
 		return true
+	end
+	-- quien acaba de aparecer trae 8 segundos de protección (el escudo de las apariciones)
+	if b.Character and b.Character:FindFirstChildOfClass("ForceField") then
+		return false
 	end
 	local x, y = bando(a), bando(b)
 	return (x == "Barrio" and y == "Policias") or (x == "Policias" and y == "Barrio" and b:GetAttribute("Buscado") == true)
@@ -74,6 +85,7 @@ local function dispara(j: Player, dir: any)
 	else
 		listo[j] = ahora + A.cadencia
 	end
+	Armas.sinEscudo(j) -- atacar quita la protección
 	n += 1
 	local v = dir * A.vel * Config.E + r.AssemblyLinearVelocity * 0.3 + Vector3.new(0, 1.2 * Config.E, 0)
 	local q: Tiro = { id = n, j = j, p = r.Position + Vector3.new(0, 1.8, 0) + dir * 2, v = v, t = 0 }
