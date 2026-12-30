@@ -25,7 +25,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 23 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
 - Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
-- Cumplir 21 retos que recorren todo el juego, cada uno con su premio.
+- Cumplir 28 retos que recorren todo el juego, cada uno con su premio.
 - Llenar un álbum de 39 estampas: al encontrar cada una se pega con tu propia foto.
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
@@ -45,6 +45,11 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
 
+![Persecución policial](capturas/28-persecucion.jpg)
+![Galeras](capturas/29-galeras.jpg)
+![Custodios detrás de ti](capturas/30-custodios.jpg)
+![Tiro de feria](capturas/31-tiro-de-feria.jpg)
+![Hockey de mesa](capturas/32-hockey.jpg)
 ![Salto en rampa](capturas/26-rampa.jpg)
 ![Cohetes sobre Izcalli](capturas/27-cohetes.jpg)
 ![Lluvia](capturas/16-lluvia.jpg)
