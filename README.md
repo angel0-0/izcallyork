@@ -57,7 +57,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 ## Jugar en red local
     node servidor.mjs --lan
 
-La consola y el menú Multijugador muestran la dirección que deben abrir los demás en la misma red. Caben 16 por sala.
+La consola y el menú Multijugador muestran la dirección que deben abrir los demás en la misma red. Caben 16 por sala. Al entrar juntos a una cancha de futbol se arma un partido a 5 goles: cada quien toma el lugar de un vecino y la tecla Z cambia de equipo.
 
 ## Volver a generar el mapa
     npm run datos                     # descarga los datos abiertos (lee unos 4 GB por streaming, guarda menos de 1)

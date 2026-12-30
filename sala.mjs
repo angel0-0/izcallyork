@@ -1,5 +1,5 @@
 // Sala multijugador: misma lógica para el servidor local (Node) y para Cloudflare (Durable Object)
-const MAX = 16, limpia = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n), num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6;
+const MAX = 16, limpia = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n), num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6, fila = (L, n) => Array.isArray(L) && L.length === n && L.every(num);
 export class Sala {
   constructor() { this.J = new Map(); this.id = 0; }
   todos(o, menos) { const s = JSON.stringify(o); for (const [i, j] of this.J) if (i !== menos) j.manda(s); }
@@ -12,5 +12,10 @@ export class Sala {
     else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; this.lista(); }
     else if (m.t === 'claxon') this.todos({ t: 'claxon', id }, id);
     else if (m.t === 'fin') { if (num(m.s)) this.todos({ t: 'fin', id, s: m.s }, id); }
+    // futbol: b = en qué cancha y equipo estoy, p = pelota y vecinos, k = patada, g = gol
+    else if (m.t === 'b') { if (num(m.c) && [-1, 0, 1].includes(m.e)) this.todos({ t: 'b', id, c: m.c, e: m.e }, id); }
+    else if (m.t === 'k') { if (num(m.c) && fila(m.b, 6)) this.todos({ t: 'k', id, c: m.c, b: m.b }, id); }
+    else if (m.t === 'g') { if (num(m.c) && [0, 1].includes(m.e) && num(m.q) && fila(m.m, 2)) this.todos({ t: 'g', id, c: m.c, e: m.e, q: m.q, m: m.m }, id); }
+    else if (m.t === 'p') { if (num(m.c) && fila(m.b, 6) && fila(m.m, 2) && num(m.f) && Array.isArray(m.A) && m.A.length <= 14 && m.A.every(a => a === 0 || fila(a, 4))) this.todos({ t: 'p', id, c: m.c, b: m.b, m: m.m, f: m.f, h: m.h ? 1 : 0, A: m.A }, id); }
     else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
 }
