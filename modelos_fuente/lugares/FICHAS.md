@@ -28,11 +28,11 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 ## Parque Espejo de los Lirios
 
-`espejo_lirios` · ancla (1212, -254) · 37,204 triángulos · 28 pisos, 52 escaleras o rampas, 253 paredes, 1 entradas
+`espejo_lirios` · ancla (1212, -254) · 42,543 triángulos · 148 pisos, 160 escaleras o rampas, 253 paredes, 1 entradas
 
 - **Visto**: Satélite: lago de agua verde con forma de cuña, isleta arbolada en la punta sur, isleta pequeña pegada a la orilla poniente, manchas de aves blancas, techos de palapas entre los árboles del lado poniente (una marcada como Palapa 16). Fotos públicas: palapas de postes oscuros y teja con asador y piedra pintada, árboles con el tronco dentro del agua, tules secos en la orilla, arco de acceso de acero oxidado calado con letrero colgante, figura sentada sobre base circular blanca con nicho y macetas, pista roja junto al lago. Una foto esférica del prado suroriente.
 - **Aproximado**: La isleta sur se recorrió unos 35 m al nororiente para que quede dentro del polígono del lago de OpenStreetMap; número y lugar de las palapas; lugar del arco y de la figura (no se identificó a quién representa); tamaños a ojo.
-- **Inventado**: Los puentes de madera, el mirador techado y el muelle: no vi ninguno en satélite ni en fotos, se agregaron porque el encargo pedía puentes y para poder llegar a la isleta. Los lirios flotantes son decoración por el nombre del parque.
+- **Inventado**: El borde de piedra y el talud de pasto alrededor del lago (hacían falta porque el relieve del juego queda más bajo que el agua en varios tramos). Los puentes de madera, el mirador techado y el muelle: no vi ninguno en satélite ni en fotos, se agregaron porque el encargo pedía puentes y para poder llegar a la isleta. Los lirios flotantes son decoración por el nombre del parque.
 
 ## Parque de las Esculturas
 
@@ -129,3 +129,27 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Visto**: Panorama de Google de abril de 2018 y una foto sin fecha clara: avión de pasajeros blanco con cola en T y motores atrás, montado en el estacionamiento con una estructura alrededor. En la vista satelital actual ya NO aparece.
 - **Aproximado**: Lugar (deducido por el rumbo en el panorama), giro y tamaño del avión.
 - **Inventado**: Colores de las franjas, terraza con mesas y escalera. Si se quiere la plaza como está hoy, basta quitar este lugar de lugares.json.
+
+## Multiplaza Izcalli
+
+`multiplaza_izcalli` · ancla (2608.2, -685) · 29,844 triángulos · 2 pisos, 6 escaleras o rampas, 557 paredes, 4 entradas
+
+- **Visto**: Street View de la av. Teotihuacán (sep 2024), av. Jiménez Cantú (ago 2024) y paseo Tollocan (ene 2026): plaza baja color beige con franja café de letreros, marcos altos con recuadro café de líneas horizontales, asta con bandera en el estacionamiento, muro ciego de concreto al norte y bloque grande de lámina gris con franja oscura al oriente. Dos fotos de la ficha de Google Maps (2025 y 2026): pasillo ancho de un nivel con piso claro brillante, tramo oscuro con tapetes en la entrada, armaduras blancas a la vista, tragaluz corrido, esquina negra con franjas metálicas y puesto de crepas con toldo de franjas. Satélite: tragaluces y techo de la tienda grande en franjas.
+- **Aproximado**: Huella real de OpenStreetMap; alturas a ojo; el piso interior se inclinó para seguir el terreno del juego; número de entradas y ritmo de los marcos.
+- **Inventado**: Trazo del pasillo y de la zona de comida, número, orden y giro de los locales (nombres genéricos), islas del pasillo e interior completo de la tienda departamental.
+
+## Mundo E
+
+`mundo_e` · ancla (425, -14365) · 37,947 triángulos · 67 pisos, 3 escaleras o rampas, 327 paredes, 2 entradas
+
+- **Visto**: Fotos de la ficha de Google Maps (2026): plaza con obelisco y fuente de dos lóbulos bajo un techo pintado de cielo, rodeada de fachadas de dos pisos con arcos, balcones y balaustrada; calle curva techada con el mismo cielo, fachadas crema, columnas y faroles negros de globo; rotonda con domo radial de acero y vidrio, elevador de vidrio al centro, barandales y esferas navideñas; andador al aire libre con palmeras, toldos de vidrio y acero negro, banderas y una esfera de flores sobre base verde. Satélite: techos color terracota, bloque gris girado, domo de vidrio, techo radial oscuro al oriente, lonas blancas en punta y lona curva. Street View (2021 a 2026): muros altos de paneles claros hacia Periférico y tambor curvo de concreto al norte.
+- **Aproximado**: No hay huella de este edificio en OpenStreetMap: contorno, calle curva, domos y lonas se midieron a ojo sobre el satélite; alturas a ojo; un solo nivel de piso para toda la plaza.
+- **Inventado**: Que la plaza del obelisco esté dentro del tambor norte (no pude ubicarla con certeza), las dos entradas con su portada, la escalera de la rotonda, número y giro de los locales (nombres genéricos). Cine, boliche, estacionamientos y segundo nivel fuera de la rotonda no se modelaron.
+
+## Palacio Municipal de Atizapán
+
+`palacio_atizapan` · ancla (-307.6, -12375.1) · 24,151 triángulos · 13 pisos, 3 escaleras o rampas, 192 paredes, 1 entradas
+
+- **Visto**: Street View (ago 2024 y ago 2026): fachada blanca de dos pisos con techo de teja, arcos bajos con vidrio, ventanas cuadradas con marco de piedra, torre central con pilastras de cantera, franja de vidrio, marquesina y gran arco, escalinata con muretes grises, jardineras de piedra y explanada de adoquín rojo con asta. Fotos de la ficha de Google Maps (2021): patio de tres niveles con columnas blancas de base vino, barandales negros, arcos arriba, marcos de piedra en las puertas, techo de armadura y cristal, y escultura oscura sobre una esfera con tronco labrado, cabeza de caballo y espiral; estatua oscura con el brazo en alto sobre pedestal blanco. Satélite: patio de unos 23 m con pirámide de cristal, techo de teja a varias aguas, anexo de techo naranja al norte.
+- **Aproximado**: Huella real de OpenStreetMap; alturas, vanos y tamaño del patio medidos a ojo. El patio se puso medio nivel abajo de la entrada para que sus tres niveles cuadren con los dos pisos de la fachada. Ubicación de la estatua, los árboles y los faroles.
+- **Inventado**: Vestíbulo con módulo de informes, escaleras interiores, nombres de las oficinas y mobiliario. Las oficinas no se abren.
