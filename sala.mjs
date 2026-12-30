@@ -5,7 +5,10 @@ export class Sala {
   todos(o, menos) { const s = JSON.stringify(o); for (const [i, j] of this.J) if (i !== menos) j.manda(s); }
   lista() { this.todos({ t: 'lista', J: [...this.J].map(([id, j]) => ({ id, n: j.n })) }); }
   entra(manda) { if (this.J.size >= MAX) { manda(JSON.stringify({ t: 'lleno' })); return 0; } const id = ++this.id; this.J.set(id, { manda, n: 'Jugador ' + id, c: 0, t: Date.now() }); manda(JSON.stringify({ t: 'yo', id })); return id; }
-  sale(id) { if (this.J.delete(id)) { this.todos({ t: 'sale', id }); this.lista(); } }
+  // hockey de mesa: se juntan de dos en dos y cada quien solo le escribe a su rival
+  suelta(id) { const j = this.J.get(id), r = j && this.J.get(j.hr); if (!j) return; j.hq = 0; j.hr = 0; if (r) { r.hr = 0; r.manda('{"t":"hs"}'); } }
+  busca(id, j) { if (j.hr) return; for (const [i, r] of this.J) if (i !== id && r.hq) { r.hq = j.hq = 0; r.hr = id; j.hr = i; r.manda(JSON.stringify({ t: 'hp', con: id, n: j.n, s: 1 })); j.manda(JSON.stringify({ t: 'hp', con: i, n: r.n, s: 0 })); return; } j.hq = 1; const h = Date.now(); if (h - (j.hb || 0) > 20000) { j.hb = h; this.todos({ t: 'hb', n: j.n }, id); } }
+  sale(id) { this.suelta(id); if (this.J.delete(id)) { this.todos({ t: 'sale', id }); this.lista(); } }
   mensaje(id, txt) { try { this.procesa(id, txt); } catch { } }
   procesa(id, txt) { const j = this.J.get(id); if (!j || typeof txt !== 'string' || txt.length > 3000) return; const h = Date.now(); if (h - j.t > 1000) { j.t = h; j.c = 0; } if (++j.c > 60) return; let m; try { m = JSON.parse(txt); } catch { return; }
     if (m.t === 'e') { if (Array.isArray(m.s) && m.s.length === 15 && m.s.every(num)) this.todos({ t: 'e', id, s: m.s }, id); }
@@ -17,5 +20,7 @@ export class Sala {
     else if (m.t === 'k') { if (num(m.c) && fila(m.b, 6)) this.todos({ t: 'k', id, c: m.c, b: m.b }, id); }
     else if (m.t === 'g') { if (num(m.c) && [0, 1].includes(m.e) && num(m.q) && fila(m.m, 2)) this.todos({ t: 'g', id, c: m.c, e: m.e, q: m.q, m: m.m }, id); }
     else if (m.t === 'p') { if (num(m.c) && fila(m.b, 6) && fila(m.m, 2) && num(m.f) && Array.isArray(m.A) && m.A.length <= 14 && m.A.every(a => a === 0 || fila(a, 4))) this.todos({ t: 'p', id, c: m.c, b: m.b, m: m.m, f: m.f, h: m.h ? 1 : 0, A: m.A }, id); }
+    else if (m.t === 'hq') m.s ? this.busca(id, j) : this.suelta(id);
+    else if (m.t === 'hm') { if (j.hr && fila(m.d, 10)) this.J.get(j.hr)?.manda(JSON.stringify({ t: 'hm', d: m.d })); }
     else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
 }
