@@ -33,7 +33,9 @@ let edif = [];
   const ms = leer('ms_edificios.json'); const al = fs.existsSync(path.join(DATOS, 'alturas_2023.json')) ? leer('alturas_2023.json') : null;
   // año en que aparece cada edificio (0 = ya estaba en 2016): sin presencia al inicio, con presencia sostenida después
   const AN = [2016, 2017, 2018, 2019, 2020, 2021, 2022].map(y => fs.existsSync(path.join(DATOS, `alturas_${y}.json`)) ? leer(`alturas_${y}.json`).pre : null).concat([al?.pre]); const hayAn = AN.every(p => p && p.length === ms.length); if (!hayAn) log('sin línea de tiempo: faltan años');
-  const anio = i => { if (!hayAn) return 0; const p = AN.map(q => q[i]); if (p.some(v => v < 0) || p[0] >= 22 || p[7] < 45) return 0; for (let y = 1; y < 8; y++) { if (p[y] < 40) continue; let s = 0; for (let k = y; k < 8; k++) s += p[k]; if (s / (8 - y) >= 45) return y; } return 0; };
+  const med = AN.map(p => { let q = 0, c = 0; if (hayAn) for (const v of p) if (v >= 0) { q += v; c++; } return q / (c || 1); });
+  // cada año se lleva al nivel de 2023 y se busca el salto que mejor separa antes y después (ruido medido: 6 %)
+  const anio = i => { if (!hayAn) return 0; const p = AN.map((q, y) => q[i] < 0 ? -1 : q[i] * med[7] / med[y]); if (p.some(v => v < 0)) return 0; let my = 0, md = 0; for (let y = 1; y < 8; y++) { let a = 0, b = 0, mx = 0, mn = 999; for (let q = 0; q < y; q++) { a += p[q]; mx = Math.max(mx, p[q]); } for (let q = y; q < 8; q++) { b += p[q]; mn = Math.min(mn, p[q]); } a /= y; b /= 8 - y; if (a < 22 && mx < 34 && b >= 50 && mn >= 34 && b - a > md) { md = b - a; my = y; } } return my; };
   ms.forEach((a, i) => { let P = simplifica(a.map(q => aXY(q[0], q[1]))); let A = areaDe(P); if (A < 0) { P.reverse(); A = -A; } if (A < 9) return; const c = centro(P); edif.push({ P, A, c, h: al ? al.alt[i] / 10 : 0, pr: al ? al.pre[i] / 100 : -1, an: anio(i) }); });
 }
 log('huellas', edif.length);
