@@ -60,11 +60,11 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 ## La Canastilla
 
-`la_canastilla` · ancla (2938.2, 2288.4) · 1,211 triángulos · 0 pisos, 0 escaleras o rampas, 8 paredes, 0 entradas
+`la_canastilla` · ancla (2939.2, 2283.85) · 444 triángulos · 0 pisos, 0 escaleras o rampas, 6 paredes, 0 entradas
 
-- **Visto**: Nada: no encontré foto. OpenStreetMap la describe como escultura pequeña, símbolo de La Cosecha.
-- **Aproximado**: Lugar (nodo de OpenStreetMap).
-- **Inventado**: Toda la forma: una canasta de bronce con frutas, deducida del nombre.
+- **Visto**: Street View de junio de 2024: a la orilla del parquecito, junto a la banqueta, hay una canastilla cuadrada de varilla de hierro oxidado, más ancha arriba, sobre un poste delgado; en total poco más de un metro.
+- **Aproximado**: Medidas y lugar deducidos de la foto (queda a unos 5 m del nodo de OpenStreetMap). Se supone que es esta porque es lo único con esa forma en el punto.
+- **Inventado**: Número exacto de varillas y su tono.
 
 ## Alas de Libertad
 
@@ -84,10 +84,10 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 ## Arcos del Sitio
 
-`arcos_sitio` · ancla (-11406, 12354) · 13,496 triángulos · 44 pisos, 0 escaleras o rampas, 235 paredes, 3 entradas
+`arcos_sitio` · ancla (-11406, 12354) · 19,250 triángulos · 44 pisos, 0 escaleras o rampas, 235 paredes, 3 entradas
 
 - **Visto**: Varias fotos de Wikimedia: acueducto de piedra volcánica café con arcos de medio punto en niveles, ladrillo en el borde de los arcos, cornisas entre niveles, paseo angosto entre pretiles de piedra con un arquito de ladrillo encalado que lo cruza, mirador redondo con letras rojas en el piso. Satélite: trazo con quiebre, que coincide con el andador de OpenStreetMap.
-- **Aproximado**: Medidas de cada arco (43 arcos arriba, unos 10.7 m por arco), tono de la piedra. El relieve del juego es más suave que la barranca real: aquí la parte más honda queda en unos 30 m y dos niveles; el acueducto real mide unos 61 m y tiene cuatro. Por lo mismo se corrió unos 70 m al oriente el extremo, para que llegue a ladera firme.
+- **Aproximado**: Medidas de cada arco (43 arcos arriba, unos 10.7 m por arco), tono de la piedra. El satélite trae la barranca rellena: se ahondó siguiendo el río (scripts/suelo.mjs) hasta los 61 m y cuatro niveles del acueducto real; la forma exacta de las laderas es supuesta. Por lo mismo se corrió unos 70 m al oriente el extremo, para que llegue a ladera firme.
 - **Inventado**: Tres arquitos de ladrillo (se vio uno), lugar exacto del mirador y dibujo de su piso. El puente colgante va aparte (puente_arcos_sitio); el resto del parque ecoturístico no se modeló.
 
 ## Estación Lechería del Tren Suburbano
