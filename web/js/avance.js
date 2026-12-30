@@ -10,6 +10,7 @@ const suelta = J => { if (J.auto) delete J.auto.avanza; J.car.fin(); };
 const V3 = new THREE.Vector3(), oc = {};
 // cámara de seguimiento cinematográfica: ángulo, distancia y altura alrededor del vehículo
 const sigue = (A, B) => (J, f) => { const [an, D, h, fov] = mez(A, B, sua(f)), a = J.auto, t = a.g + an; let d = 2.5; for (; d < D; d += .4) { J.mundo.choca(a.x + Math.sin(t) * (d + .5), a.y + Math.cos(t) * (d + .5), .4, a.z + .8, a.z + 2.4, oc); if (oc.n) break; } J.cam.position.set(a.x + Math.sin(t) * d, Math.max(a.z + h, J.mundo.alto(a.x + Math.sin(t) * d, a.y + Math.cos(t) * d) + .5), -(a.y + Math.cos(t) * d)); J.cam.up.set(0, 1, 0); J.cam.lookAt(V3.set(a.x + Math.sin(a.g) * 1.5, a.z + .9, -(a.y + Math.cos(a.g) * 1.5))); J.cam.fov = fov; J.cam.updateProjectionMatrix(); J.cam.updateMatrixWorld(); };
+const COH = [[1180, -640, 44, .8, .2], [1290, -560, 62, 1.05, .17]];
 // salto en rampa visto desde un lado, y paseo alrededor de unos columpios
 const espera = async (J, f) => { for (let i = 0; i < 900 && !f(); i++) { J.cuadro(.016, true); J.ram.avanza(.21); await new Promise(r => setTimeout(r, 4)); } return f(); };
 let ra = null, co = null; const fija = (J, x, y, z, a, b, h, fov) => { J.cam.position.set(x, z, -y); J.cam.up.set(0, 1, 0); J.cam.lookAt(V3.set(a, h, -b)); J.cam.fov = fov; J.cam.updateProjectionMatrix(); J.cam.updateMatrixWorld(); };
@@ -49,6 +50,7 @@ export const TOMAS = (J = window.J) => { const cas = mira([[3180, -291, 2.4], [3
     { n: 'tultitlan', seg: 5, inicia: enVuelo(tul, { hora: 10 }), cuadro: vuelo(tul), titulo: letrero('Tultitlán', 'Palacio Municipal y su plaza') },
     { n: 'arcos', seg: 5.5, inicia: enVuelo(arcos, { hora: 9, trafico: 0 }), cuadro: vuelo(arcos), titulo: letrero('Arcos del Sitio', 'Tepotzotlán') },
     { n: 'alto', seg: 6, inicia: enVuelo(alto, { hora: 12, trafico: 2 }), cuadro: vuelo(alto) },
+    { n: 'cohetes', seg: 6, inicia: async J => { await enVuelo(COH, { hora: 21, trafico: 1 })(J); J.AJ.cohetes = 'si'; J.coh.r = 6; }, previo: 1.2, cuadro: (J, f) => { vuelo(COH)(J, f); if (J.coh.s > .7) J.coh.s = .55; }, titulo: letrero('Noches de fiesta', 'Tultepec queda aquí al lado') },
     { n: 'fin', seg: 6, inicia: enVuelo(fin, { hora: 18.3 }), cuadro: vuelo(fin), titulo: (x, w, h, t) => { x.save(); letrero('IZCALLI YORK', 'A pie, volando, en carro o en moto', 'centro')(x, w, h, t); x.restore(); x.font = '600 21px "Trebuchet MS", sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.lineJoin = 'round'; x.strokeStyle = '#1b1620'; x.fillStyle = '#fff8e4'; ['Mapa: © colaboradores de OpenStreetMap y Microsoft Building Footprints (ODbL). Huellas y alturas: Google Open Buildings (CC BY 4.0).', 'Relieve: Copernicus GLO-30 © DLR/Airbus, ESA. Fachadas y alturas aproximadas.'].forEach((l, i) => { x.strokeText(l, w / 2, h - 62 + i * 30); x.fillText(l, w / 2, h - 62 + i * 30); }); } }]; };
 // música por tramos: cada tramo dura mientras no cambie la estación
 const SUENA = { carrera: 3, carrera2: 3, moto: 3, tren: 1, cruce: 1, taxi: 1, peatonal: 1, patrulla: 3 }, SEM = { 1: [1107, 128], 2: [2202, 64], 3: [3301, 128] };
