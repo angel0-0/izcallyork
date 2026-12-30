@@ -6,6 +6,7 @@ const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'maneja
   ['doscientos', 'Pasa de 200 km/h', 150, J => man(J) && a(J).rap * 3.6 > 200],
   ['motorapida', 'Pasa de 140 km/h en moto', 150, J => man(J) && a(J).moto && a(J).rap * 3.6 > 140],
   ['salto', 'Vuela un segundo con el coche', 150, J => man(J) && a(J).aire > 1 && a(J).rap > 6],
+  ['lejos', 'Salta 40 metros con el coche', 250],
   ['puente', 'Cruza la calle por un puente peatonal', 100, J => J.modo === 'caminar' && J.pos.suelo && J.pos.z - J.mundo.alto(J.pos.x, J.pos.y) > 4 && J.pue.L.some(p => hypot(p.x - J.pos.x, p.y - J.pos.y) < 25)],
   ['perro', 'Adopta un perro', 100, J => J.per.mia],
   ['canasta', 'Mete cinco canastas seguidas', 150, J => J.bas.racha >= 5],
@@ -22,6 +23,7 @@ export class Retos {
   constructor(J) { this.J = J; this.t = 0; this.x = null; this.d = lee('retos'); this.m = +this.d.m || 0; }
   get n() { return L.filter(r => this.d[r[0]]).length; }
   pon(id) { const r = L.find(r => r[0] === id), J = this.J; if (!r || this.d[id]) return; this.d[id] = 1; this.guarda(); const b = J.enc.banco; b.total += r[2]; localStorage.banco = JSON.stringify(b); setTimeout(() => { J.aviso(`Reto cumplido: ${r[1]} · +${pesos(r[2])} (${this.n} de ${L.length})`, 4500); [523, 784, 1046].forEach((h, i) => setTimeout(() => J.son.bip?.(h, .14), i * 100)); }, 900); }
+  salto(d) { if (d >= 40) this.pon('lejos'); }
   guarda() { this.d.m = Math.round(this.m); try { localStorage.retos = JSON.stringify(this.d); } catch { } }
   avanza(dt) { const J = this.J; if (J.modo === 'caminar' && !J.tren.yo && J.pos.suelo) this.m += min(J.pos.rap, 12) * dt; if ((this.t -= dt) > 0) return; this.t = .3; if (this.m - (this.d.m || 0) > 100) this.guarda(); for (const r of L) if (r[3] && !this.d[r[0]] && r[3](J, this)) { this.pon(r[0]); break; } }
   panel() { const J = this.J; return `<p style="margin-bottom:8px">Retos: <b>${this.n} de ${L.length}</b>. Se cumplen solos y cada uno paga una vez.</p><ul class="retos">${L.map(r => { const si = this.d[r[0]], p = !si && r[4]?.(J, this); return `<li class="${si ? 'ya' : ''}"><i>${si ? '★' : '☆'}</i><span>${r[1]}${p ? ` <small>${p[0]} de ${p[1]}</small>` : ''}</span><b>${pesos(r[2])}</b></li>`; }).join('')}</ul>`; }

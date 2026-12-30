@@ -21,12 +21,13 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 23 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
 - Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
-- Cumplir 20 retos que recorren todo el juego, cada uno con su premio.
+- Cumplir 21 retos que recorren todo el juego, cada uno con su premio.
 - Llenar un álbum de 39 estampas: al encontrar cada una se pega con tu propia foto.
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
 - Acariciar perros callejeros (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
+- Volar en rampas de salto (triángulo amarillo en el minimapa): mide metros y segundos, y paga. A 90 km/h se saltan unos 65 m.
 - Pasear por más de 1,200 parques con bancas; en muchos hay columpios, resbaladilla y niños jugando de día.
 - Tirar a canasta (mantén E a pie en una cancha de basquetbol) y hacer rachas.
 - Escapar de las patrullas: si te pasas altos, chocas o atropellas te persiguen, y hay multa si te alcanzan. Se apagan en el menú de Tráfico.
@@ -36,6 +37,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
 
+![Salto en rampa](capturas/26-rampa.jpg)
 ![Lluvia](capturas/16-lluvia.jpg)
 ![Patrullas](capturas/18-patrullas.jpg)
 ![Puente peatonal](capturas/20-puente-peatonal.jpg)
