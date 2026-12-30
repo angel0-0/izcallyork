@@ -17,6 +17,13 @@ h1,h2,#vel,#marcha,#grande,#calle,.boton,nav button{font-family:Impact,"Arial Na
 #policia[hidden]{display:none}
 #policia b{display:block;font:400 30px/1 'Segoe UI Symbol',sans-serif;color:#e2442f;letter-spacing:2px}
 #policia span{font-weight:700;font-size:14px}
+#tiro{position:absolute;left:50%;bottom:19%;transform:translateX(-50%) skewX(-8deg);width:300px;text-align:center}
+#tiro[hidden]{display:none}
+#tiro b{display:inline-block;font-size:15px;background:var(--papel);border:2px solid var(--tinta);padding:1px 10px;margin-bottom:5px}
+#tiro div{position:relative;height:22px;background:#3a3344;border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta)}
+#tiro i{position:absolute;top:0;bottom:0;background:var(--verde)}
+#tiro u{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:var(--papel);border:2px solid var(--tinta)}
+#tac:not(.cancha) [data-k=tira]{display:none}
 #carrera{position:absolute;right:26px;top:18px;text-align:right;background:var(--papel);border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:8px 14px;min-width:190px}#carrera b{font:400 42px/1 Impact}#carrera .fila{display:flex;justify-content:space-between;gap:18px;font-size:13px}#carrera .yo{color:var(--rojo)}
 #fps{position:absolute;right:8px;top:4px;font:12px monospace;color:#fff;text-shadow:1px 1px 0 #000}
 #mira{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--papel);border:1.5px solid var(--tinta);display:none}
