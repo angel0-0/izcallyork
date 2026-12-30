@@ -304,7 +304,7 @@ local function rangos()
 	borde(g)
 	texto(`  Nivel de ciudad {n}`, 28, { Size = UDim2.new(1, 0, 0, 34), TextXAlignment = Enum.TextXAlignment.Left }, g)
 	barra(g, parte, { Position = UDim2.new(0, 12, 0, 38), Size = UDim2.new(1, -24, 0, 12) })
-	parrafo("Sube con todo lo que haces. Abre el gancho en el 18 y el cable largo en el 35. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
+	parrafo("Sube con todo lo que haces. Abre el doble salto en el 8, el gancho en el 18 y el cable largo en el 35. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
 	for k, C in Config.Chambas :: any do
 		local p = (yo:GetAttribute("Puntos" .. k) or 0) :: number
 		local r = Progreso.rango(p)
@@ -335,9 +335,9 @@ pintaFicha()
 
 local function tienda()
 	limpia("Habilidades")
-	for _, k in { "gancho", "cable" } do
+	for _, k in { "doble", "gancho", "cable" } do
 		local h = (Config.Habil :: any)[k]
-		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo"))
+		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo")) or (k == "doble" and yo:GetAttribute("DobleSalto"))
 		local g = renglon(56, Color3.new(1, 1, 1))
 		borde(g)
 		texto(`  {h.nombre}`, 28, { Size = UDim2.new(1, -180, 1, 0), TextXAlignment = Enum.TextXAlignment.Left }, g)

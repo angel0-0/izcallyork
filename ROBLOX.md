@@ -204,6 +204,7 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Parte | Qué hace | Probado en Studio |
 |---|---|---|
 | Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
+| Doble salto | Se compra en el nivel 8 por $1,200; uno por vuelo | Sí: de 5 a 10.3 studs. Falta probarlo con el botón de saltar |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
 | Cajas | Gorros, ganchos y mascotas, 57 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |

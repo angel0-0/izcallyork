@@ -5,6 +5,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild("Config"))
 local Remoto = ReplicatedStorage:WaitForChild("Remotos"):WaitForChild("Gancho") :: RemoteEvent
@@ -233,6 +234,34 @@ RunService.PreSimulation:Connect(function(dt)
 		r.AssemblyLinearVelocity += Vector3.new(0, 2.4 * ES, 0)
 	end
 end)
+
+-- ---------- doble salto ----------
+-- uno por vuelo: se vuelve a tener al tocar el piso o al engancharse. Pide un momento en el aire para no gastarse con el primer salto
+local aire, usado = 0, false
+RunService.Heartbeat:Connect(function(dt)
+	local h = partes()
+	if h and h.FloorMaterial == Enum.Material.Air and estado == "nada" then
+		aire += dt
+	else
+		aire, usado = 0, false
+	end
+end)
+local function dobla()
+	local h, r = partes()
+	if not h or not r or usado or aire < 0.22 or estado ~= "nada" or h.SeatPart or not yo:GetAttribute("DobleSalto") then
+		return
+	end
+	usado = true
+	local v, d = r.AssemblyLinearVelocity, h.MoveDirection
+	local plano = Vector3.new(v.X, 0, v.Z)
+	if d.Magnitude > 0.1 then
+		-- permite cambiar de rumbo en el aire
+		plano = plano * 0.35 + d.Unit * math.max(plano.Magnitude * 0.9, Config.Camina) * 0.65
+	end
+	r.AssemblyLinearVelocity = Vector3.new(plano.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * Config.DobleSalto)), plano.Z)
+	h:ChangeState(Enum.HumanoidStateType.Freefall)
+end
+UserInputService.JumpRequest:Connect(dobla)
 
 yo.CharacterAdded:Connect(function()
 	estado, carga = "nada", G.cargas

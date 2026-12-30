@@ -17,6 +17,7 @@ local Config = {
 	Gravedad = 60, -- studs/s², 20 m/s²
 	Camina = 15,
 	Corre = 24,
+	DobleSalto = 5.5, -- studs que sube el segundo salto
 
 	Gancho = {
 		alcance = 38 * E,
@@ -39,6 +40,7 @@ local Config = {
 	VelMaxAuto = 52 * E,
 
 	Habil = {
+		doble = { nombre = "Doble salto", precio = 1200, nivel = 8 },
 		gancho = { nombre = "Gancho", precio = 2500, nivel = 18 },
 		cable = { nombre = "Cable largo", precio = 3500, nivel = 35, pide = "gancho" },
 	},
