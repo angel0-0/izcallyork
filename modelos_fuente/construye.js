@@ -3,6 +3,7 @@ import * as L from './lib.js';
 const nombre = params.modelo;
 await ba.session.reset({ width: 960, height: 640, fps: 30 });
 const mod = await import('./' + nombre + '.js');
+Object.assign(L.COLORES, mod.colores || {}); // color de fábrica de cada modelo
 const t0 = Date.now();
 const { nodos, info } = mod.default();
 C.view_layer.update();

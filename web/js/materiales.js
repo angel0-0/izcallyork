@@ -17,7 +17,7 @@ const TRAMA = /* glsl */`
 { vec3 dif=max(diffuseColor.rgb,vec3(.003)); float luz=dot(reflectedLight.directDiffuse,vec3(.3333))*PI/(dot(dif*uSol,vec3(.3333))+1e-4);
   vec3 an=abs(normalize(cross(dFdx(vMundo),dFdy(vMundo)))); vec2 q=an.y>.6?vMundo.xz:an.x>an.z?vMundo.zy:vMundo.xy;
   float w=max(length(dFdx(q)),length(dFdy(q)))+1e-6, niv=log2(w*TAM_PUNTO), n0=floor(niv), me=smoothstep(.55,1.,niv-n0);
-  float tono=mix(.0,.46,1.-smoothstep(.05,.40,luz)); tono=max(tono,.15*(1.-smoothstep(.55,.86,luz))); tono*=.72+.5*ru(q*.35); if(an.y<.6) tono*=.80+.45*smoothstep(3.2,0.,abs(vMundo.y-floor(vMundo.y/9.)*9.));
+  float tono=mix(.0,.46,1.-smoothstep(.05,.40,luz)); tono=max(tono,.15*(1.-smoothstep(.55,.86,luz))); tono*=(.72+.5*ru(q*.35))*FUERZA; if(an.y<.6) tono*=.80+.45*smoothstep(3.2,0.,abs(vMundo.y-floor(vMundo.y/9.)*9.));
   float marca=0.; if(uPuntos>.5){ for(int i=0;i<2;i++){ float cel=exp2(n0+float(i)); vec2 g=mat2(.7071,-.7071,.7071,.7071)*q/cel; vec2 ce=fract(g)-.5; float r=sqrt(tono/PI)*1.12, aa=w/cel*.9; marca+=(1.-smoothstep(r-aa,r+aa,length(ce)))*step(.02,tono)*(i==0?1.-me:me); } }
   else { float cel=exp2(n0)*1.2, t=(q.x+q.y)/cel, aa=fwidth(t); marca=1.-smoothstep(tono*.42,tono*.42+aa,abs(fract(t)-.5)); marca*=step(.02,tono); }
   outgoingLight=mix(outgoingLight,outgoingLight*vec3(.40,.36,.48),clamp(marca,0.,1.)*uTrama*(1.-uNoche*.55)); }
@@ -32,7 +32,7 @@ export function comic(op = {}, ex = {}) {
 #endif
  vMundo=(modelMatrix*wp).xyz; }\n` + (ex.vm || ''));
     if (ex.vb) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + ex.vb);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n#define TAM_PUNTO 9.\nuniform float uNoche,uT,uTrama,uPuntos; uniform vec3 uSol;\n' + RUIDO + (ex.fp || ''))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n#define TAM_PUNTO 9.\n#define FUERZA ' + (ex.fuerza ?? 1).toFixed(2) + '\nuniform float uNoche,uT,uTrama,uPuntos; uniform vec3 uSol;\n' + RUIDO + (ex.fp || ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\nvec3 emi=vec3(0.);\n' + (ex.fm || '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;').replace('#include <opaque_fragment>', ex.sinTrama ? '#include <opaque_fragment>' : TRAMA); };
   m.customProgramCacheKey = () => (ex.clave || '') + (ex.sinTrama ? 's' : 'c'); return m;
 }
@@ -91,3 +91,11 @@ export const vegetal = comic({ vertexColors: true }, { clave: 'veg', vb: `
 #endif`, vp: 'uniform float uT;' });
 export const pintado = comic({ vertexColors: true }, { clave: 'pint' });
 export const luzNoche = comic({ vertexColors: true }, { clave: 'luzn', fm: 'emi=diffuseColor.rgb*uNoche*1.6*step(.85,diffuseColor.r)*step(diffuseColor.b,.75);' });
+
+// charcos de luz en el piso: bajo las luminarias (disco) y frente a los faros (haz)
+const HAZ = haz => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uNoche: U.uNoche }, vertexShader: `varying vec2 v; varying vec3 w; void main(){ v=uv; vec4 p=vec4(position,1.);
+#ifdef USE_INSTANCING
+ p=instanceMatrix*p;
+#endif
+ p=modelMatrix*p; w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`, fragmentShader: `varying vec2 v; varying vec3 w; uniform float uNoche; void main(){ ${haz ? 'float x=abs(v.x-.5)*2., d=max(x*x*.9+v.y*.25,v.y); d=max(d,1.-smoothstep(0.,.10,v.y));' : 'float d=length(v-.5)*2.;'} float a=.16*(1.-step(.92,d))+.16*(1.-step(.62,d))+.14*(1.-step(.30,d)); vec2 g=mat2(.7071,-.7071,.7071,.7071)*w.xz*3.2; float r=length(fract(g)-.5); a+=.13*(1.-smoothstep(.0,.06,r-.42*(1.-d)))*step(d,1.); gl_FragColor=vec4(vec3(1.,.74,.36)*a*uNoche*${haz ? '.75' : '.85'},1.); }` });
+export const charco = HAZ(false), haz = HAZ(true);

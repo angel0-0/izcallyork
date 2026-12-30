@@ -6,16 +6,16 @@ const { Malla } = L;
 export function coche(e) {
   const { wb, via, r, a } = e, viaT = e.viaT ?? via, rT = e.rT ?? r, aT = e.aT ?? a, tina = e.tina, cab = e.cabina;
   const yd = wb / 2, yt = -wb / 2, hol = e.holgura ?? 0.05, hol2 = e.holguraT ?? hol;
-  const Wmax = Math.max(...tina.w.map((k) => k[1]));
+  const Wmax = e.Wmax ?? Math.max(...tina.w.map((k) => k[1])), anchoEn = e.anchoEn ?? L.curva(tina.w);
   // --- aletas (labio alrededor de la rueda)
   const mAleta = e.aletaMat || 'pintura';
   const aletas = [];
-  if (e.aleta) for (const [y, rr] of [[yd, r + hol], [yt, rT + hol2]]) {
-    const ar = L.arco(y, rr - hol + 0.0, rr, e.aleta.ancho, Wmax - 0.16, L.curva(tina.w)(y) + e.aleta.sale, e.aleta.zmin ?? 0.24, mAleta, 14, e.aleta.bis ?? 0.014);
+  if (e.aleta) for (const [y, rr] of [[yd, r + hol], [yt, rT + hol2]].slice(0, e.aleta.soloDel ? 1 : 2)) {
+    const ar = L.arco(y, rr - hol + 0.0, rr, e.aleta.ancho, Wmax - 0.16, anchoEn(y) + e.aleta.sale, e.aleta.zmin ?? 0.24, mAleta, 14, e.aleta.bis ?? 0.014);
     aletas.push(ar, ar.espejo());
   }
   const solido = (d) => {
-    let t = L.casco(tina), g = cab ? L.cabina(cab) : null;
+    let t = tina ? L.casco(tina) : null, g = cab ? L.cabina(cab) : null;
     const partes = [t, g, ...(e.volumenes ? e.volumenes() : [])].filter(Boolean).map((x) => (d ? x.encoge(d) : x));
     if (e.aletaIntegrada) partes.push(...aletas.map((x) => (d ? x.encoge(d) : x)));
     return L.sumaTodo(partes);
@@ -31,7 +31,8 @@ export function coche(e) {
   if (e.hueco) {
     const h = e.hueco;
     hueco = L.prisma(h.lado, 'x', -h.w, h.w, 'interior');
-    if (cab) hueco = L.suma(hueco, L.cabina({ ...cab, lados: [0, 0.5, 1], niveles: (h.niveles || [0, 3, 5]).map((k) => cab.niveles[k]) }).encoge(h.grueso ?? 0.045).pinta('interior'));
+    if (cab && h.recorta) hueco = L.inter(hueco, L.cabina({ ...cab, lados: h.lados || [0, 0.5, 1], niveles: (h.niveles || cab.niveles.map((_, i) => i)).map((k) => cab.niveles[k]) }).encoge(h.grueso ?? 0.05).pinta('interior'));
+    else if (cab) hueco = L.suma(hueco, L.cabina({ ...cab, lados: [0, 0.5, 1], niveles: (h.niveles || [0, 3, 5]).map((k) => (typeof k === 'object' ? k : { ...cab.niveles[k], f: cab.niveles[k].f - (h.df ?? 0.07), r: cab.niveles[k].r + (h.dr ?? 0.05) })) }).encoge(h.grueso ?? 0.045).pinta('interior'));
   }
   let car = L.carroceria({
     solido, solidoVidrio: cab ? soloCabina : null, ranuras: e.ranuras ? e.ranuras() : [], parches: e.parches || [], vidrios: e.vidrios ? e.vidrios() : [],
@@ -53,7 +54,7 @@ export function coche(e) {
     const v = L.nodo('volante', L.volante(e.volante.r ?? 0.185, e.volante.g), e.volante.pos, [-(e.volante.incl ?? 0.42), 0, 0], cuerpo, { angulo: 0 });
     nodos.push(v);
   }
-  return { nodos, info: { wb, via: [via, viaT], r: [r, rT], cm: e.cm, masa: e.masa, ojos: e.ojos } };
+  return { nodos, info: { anchoC: +(2 * (Wmax + (e.aleta ? e.aleta.sale : 0))).toFixed(3), wb, via: [via, viaT], r: [r, rT], cm: e.cm, masa: e.masa, ojos: e.ojos } };
 }
 // interior de coche: dos asientos, banca y tablero
 export function interiorCoche({ yAs = -0.15, zAs = 0.32, xAs = 0.37, wAs = 0.50, alto = 0.56, yBanca = -0.95, zBanca = 0.36, wBanca = 1.25, tab, banca = true }) {
@@ -64,7 +65,12 @@ export function interiorCoche({ yAs = -0.15, zAs = 0.32, xAs = 0.37, wAs = 0.50,
     const { y0, y1, z, w, h = 0.26 } = tab;
     const p = [[y1, z - h], [y1, z - 0.02], [y0 + 0.10, z], [y0, z - 0.03], [y0 - 0.01, z - 0.12], [y0 + 0.08, z - h]];
     o.une(L.prisma(p, 'x', -w, w, 'negro'));
-    o.une(L.caja([-xAs, y0 + 0.05, z + 0.012], [0.34, 0.14, 0.06], 0.02, 'negro', 'x'));
+    o.une(L.caja([-xAs, y0 + 0.05, z + 0.022], [0.34, 0.14, 0.11], 0.025, 'negro', 'x'));
+    // relojes del cuadro
+    for (const s of [-1, 1]) {
+      const cx = -xAs + s * 0.072, cz = z + 0.026, yf = y0 - 0.0215, solo = (q) => q.filtra((m, f, k) => L.vec.norm(k.normalCara(f))[1] < -0.9);
+      o.une(solo(L.prisma(L.circulo(cx, cz, 0.042, 12), 'y', yf, yf + 0.01, 'placa'))); o.une(solo(L.prisma([[cx - 0.004, cz - 0.004], [cx + 0.004, cz - 0.004], [cx - s * 0.022, cz + 0.030]], 'y', yf - 0.002, yf + 0.01, 'negro')));
+    }
     o.une(L.caja([0, y0 - 0.012, z - 0.10], [0.24, 0.03, 0.10], 0.0, 'interior', 'x'));
   }
   return o;

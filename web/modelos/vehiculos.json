@@ -1,0 +1,446 @@
+{
+ "sedan.glb": {
+  "largo": 4.582,
+  "ancho": 2.096,
+  "ancho_sin_espejos": 1.81,
+  "alto": 1.506,
+  "distancia_ejes": 2.66,
+  "via": 1.55,
+  "via_trasera": 1.55,
+  "radio_rueda": 0.33,
+  "radio_rueda_trasera": 0.33,
+  "altura_cm": 0.52,
+  "masa_kg": 1250,
+  "ojos_conductor": [
+   -0.37,
+   1.16,
+   0.2
+  ],
+  "triangulos": 8822,
+  "tipo": "coche",
+  "caja_min": [
+   -1.048,
+   0,
+   -2.22
+  ],
+  "caja_max": [
+   1.048,
+   1.506,
+   2.361
+  ],
+  "volante": {
+   "pos": [
+    -0.37,
+    0.86,
+    -0.34
+   ],
+   "inclinacion_x": -0.42,
+   "gira_en": "z local"
+  }
+ },
+ "vocho.glb": {
+  "largo": 3.91,
+  "ancho": 1.732,
+  "ancho_sin_espejos": 1.55,
+  "alto": 1.523,
+  "distancia_ejes": 2.4,
+  "via": 1.31,
+  "via_trasera": 1.31,
+  "radio_rueda": 0.325,
+  "radio_rueda_trasera": 0.325,
+  "altura_cm": 0.52,
+  "masa_kg": 820,
+  "ojos_conductor": [
+   -0.31,
+   1.18,
+   0.18
+  ],
+  "triangulos": 8675,
+  "tipo": "coche",
+  "caja_min": [
+   -0.866,
+   0,
+   -1.955
+  ],
+  "caja_max": [
+   0.866,
+   1.523,
+   1.955
+  ],
+  "volante": {
+   "pos": [
+    -0.31,
+    0.91,
+    -0.2
+   ],
+   "inclinacion_x": -0.45,
+   "gira_en": "z local"
+  }
+ },
+ "deportivo.glb": {
+  "largo": 4.54,
+  "ancho": 2.036,
+  "ancho_sin_espejos": 2.004,
+  "alto": 1.222,
+  "distancia_ejes": 2.62,
+  "via": 1.66,
+  "via_trasera": 1.65,
+  "radio_rueda": 0.335,
+  "radio_rueda_trasera": 0.35,
+  "altura_cm": 0.44,
+  "masa_kg": 1450,
+  "ojos_conductor": [
+   -0.36,
+   0.98,
+   0.34
+  ],
+  "triangulos": 8713,
+  "tipo": "coche",
+  "caja_min": [
+   -1.018,
+   0,
+   -2.285
+  ],
+  "caja_max": [
+   1.018,
+   1.222,
+   2.255
+  ],
+  "volante": {
+   "pos": [
+    -0.36,
+    0.74,
+    -0.16
+   ],
+   "inclinacion_x": -0.3,
+   "gira_en": "z local"
+  }
+ },
+ "moto.glb": {
+  "largo": 2.105,
+  "ancho": 0.726,
+  "ancho_sin_espejos": 0.726,
+  "alto": 1.114,
+  "distancia_ejes": 1.42,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.305,
+  "radio_rueda_trasera": 0.32,
+  "altura_cm": 0.55,
+  "masa_kg": 190,
+  "ojos_conductor": [
+   0,
+   1.38,
+   0.12
+  ],
+  "triangulos": 5626,
+  "tipo": "moto",
+  "caja_min": [
+   -0.363,
+   0,
+   -1.015
+  ],
+  "caja_max": [
+   0.363,
+   1.114,
+   1.09
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.9,
+    -0.385
+   ],
+   "inclinacion_x": 0.42,
+   "gira_en": "y local"
+  }
+ },
+ "pickup.glb": {
+  "largo": 5.381,
+  "ancho": 2.278,
+  "ancho_sin_espejos": 2.001,
+  "alto": 1.965,
+  "distancia_ejes": 3.2,
+  "via": 1.62,
+  "via_trasera": 1.62,
+  "radio_rueda": 0.385,
+  "radio_rueda_trasera": 0.385,
+  "altura_cm": 0.7,
+  "masa_kg": 1900,
+  "ojos_conductor": [
+   -0.4,
+   1.45,
+   0.12
+  ],
+  "triangulos": 8058,
+  "tipo": "coche",
+  "caja_min": [
+   -1.139,
+   0,
+   -2.599
+  ],
+  "caja_max": [
+   1.139,
+   1.965,
+   2.783
+  ],
+  "volante": {
+   "pos": [
+    -0.4,
+    1.1,
+    -0.36
+   ],
+   "inclinacion_x": -0.45,
+   "gira_en": "z local"
+  }
+ },
+ "combi.glb": {
+  "largo": 4.546,
+  "ancho": 2.02,
+  "ancho_sin_espejos": 1.83,
+  "alto": 2.04,
+  "distancia_ejes": 2.4,
+  "via": 1.42,
+  "via_trasera": 1.42,
+  "radio_rueda": 0.335,
+  "radio_rueda_trasera": 0.335,
+  "altura_cm": 0.8,
+  "masa_kg": 1400,
+  "ojos_conductor": [
+   -0.4,
+   1.47,
+   -1.16
+  ],
+  "triangulos": 8198,
+  "tipo": "coche",
+  "caja_min": [
+   -1.01,
+   0,
+   -2.243
+  ],
+  "caja_max": [
+   1.01,
+   2.04,
+   2.302
+  ],
+  "materiales_extra": [
+   "pintura2",
+   "letrero"
+  ],
+  "volante": {
+   "pos": [
+    -0.4,
+    1.12,
+    -1.6
+   ],
+   "inclinacion_x": -0.95,
+   "gira_en": "z local"
+  }
+ },
+ "suv.glb": {
+  "largo": 4.667,
+  "ancho": 2.197,
+  "ancho_sin_espejos": 1.906,
+  "alto": 1.748,
+  "distancia_ejes": 2.74,
+  "via": 1.6,
+  "via_trasera": 1.6,
+  "radio_rueda": 0.365,
+  "radio_rueda_trasera": 0.365,
+  "altura_cm": 0.68,
+  "masa_kg": 1700,
+  "ojos_conductor": [
+   -0.39,
+   1.38,
+   0.18
+  ],
+  "triangulos": 8268,
+  "tipo": "coche",
+  "caja_min": [
+   -1.099,
+   0,
+   -2.28
+  ],
+  "caja_max": [
+   1.099,
+   1.748,
+   2.387
+  ],
+  "volante": {
+   "pos": [
+    -0.39,
+    1.03,
+    -0.36
+   ],
+   "inclinacion_x": -0.45,
+   "gira_en": "z local"
+  }
+ },
+ "motoneta.glb": {
+  "largo": 1.976,
+  "ancho": 0.704,
+  "ancho_sin_espejos": 0.704,
+  "alto": 1.275,
+  "distancia_ejes": 1.27,
+  "via": 0,
+  "via_trasera": 0,
+  "radio_rueda": 0.228,
+  "radio_rueda_trasera": 0.228,
+  "altura_cm": 0.48,
+  "masa_kg": 110,
+  "ojos_conductor": [
+   0,
+   1.45,
+   0.22
+  ],
+  "triangulos": 4820,
+  "tipo": "moto",
+  "caja_min": [
+   -0.352,
+   0,
+   -0.931
+  ],
+  "caja_max": [
+   0.352,
+   1.275,
+   1.045
+  ],
+  "manubrio": {
+   "pos": [
+    0,
+    0.93,
+    -0.405
+   ],
+   "inclinacion_x": 0.31,
+   "gira_en": "y local"
+  }
+ },
+ "taxi.glb": {
+  "largo": 4.353,
+  "ancho": 1.926,
+  "ancho_sin_espejos": 1.77,
+  "alto": 1.565,
+  "distancia_ejes": 2.43,
+  "via": 1.44,
+  "via_trasera": 1.44,
+  "radio_rueda": 0.295,
+  "radio_rueda_trasera": 0.295,
+  "altura_cm": 0.5,
+  "masa_kg": 1000,
+  "ojos_conductor": [
+   -0.34,
+   1.15,
+   0.14
+  ],
+  "triangulos": 7874,
+  "tipo": "coche",
+  "caja_min": [
+   -0.963,
+   0,
+   -2.095
+  ],
+  "caja_max": [
+   0.963,
+   1.565,
+   2.259
+  ],
+  "materiales_extra": [
+   "pintura2",
+   "letrero"
+  ],
+  "volante": {
+   "pos": [
+    -0.34,
+    0.86,
+    -0.32
+   ],
+   "inclinacion_x": -0.45,
+   "gira_en": "z local"
+  }
+ },
+ "microbus.glb": {
+  "largo": 7.482,
+  "ancho": 2.64,
+  "ancho_sin_espejos": 2.32,
+  "alto": 2.8,
+  "distancia_ejes": 3.8,
+  "via": 1.78,
+  "via_trasera": 1.66,
+  "radio_rueda": 0.42,
+  "radio_rueda_trasera": 0.42,
+  "altura_cm": 1.1,
+  "masa_kg": 5500,
+  "ojos_conductor": [
+   -0.52,
+   1.8,
+   -2.04
+  ],
+  "triangulos": 8899,
+  "tipo": "coche",
+  "caja_min": [
+   -1.32,
+   0,
+   -3.384
+  ],
+  "caja_max": [
+   1.32,
+   2.8,
+   4.099
+  ],
+  "materiales_extra": [
+   "pintura2",
+   "letrero"
+  ],
+  "volante": {
+   "pos": [
+    -0.52,
+    1.44,
+    -2.58
+   ],
+   "inclinacion_x": -0.95,
+   "gira_en": "z local"
+  }
+ },
+ "camion.glb": {
+  "largo": 6.683,
+  "ancho": 2.8,
+  "ancho_sin_espejos": 2.426,
+  "alto": 3.3,
+  "distancia_ejes": 3.8,
+  "via": 1.78,
+  "via_trasera": 1.7,
+  "radio_rueda": 0.46,
+  "radio_rueda_trasera": 0.46,
+  "altura_cm": 1.25,
+  "masa_kg": 5200,
+  "ojos_conductor": [
+   -0.5,
+   1.9,
+   -1.8
+  ],
+  "triangulos": 8420,
+  "tipo": "coche",
+  "caja_min": [
+   -1.4,
+   0,
+   -3.096
+  ],
+  "caja_max": [
+   1.4,
+   3.3,
+   3.587
+  ],
+  "materiales_extra": [
+   "pintura2"
+  ],
+  "volante": {
+   "pos": [
+    -0.5,
+    1.58,
+    -2.3
+   ],
+   "inclinacion_x": -0.9,
+   "gira_en": "z local"
+  }
+ }
+}

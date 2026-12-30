@@ -2,8 +2,13 @@
 import earcut from '../lib/earcut.js';
 import { Relieve } from './relieve.js';
 import { pintaSuelo } from './pintar.js';
-const T = 500; let R, base; const cache = new Map();
-async function datos(i, j) { const k = i + '_' + j; let d = cache.get(k); if (d) { cache.delete(k); cache.set(k, d); return d; } const r = await fetch(`${base}t/${k}.json`); d = r.ok ? await r.json() : {}; cache.set(k, d); if (cache.size > 24) cache.delete(cache.keys().next().value); return d; }
+const T = 500; let R, base, LUG = [];
+const dentro = (P, x, y) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
+const toca = (P, x, y, l) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of P) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return a < x + l && c > x && b < y + l && d > y; };
+// quita del bloque lo genérico que ocupa un lugar modelado
+function limpia(d, i, j) { const Q = LUG.flatMap(l => l.quitar).filter(P => toca(P, i * T - 60, j * T - 60, T + 120)); if (!Q.length) return d; const f = (x, y) => Q.some(P => dentro(P, i * T + x / 10, j * T + y / 10)), r = { ...d }, tr = (L, k) => { const o = []; for (let q = 0; q < (L || []).length; q += k) if (!f(L[q], L[q + 1])) for (let u = 0; u < k; u++) o.push(L[q + u]); return o; }; r.b = (d.b || []).filter(b => { const m = (b.length - 3) / 2; let x = 0, y = 0; for (let q = 0; q < m; q++) { x += b[3 + q * 2]; y += b[4 + q * 2]; } return !f(x / m, y / m); }); r.t = tr(d.t, 3); r.p = tr(d.p, 5); r.c = (d.c || []).filter(c => !f(c[1], c[2])); return r; }
+function hueco(g, ox, oy, l, px) { const Q = LUG.flatMap(q => q.hoyos).filter(P => toca(P, ox, oy, l)); if (!Q.length) return false; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; const e = px / l; for (const P of Q) { g.beginPath(); P.forEach((p, i) => { const x = (p[0] - ox) * e, y = px - (p[1] - oy) * e; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill(); } g.restore(); return true; } const cache = new Map();
+async function datos(i, j) { const k = i + '_' + j; let d = cache.get(k); if (d) { cache.delete(k); cache.set(k, d); return d; } const r = await fetch(`${base}t/${k}.json`); d = limpia(r.ok ? await r.json() : {}, i, j); cache.set(k, d); if (cache.size > 24) cache.delete(cache.keys().next().value); return d; }
 class Malla {
   constructor(n = 4096) { this.n = 0; this.ni = 0; this.cap(n); this.ix = new Uint32Array(n * 2); }
   cap(n) { const c = (a, C, k) => { const b = new C(n * k); if (a) b.set(a); return b; }; this.p = c(this.p, Float32Array, 3); this.nr = c(this.nr, Int8Array, 4); this.u = c(this.u, Float32Array, 2); this.c = c(this.c, Uint8Array, 4); this.d = c(this.d, Uint8Array, 4); this.m = n; }
@@ -61,10 +66,10 @@ function puente(M, e, z, col, ox, oy) {
 function indice(L, paso, ox, oy, np) { const n = L.length / paso, N = 25, cel = Array.from({ length: N * N }, () => []); const c = v => Math.max(0, Math.min(N - 1, Math.floor(v / 20))); for (let q = 0; q < n; q++) { const a = q * paso, x0 = L[a] - ox, y0 = L[a + 1] - oy, x1 = np === 4 ? L[a + 2] - ox : x0, y1 = np === 4 ? L[a + 3] - oy : y0; for (let i = c(Math.min(x0, x1) - .5); i <= c(Math.max(x0, x1) + .5); i++) for (let j = c(Math.min(y0, y1) - .5); j <= c(Math.max(y0, y1) + .5); j++) cel[j * N + i].push(q); } const ini = new Uint32Array(N * N + 1), ids = []; cel.forEach((l, i) => { ini[i] = ids.length; for (const v of l) ids.push(v); }); ini[N * N] = ids.length; return { L: new Float32Array(L), ini, ids: new Uint32Array(ids) }; }
 
 onmessage = async ({ data: m }) => {
-  if (m.tipo === 'inicio') { R = new Relieve(m.relieve); base = m.base; return; }
-  try { const d = await datos(m.i, m.j); const cv = new OffscreenCanvas(m.px, m.px), g = cv.getContext('2d', { alpha: false });
-    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j }); r.mapa = cv.transferToImageBitmap(); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
-    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b }); const b = cv.transferToImageBitmap(); postMessage({ id: m.id, r: { mapa: b } }, [b]); }
+  if (m.tipo === 'inicio') { R = new Relieve(m.relieve); base = m.base; LUG = m.lugares || []; return; }
+  try { const d = await datos(m.i, m.j); const cv = new OffscreenCanvas(m.px, m.px), g = cv.getContext('2d', { alpha: LUG.some(l => l.hoyos.some(P => toca(P, m.i * T, m.j * T, T))) });
+    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j }); r.hueco = hueco(g, m.i * T, m.j * T, T, m.px); r.mapa = cv.transferToImageBitmap(); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
+    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b }); const h = hueco(g, m.i * T + m.a * 125, m.j * T + m.b * 125, 125, m.px); const b = cv.transferToImageBitmap(); postMessage({ id: m.id, r: { mapa: b, hueco: h } }, [b]); }
   } catch (e) { postMessage({ id: m.id, error: String(e.stack || e) }); }
 };
 export { colorTecho, semillaDe };

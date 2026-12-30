@@ -18,6 +18,7 @@ export function mat(n) {
     m.use_nodes = true; const b = Array.from(m.node_tree.nodes).find((x) => x.type === 'BSDF_PRINCIPLED');
     b.inputs.get('Base Color').default_value = [...c, 1]; b.inputs.get('Alpha').default_value = al;
     b.inputs.get('Roughness').default_value = { cromo: 0.2, pintura: 0.4, pintura2: 0.4, vidrio: 0.1, rin: 0.35, faro: 0.2, calavera: 0.3, direccional: 0.3 }[n] ?? 0.8;
+    m.use_backface_culling = n !== 'vidrio';
     b.inputs.get('Metallic').default_value = n === 'cromo' ? 0.6 : 0;
   }
   return m;
@@ -90,16 +91,29 @@ export class Malla {
     return V / 6;
   }
   afuera() { if (this.volumen() < 0) this.voltea(); return this; }
-  // desplaza la superficie hacia adentro d metros
+  // desplaza la superficie hacia adentro d metros: cada vértice queda a distancia d de los planos de sus caras (mínimos cuadrados)
   encoge(d) {
-    const acc = this.v.map(() => [0, 0, 0]), lista = this.v.map(() => []);
-    for (const f of this.f) { const n = this.normalCara(f); const u = norm(n); for (const i of f) { acc[i] = add(acc[i], n); lista[i].push(u); } }
+    const lista = this.v.map(() => []);
+    for (const f of this.f) { const n = this.normalCara(f); if (len(n) < 1e-10) continue; const u = norm(n); for (const i of f) if (!lista[i].some((q) => dot(q, u) > 0.985)) lista[i].push(u); }
     const o = this.clon();
     o.v = this.v.map((p, i) => {
-      const n = norm(acc[i]); let s = 0; for (const u of lista[i]) s += Math.max(0.35, dot(n, u)); s = lista[i].length ? s / lista[i].length : 1;
-      return sub(p, mul(n, d / s));
+      const L = lista[i]; if (!L.length) return p;
+      const e = 0.004 * L.length, A = [[e, 0, 0], [0, e, 0], [0, 0, e]], b = [0, 0, 0];
+      for (const u of L) for (let r = 0; r < 3; r++) { b[r] -= u[r] * d; for (let c = 0; c < 3; c++) A[r][c] += u[r] * u[c]; }
+      const det = (m) => dot(m[0], cross(m[1], m[2])), D0 = det(A), t = [0, 1, 2].map((k) => det(A.map((fila, r) => fila.map((x, c) => (c === k ? b[r] : x)))) / D0);
+      const l = len(t), mx = 4 * Math.abs(d); return add(p, l > mx ? mul(t, mx / l) : t);
     });
     return o;
+  }
+  // parte los cuadros alabeados por la diagonal que da la superficie más convexa: así la piel y su versión encogida se cortan igual
+  parte(tol = 0.0004) {
+    const f = [], m = [];
+    this.f.forEach((q, i) => {
+      if (q.length !== 4) { f.push(q); m.push(this.m[i]); return; }
+      const [a, b, c, d] = q.map((k) => this.v[k]), n = norm(this.normalCara(q)), h = dot(sub(mul(add(a, c), 0.5), mul(add(b, d), 0.5)), n);
+      if (Math.abs(h) < tol) { f.push(q); m.push(this.m[i]); } else { if (h > 0) f.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]); else f.push([q[0], q[1], q[3]], [q[1], q[2], q[3]]); m.push(this.m[i], this.m[i]); }
+    });
+    this.f = f; this.m = m; return this;
   }
   filtra(fn) { const f = [], m = []; for (let i = 0; i < this.f.length; i++) if (fn(this.m[i], this.f[i], this)) { f.push(this.f[i]); m.push(this.m[i]); } this.f = f; this.m = m; return this.compacta(); }
   compacta() {
@@ -315,12 +329,12 @@ export function piel(anillos, m, tapas = true) {
   for (const a of anillos) for (const p of a) o.v.push(p);
   for (let i = 0; i < anillos.length - 1; i++) for (let j = 0; j < n; j++) { const k = (j + 1) % n; o.cara([i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j], fm(i, j)); }
   if (tapas) { const K = (anillos.length - 1) * n; o.cara(Array.from({ length: n }, (_, j) => n - 1 - j), fm(-1, 0)); o.cara(Array.from({ length: n }, (_, j) => K + j), fm(anillos.length, 0)); }
-  return o.afuera();
+  return o.afuera().parte();
 }
 
 // ---------- carrocería ----------
 // Estaciones: reparte y agrupa en las puntas
-export function estaciones(y0, y1, n = 16, extra = [], punta = [0, 0.03, 0.09, 0.18, 0.32]) {
+export function estaciones(y0, y1, n = 16, extra = [], punta = [0, 0.04, 0.13, 0.30]) {
   const s = new Set();
   const ad = (y) => { for (const q of s) if (Math.abs(q - y) < 0.022) return; s.add(y); };
   for (const p of punta) { ad(y0 + p); ad(y1 - p); }
@@ -351,8 +365,8 @@ export function casco(t) {
 export function cabina(g) {
   const lado = g.lados || [0.0, 0.22, 0.5, 0.78, 1.0];
   const anillos = g.niveles.map((n) => {
-    const bf = n.bf ?? g.bf ?? 0.12, br = n.br ?? g.br ?? 0.08, tf = n.tf ?? g.tf ?? 0.93, tr = n.tr ?? g.tr ?? 0.92, arco = n.arco || 0, w = n.w, ym = (n.f + n.r) / 2, hl = (n.f - n.r) / 2;
-    const cr = Math.min(n.cr ?? g.cr ?? 0.05, hl * 0.4);
+    const hl0 = (n.f - n.r) / 2, bf = Math.min(n.bf ?? g.bf ?? 0.12, hl0 * 0.55), br = Math.min(n.br ?? g.br ?? 0.08, hl0 * 0.55), tf = n.tf ?? g.tf ?? 0.93, tr = n.tr ?? g.tr ?? 0.92, arco = n.arco || 0, w = n.w, ym = (n.f + n.r) / 2, hl = (n.f - n.r) / 2;
+    const cr = Math.min(n.cr ?? g.cr ?? 0.05, hl * 0.18);
     const wf = w * tf, wr = w * tr, p = [];
     p.push([0, n.f], [wf * 0.5, n.f - bf * 0.22], [wf * 0.86, n.f - bf * 0.72], [wf * 0.97, n.f - bf]);
     const a = n.f - bf - cr, b = n.r + br + cr;
@@ -427,16 +441,20 @@ export function arco(y, z, r, ancho, x0, x1, zmin, m = 'pintura', n = 14, bis = 
 export function pasoRueda(y, z, r, x0, x1, n = 24) { return prisma(circulo(y, z, r, n, r, Math.PI / n), 'x', x0, x1, 'negro'); }
 
 // ---------- ruedas ---------- (lado derecho: cara exterior hacia +X; centro en el origen)
-export function rueda({ r, a, rin, seg = 24, rayos = 5, estilo = 'rayos', hundido = 0.02, mr = 'rin' }) {
-  const h = a / 2, o = new Malla();
+export function rueda({ r, a, rin, seg = 22, rayos = 5, estilo = 'rayos', hundido = 0.02, mr = 'rin', doble = false }) {
+  if (doble) { // dos llantas gemelas: la de afuera completa y la de adentro solo hule
+    const s = a * 0.48, d = a / 2 - s / 2, o = rueda({ r, a: s, rin, seg, rayos, estilo, hundido, mr }).mueve(d, 0, 0), h = s / 2;
+    return o.une(torno([[rin * 0.9, -h * 0.80], [r * 0.93, -h], [r, -h * 0.68], [r, h * 0.68], [r * 0.93, h], [rin * 1.02, h * 0.94]], seg, 'llanta', -Math.PI / 2).filtra((m, f) => f.length < 6).une(torno([[0, -h * 0.70], [rin * 0.9, -h * 0.80]], seg, 'negro', -Math.PI / 2).filtra((m, f) => f.length < 6 && f.length > 2).conNormal([-1, 0, 0])).mueve(-d, 0, 0));
+  }
+  const h = a / 2, o = new Malla(), FA = -Math.PI / 2;
   // llanta: del talón interior al talón exterior
-  o.une(torno([[rin * 0.9, -h * 0.80], [rin * 1.02, -h * 0.96], [r * 0.93, -h], [r, -h * 0.68], [r, h * 0.68], [r * 0.93, h], [rin * 1.04, h * 0.98], [rin, h * 0.86], [rin * 0.94, h * 0.70]],
-    seg, ['llanta', 'llanta', 'llanta', 'llanta', 'llanta', 'llanta', mr, mr]).filtra((m, f) => f.length < 6));
+  o.une(torno([[rin * 0.9, -h * 0.80], [r * 0.93, -h], [r, -h * 0.68], [r, h * 0.68], [r * 0.93, h], [rin * 1.02, h * 0.94], [rin * 0.94, h * 0.70]],
+    seg, ['llanta', 'llanta', 'llanta', 'llanta', 'llanta', mr], FA).filtra((m, f) => f.length < 6));
   const xf = h * 0.70, fondo = xf - Math.min(0.09, a * 0.45);
   // tapa interior
-  o.une(torno([[0, -h * 0.70], [rin * 0.9, -h * 0.80]], seg, 'negro').filtra((m, f) => f.length < 6 && f.length > 2).conNormal([-1, 0, 0]));
+  o.une(torno([[0, -h * 0.70], [rin * 0.9, -h * 0.80]], seg, 'negro', FA).filtra((m, f) => f.length < 6 && f.length > 2).conNormal([-1, 0, 0]));
   if (estilo === 'rayos') {
-    o.une(torno([[rin * 0.94, xf], [rin * 0.88, fondo], [0, fondo]], seg, [mr, 'negro']).filtra((m, f) => f.length < 6).conNormalFn((c) => (Math.hypot(c[1], c[2]) > rin * 0.89 ? [0, -c[1], -c[2]] : [1, 0, 0])));
+    o.une(torno([[rin * 0.94, xf], [rin * 0.88, fondo], [0, fondo]], seg, [mr, 'negro'], FA).filtra((m, f) => f.length < 6).conNormalFn((c) => (Math.hypot(c[1], c[2]) > rin * 0.89 ? [0, -c[1], -c[2]] : [1, 0, 0])));
     for (let i = 0; i < rayos; i++) {
       const t = i / rayos * 2 * Math.PI + Math.PI / 2, R = rin * 0.93, w0 = rin * (rayos > 6 ? 0.075 : 0.13), w1 = rin * (rayos > 6 ? 0.09 : 0.19);
       const p = prismaBisel([[-w0, rin * 0.12], [w0, rin * 0.12], [w1, R], [-w1, R]], 'x', fondo - 0.004, xf - hundido * 0.4, 0.010, mr);
@@ -444,11 +462,11 @@ export function rueda({ r, a, rin, seg = 24, rayos = 5, estilo = 'rayos', hundid
     }
     o.une(torno([[rin * 0.24, fondo], [rin * 0.22, xf - 0.002], [rin * 0.12, xf + 0.010], [0, xf + 0.010]], 10, [mr, mr, 'cromo']).filtra((m, f) => f.length < 6));
   } else if (estilo === 'copa') { // rin de acero con tapón cromado
-    o.une(torno([[rin * 0.94, xf], [rin * 0.86, xf - 0.035], [rin * 0.66, xf - 0.012], [rin * 0.60, xf - 0.012], [rin * 0.56, xf + 0.012], [rin * 0.36, xf + 0.034], [0, xf + 0.040]], seg, [mr, mr, mr, 'cromo', 'cromo', 'cromo'])
+    o.une(torno([[rin * 0.94, xf], [rin * 0.84, xf - 0.035], [rin * 0.58, xf - 0.012], [rin * 0.54, xf + 0.014], [rin * 0.30, xf + 0.036], [0, xf + 0.040]], seg, [mr, mr, 'cromo', 'cromo', 'cromo'], FA)
       .filtra((m, f) => f.length < 6).conNormal([1, 0, 0]));
-    for (let i = 0; i < 8; i++) { const t = i / 8 * 2 * Math.PI, R = rin * 0.77; o.une(prisma(redondea(rect(R - 0.012, -0.024, R + 0.014, 0.024), 0.01, 1), 'x', xf - 0.03, xf - 0.018, 'negro').filtra((m, f, q) => q.normalCara(f)[0] > 0 && f.length > 4).gira('x', t)); }
+    for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8 * 2 * Math.PI, R = rin * 0.72; o.une(prisma([[R - 0.014, -0.014], [R + 0.016, -0.026], [R + 0.016, 0.026], [R - 0.014, 0.014]], 'x', xf - 0.03, xf - 0.018, 'negro').filtra((m, f, q) => norm(q.normalCara(f))[0] > 0.9).gira('x', t)); }
   } else if (estilo === 'carga') { // rin de camión: plato hundido y mazo
-    o.une(torno([[rin * 0.94, xf], [rin * 0.88, fondo], [rin * 0.45, fondo + 0.01], [rin * 0.40, xf - 0.01], [rin * 0.26, xf + 0.012], [0, xf + 0.012]], seg, [mr, mr, mr, 'cromo', 'cromo'])
+    o.une(torno([[rin * 0.94, xf], [rin * 0.88, fondo], [rin * 0.45, fondo + 0.01], [rin * 0.40, xf - 0.01], [rin * 0.26, xf + 0.012], [0, xf + 0.012]], seg, [mr, mr, mr, 'cromo', 'cromo'], FA)
       .filtra((m, f) => f.length < 6).conNormal([1, 0, 0]));
     for (let i = 0; i < 6; i++) { const t = i / 6 * 2 * Math.PI, R = rin * 0.66; o.une(prisma(circulo(R, 0, rin * 0.09, 8), 'x', fondo, fondo + 0.012, 'negro').filtra((m, f, q) => q.normalCara(f)[0] > 0 && f.length > 4).gira('x', t)); }
   }
@@ -475,8 +493,8 @@ export function banca(y, z, w, alto = 0.55, m = 'interior') {
 // volante centrado en el origen; plano local XZ, la cara mira a -Y (hacia el conductor)
 export function volante(r = 0.19, g = 0.017) {
   const o = new Malla();
-  const ruta = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * 2 * Math.PI; return [Math.cos(a) * r, 0, Math.sin(a) * r]; });
-  o.une(barrido(ruta, circulo(0, 0, g, 6), 'negro', { cerrada: true, arriba: [0, 1, 0] }));
+  const ruta = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 2 * Math.PI; return [Math.cos(a) * r, 0, Math.sin(a) * r]; });
+  o.une(barrido(ruta, circulo(0, 0, g, 5), 'negro', { cerrada: true, arriba: [0, 1, 0] }));
   for (const a of [Math.PI * 0.03, Math.PI * 0.97, Math.PI * 1.5]) o.une(caja([r * 0.52, 0.012, 0], [r * 0.92, 0.014, 0.034], 0, 'negro', 'x').gira('y', -a));
   o.une(caja([0, 0.0, 0], [r * 0.62, 0.045, r * 0.46], 0.014, 'negro', 'y'));
   o.une(caja([0, 0.16, -0.01], [0.05, 0.30, 0.05], 0, 'negro', 'y'));
@@ -492,8 +510,7 @@ export function espejoLat(p, s = [0.17, 0.09, 0.12], m = 'pintura', brazo = 0.05
   return o;
 }
 export function manija(x, y, z, m = 'pintura', l = 0.17, incl = 0) {
-  const o = caja([0, 0, 0], [0.030, l, 0.028], 0.008, m, 'y').gira('y', incl).mueve(x + 0.012, y, z);
-  return o;
+  return prismaBisel(rect(-l / 2, -0.015, l / 2, 0.015), 'x', -0.012, 0.024, 0.008, m).gira('y', incl).mueve(x, y, z);
 }
 export function placa(y, z, dir, incl = 0, w = 0.32, h = 0.16) { // dir +1 frente, -1 atrás
   const o = new Malla();
@@ -504,6 +521,24 @@ export function placa(y, z, dir, incl = 0, w = 0.32, h = 0.16) { // dir +1 frent
   return o.gira('x', incl).mueve(0, y, z);
 }
 export function limpiador(a, b) { return barrido([a, b], [[-0.008, 0], [0.008, 0], [0.004, 0.018], [-0.004, 0.018]], 'negro'); }
+
+// ---------- letras de trazos rectos (para letreros) ----------
+const FUENTE = {
+  A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.2, 0.38, 0.8, 0.38]], C: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]], E: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0.5, 0.8, 0.5]], I: [[0.5, 0, 0.5, 1]], L: [[0, 1, 0, 0], [0, 0, 1, 0]],
+  N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]], O: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], R: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5], [0.4, 0.5, 1, 0]], T: [[0, 1, 1, 1], [0.5, 1, 0.5, 0]], U: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1]], X: [[0, 0, 1, 1], [0, 1, 1, 0]],
+  0: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], 1: [[0.5, 0, 0.5, 1]], 2: [[0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5], [0, 0.5, 0, 0], [0, 0, 1, 0]], 5: [[1, 1, 0, 1], [0, 1, 0, 0.5], [0, 0.5, 1, 0.5], [1, 0.5, 1, 0], [1, 0, 0, 0]], 7: [[0, 1, 1, 1], [1, 1, 0.4, 0]], '-': [[0.1, 0.5, 0.9, 0.5]],
+};
+// texto plano centrado en el origen, en el plano XZ, legible desde +Y; una sola capa
+export function texto(t, alto, m = 'negro', grosor = 0.16, ancho = 0.6, paso = 0.95) {
+  const o = new Malla(), W = (t.length - 1) * paso * alto + ancho * alto;
+  [...t].forEach((c, i) => { for (const [a, b, d, e] of FUENTE[c] || []) {
+    const X = (u) => -(-W / 2 + i * paso * alto + u * ancho * alto), Z = (v) => (v - 0.5) * alto, x0 = X(a), z0 = Z(b), x1 = X(d), z1 = Z(e), l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l, g = grosor * alto / 2, n = o.v.length;
+    o.v.push([x0 - ux * g - uz * g, 0, z0 - uz * g + ux * g], [x0 - ux * g + uz * g, 0, z0 - uz * g - ux * g], [x1 + ux * g + uz * g, 0, z1 + uz * g - ux * g], [x1 + ux * g - uz * g, 0, z1 + uz * g + ux * g]); o.cara([n, n + 1, n + 2, n + 3], m);
+  } });
+  return o.conNormal([0, 1, 0]);
+}
+// asiento sencillo de transporte: perfil en L extruido
+export function asientoSimple(x, y, z, w, m = 'interior') { return prismaBisel([[y + 0.22, z], [y + 0.24, z + 0.12], [y - 0.12, z + 0.10], [y - 0.24, z + 0.66], [y - 0.32, z + 0.66], [y - 0.20, z]], 'x', x - w / 2, x + w / 2, 0.02, m, true); }
 
 // ---------- normales, exportación y revisión ----------
 // normales por esquina: promedio ponderado de las caras vecinas con menos de "ang" grados de diferencia
