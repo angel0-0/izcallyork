@@ -17,7 +17,7 @@ export class Mundo {
   }
   alto(x, y) { return this.rel.alto(x, y); }
   // superficie transitable más alta que no pase de z
-  piso(x, y, z = 1e9) { let h = this.rel.alto(x, y); if (this.planoX) h = this.planoX(x, y, h); if (this.pisosX) { const p = this.pisosX(x, y, z); if (p !== null && p > h) { const e0 = this.red.elevada(x, y, z); return e0 && e0.z > p ? e0.z : p; } } const e = this.red.elevada(x, y, z); return e && e.z > h ? e.z : h; }
+  piso(x, y, z = 1e9) { let h = this.rel.alto(x, y); if (this.tope) h += this.tope(x, y); if (this.planoX) h = this.planoX(x, y, h); if (this.pisosX) { const p = this.pisosX(x, y, z); if (p !== null && p > h) { const e0 = this.red.elevada(x, y, z); return e0 && e0.z > p ? e0.z : p; } } const e = this.red.elevada(x, y, z); return e && e.z > h ? e.z : h; }
   pide(o, f, x) { this.pend.set(++this.id, [f, x]); const w = this.ob.reduce((a, b) => a.libre <= b.libre ? a : b); w.libre++; this.cargando++; w.postMessage({ ...o, id: this.id }); }
   llega(w, m) { w.libre--; this.cargando--; const [f, x] = this.pend.get(m.id); this.pend.delete(m.id); if (m.error) { console.error('bloque', m.error); if (x) setTimeout(x, 2000); return; } this.listos.push(() => f(m.r)); }
   textura(b) { const l = Math.sqrt(b.byteLength / 4), t = new THREE.DataTexture(new Uint8Array(b), l, l); t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = this.ani; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
