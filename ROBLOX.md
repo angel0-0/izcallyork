@@ -188,7 +188,7 @@ Todo lo que da dinero, daño o rango se decide **en el servidor**. El gancho se 
 
 1. **Persecución en tres capas:** calle, azotea y gancho. Un policía en patrulla y otro colgado del segundo gancho.
 2. **El golpe del día:** un negocio distinto cada tarde, con pistas para investigadores y asaltantes a la vez.
-3. **Engancharte a un vehículo en movimiento** y dejar que te lleve, o subirte al techo.
+3. **Engancharte a un vehículo en movimiento** y viajar en el techo **[ya existe]**. En Roblox: robarlo desde arriba o tirar a quien va ahí con un volantazo.
 4. **Rutas de azotea** con tiempo **[ya existe]** y, en Roblox, la repetición de quien tiene el récord.
 5. **Territorio por fiesta:** se gana la cuadra con carreras, canchas y broncas, no solo a golpes.
 6. **Clima y calendario:** lluvia que encharca, Día de Muertos, posadas, feria.

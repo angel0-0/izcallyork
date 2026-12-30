@@ -20,7 +20,7 @@ const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'maneja
   ['camina', 'Camina cinco kilómetros', 250, (J, R) => R.m >= 5000, (J, R) => [+(min(5000, R.m) / 1000).toFixed(1), 5]],
   ['amigos', 'Juega con alguien más', 150, J => J.red?.otros.size > 0],
   ['diez', 'Junta diez estampas', 250, J => J.est.n >= 10, J => [min(10, J.est.n), 10]],
-  ['azotea', 'Termina una ruta de azoteas', 150], ['azoteaoro', 'Gana oro en una ruta de azoteas', 300], ['arania', 'Balancéate cinco veces sin tocar el piso', 200], ['gancho', 'Consigue el gancho', 100, J => J.mov.d.gancho], ['bronca', 'Llega a la oleada 5 de la bronca', 300, J => J.arm.on && J.arm.ol >= 5], ['jalon', 'Jala a alguien con el gancho', 100, J => J.arm.E.some(q => q.jal > 0)] ];
+  ['azotea', 'Termina una ruta de azoteas', 150], ['azoteaoro', 'Gana oro en una ruta de azoteas', 300], ['arania', 'Balancéate cinco veces sin tocar el piso', 200], ['gancho', 'Consigue el gancho', 100, J => J.mov.d.gancho], ['bronca', 'Llega a la oleada 5 de la bronca', 300, J => J.arm.on && J.arm.ol >= 5], ['surf', 'Súbete al techo de un vehículo en marcha', 200], ['jalon', 'Jala a alguien con el gancho', 100, J => J.arm.E.some(q => q.jal > 0)] ];
 export class Retos {
   constructor(J) { this.J = J; this.t = 0; this.x = null; this.d = lee('retos'); this.m = +this.d.m || 0; }
   get n() { return L.filter(r => this.d[r[0]]).length; }
