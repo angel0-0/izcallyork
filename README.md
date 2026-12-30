@@ -20,6 +20,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo). Respeta los semáforos y frena en los topes que marca OpenStreetMap.
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 21 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
+- Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
 - Llenar un álbum de 37 estampas: al encontrar cada una se pega con tu propia foto.
 - Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Subirse al Tren Suburbano: para en Tlalnepantla, San Rafael, Lechería, Tultitlán y Cuautitlán, y hay un ramal al AIFA (tecla F en el andén).
