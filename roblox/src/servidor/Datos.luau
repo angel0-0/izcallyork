@@ -5,8 +5,9 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage").Compartido.Config)
+local Progreso = require(game:GetService("ReplicatedStorage").Compartido.Progreso)
 
-export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number }
+export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number } }
 
 local CANDADO = 600 -- segundos sin noticias para dar por muerto al otro servidor
 local CADA = 180
@@ -17,7 +18,7 @@ local ocupado: { [Player]: boolean } = {}
 local almacen: DataStore? = nil
 
 local function nuevo(): Perfil
-	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0 }
+	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {} }
 end
 
 local function completa(p: any): Perfil
@@ -63,10 +64,24 @@ function Datos.publica(j: Player)
 	j:SetAttribute("Gancho", p.puesto.g or "")
 	j:SetAttribute("TieneGancho", Config.GANCHO_PRESTADO or p.habil.gancho == true)
 	j:SetAttribute("CableLargo", p.habil.cable == true)
+	local nivel = Progreso.nivel(p.puntos)
+	j:SetAttribute("Puntos", p.puntos)
+	j:SetAttribute("Nivel", nivel)
+	local rango = ""
+	for k, C in Config.Chambas :: any do
+		j:SetAttribute("Puntos" .. k, p.rangos[k] or 0)
+		if C.bando == p.bando then
+			rango = C.rangos[Progreso.rango(p.rangos[k] or 0)]
+		end
+	end
 	local ls = j:FindFirstChild("leaderstats")
-	local d = ls and ls:FindFirstChild("Dinero")
-	if d and d:IsA("IntValue") then
-		d.Value = p.dinero
+	if ls then
+		for k, v in { Dinero = p.dinero, Nivel = nivel, Rango = rango } :: { [string]: any } do
+			local o = ls:FindFirstChild(k)
+			if o then
+				(o :: any).Value = v
+			end
+		end
 	end
 end
 

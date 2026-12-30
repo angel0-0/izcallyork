@@ -14,6 +14,7 @@ local Bandos = require(M.Bandos)
 local Vehiculos = require(M.Vehiculos)
 local Robos = require(M.Robos)
 local Armas = require(M.Armas)
+local Trafico = require(M.Trafico)
 
 Players.CharacterAutoLoads = false
 Datos.inicia()
@@ -22,6 +23,7 @@ Encargos.inicia()
 Vehiculos.inicia()
 Robos.inicia()
 Armas.inicia()
+Trafico.inicia()
 
 local function personaje(j: Player, c: Model)
 	Gancho.mueve(j)
@@ -46,6 +48,12 @@ local function entra(j: Player)
 	local d = Instance.new("IntValue")
 	d.Name = "Dinero"
 	d.Parent = ls
+	local n = Instance.new("IntValue")
+	n.Name = "Nivel"
+	n.Parent = ls
+	local r = Instance.new("StringValue")
+	r.Name = "Rango"
+	r.Parent = ls
 	ls.Parent = j
 	local ok, por = Datos.carga(j)
 	if not ok then
@@ -97,6 +105,7 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 		local ok, e = Bandos.cambia(j, cual)
 		if ok then
 			Robos.sale(j)
+			Datos.publica(j) -- el rango que se ve es el de la chamba del bando nuevo
 			j:LoadCharacterAsync()
 		end
 		return ok, e
@@ -116,6 +125,9 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 		end
 		if h.pide and not p.habil[h.pide] and not (h.pide == "gancho" and Config.GANCHO_PRESTADO) then
 			return false, "Primero consigue el gancho."
+		end
+		if (j:GetAttribute("Nivel") or 1) < h.nivel then
+			return false, `Se abre en el nivel {h.nivel} de ciudad.`
 		end
 		if not Datos.cobra(j, h.precio) then
 			return false, `Te faltan ${h.precio - p.dinero}.`

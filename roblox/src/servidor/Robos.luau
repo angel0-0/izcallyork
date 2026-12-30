@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Compartido.Config)
 local Zona = require(ReplicatedStorage.Compartido.Zona)
+local Progreso = require(ReplicatedStorage.Compartido.Progreso)
 local Datos = require(script.Parent.Datos)
+local Rangos = require(script.Parent.Rangos)
 local Gancho = require(script.Parent.Gancho)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
@@ -16,6 +18,7 @@ local botin: { [Player]: { cuanto: number, t: number } } = {}
 local preso: { [Player]: number } = {}
 local cerca: { [Player]: number } = {}
 local cajaLista = 0
+local yaArresto: { [string]: number } = {} -- quién arrestó a quién y cuándo
 local azar = Random.new()
 
 local function raiz(j: Player): BasePart?
@@ -58,7 +61,7 @@ function Robos.roba(j: Player)
 		return Aviso:FireClient(j, `La caja está vacía. Vuelve en {math.ceil(falta)} s.`)
 	end
 	cajaLista = os.clock() + R.espera
-	local cuanto = azar:NextInteger(R.min, R.max)
+	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Progreso.extra(Rangos.de(j, "Asaltante")))
 	botin[j] = { cuanto = cuanto, t = os.clock() }
 	j:SetAttribute("Buscado", true)
 	j:SetAttribute("Botin", cuanto)
@@ -81,8 +84,19 @@ function Robos.arresta(quien: Player?, j: Player)
 	lleva(j, Zona.galeras)
 	Aviso:FireClient(j, `A galeras {R.galeras} segundos. La fianza cuesta ${R.fianza}.`)
 	if quien then
-		Datos.suma(quien, R.premio)
-		Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}: +${R.premio}`)
+		-- arrestar a la misma persona una y otra vez no paga: así no sirve ponerse de acuerdo
+		local k = `{quien.UserId}_{j.UserId}`
+		if os.clock() - (yaArresto[k] or -1e9) < Config.Puntos.repetido then
+			Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}, pero ya te habían pagado por esa persona hace poco.`)
+			return
+		end
+		yaArresto[k] = os.clock()
+		-- un rango alto vale más: conviene perseguir a quien ya sabe, no a quien empieza
+		local suRango = Rangos.de(j, "Asaltante")
+		local premio = math.floor(R.premio * Progreso.extra(Rangos.de(quien, "Patrullero")) * (1 + 0.15 * (suRango - 1)))
+		Datos.suma(quien, premio)
+		Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}: +${premio}`)
+		Rangos.gana(quien, "Patrullero", Config.Puntos.arresto + Config.Puntos.arrestoPorRango * (suRango - 1))
 	end
 end
 
@@ -111,6 +125,11 @@ function Robos.sale(j: Player)
 	sinBotin(j)
 	preso[j] = nil
 	cerca[j] = nil
+	for k, t in yaArresto do
+		if os.clock() - t > Config.Puntos.repetido then
+			yaArresto[k] = nil
+		end
+	end
 end
 function Robos.preso(j: Player): boolean
 	return preso[j] ~= nil
@@ -153,6 +172,7 @@ function Robos.inicia()
 					sinBotin(j)
 					Datos.suma(j, cuanto)
 					Aviso:FireClient(j, `Entregaste el botín: +${cuanto}`)
+					Rangos.gana(j, "Asaltante", Config.Puntos.robo)
 					continue
 				end
 				-- un policía pegado dos segundos seguidos lo arresta

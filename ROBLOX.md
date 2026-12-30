@@ -66,6 +66,8 @@ La mercancía es ficticia y chistosa: cohetes sin permiso, estampas falsas, tama
 | Rango de subrol (1 a 5) | Esa chamba | Equipo, uniformes y misiones de la chamba |
 | Dinero | Trabajos, retos, golpes | Vehículos, armas, ropa, negocios |
 
+En la prueba de Roblox el nivel pide `22 × (nivel − 1)^1.6` puntos, y los rangos 0, 400, 1,200, 3,000 y 7,000. Son cálculos para acercarse al ritmo buscado; hay que ajustarlos con gente jugando.
+
 ### Movimiento: el gran premio
 
 | Nivel | Se abre | Precio en el juego |
@@ -210,9 +212,11 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Autos | Sedán, pickup y combi propios, 12 estacionados; física en el teléfono de quien maneja, velocidad vigilada por el servidor | Sí: arranca, da vuelta y choca (hasta 50 km/h) |
 | Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Robo, entrega, galeras y fianza, sí; el arresto entre dos personas, no |
 | Lanzachihuahuas | Tecla 1 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Empujar a otra persona, no |
+| Nivel y rangos | Nivel de ciudad 1 a 100 y una chamba por bando: Repartidor, Asaltante y Patrullero, rangos 1 a 5. Cada rango paga 8 % más; arrestar a un rango alto vale más y repetir a la misma persona en 5 minutos no paga. El gancho pide nivel 18 y el cable largo 35 | Sí: puntos, subida, arresto repetido y panel. Falta ver cómo luce en pantalla |
+| Tráfico | 9 autos por calles reales, en su sentido. El servidor lleva la cuenta y cada teléfono los dibuja; frenan ante personas y autos | Sí: circula sin brincos y frena a unos 3 m de una persona. Falta verlo en pantalla |
 | Guardado | DataStore con candado, reintentos y guardado cada 3 minutos | No: necesita un lugar publicado |
 
-Para la prueba, el gancho y el lanzachihuahuas vienen prestados (`GANCHO_PRESTADO` y `LANZA_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con dos personas, tráfico, motos y rangos. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
+Para la prueba, el gancho y el lanzachihuahuas vienen prestados (`GANCHO_PRESTADO` y `LANZA_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con dos personas, motos y el resto de los subroles. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
 
 El código actual (JavaScript y three.js) no corre en Roblox: se reescribe en Luau. Lo que sí se aprovecha son los datos, los números ya afinados y los modelos propios.
 

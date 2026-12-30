@@ -39,8 +39,8 @@ local Config = {
 	VelMaxAuto = 52 * E,
 
 	Habil = {
-		gancho = { nombre = "Gancho", precio = 2500 },
-		cable = { nombre = "Cable largo", precio = 3500, pide = "gancho" },
+		gancho = { nombre = "Gancho", precio = 2500, nivel = 18 },
+		cable = { nombre = "Cable largo", precio = 3500, nivel = 35, pide = "gancho" },
 	},
 
 	Bandos = {
@@ -49,6 +49,14 @@ local Config = {
 		Policias = { color = 23, lema = "Persigue sin abusar", cupo = 0.3 },
 	},
 	CAMBIO_BANDO = 300, -- segundos de espera
+
+	-- nivel de ciudad: con estos números, unas 3 a 4 horas para el 18 y unas 10 para el 35
+	Progreso = { base = 22, curva = 1.6, nivelMax = 100, rangos = { 0, 400, 1200, 3000, 7000 }, porRango = 0.08 },
+	Chambas = {
+		Repartidor = { nombre = "Repartidor", bando = "Civiles", rangos = { "Aprendiz", "Cumplido", "Rayo", "Relámpago", "Imparable" }, como = "Lleva paquetes" },
+		Asaltante = { nombre = "Asaltante", bando = "Barrio", rangos = { "Carterista", "Ratero", "Asaltante", "Profesional", "Maestro del golpe" }, como = "Lleva el botín a la bodega" },
+		Patrullero = { nombre = "Patrullero", bando = "Policias", rangos = { "Cadete", "Oficial", "Oficial primero", "Sargento", "Comandante" }, como = "Arresta a quien trae botín" },
+	},
 
 	-- medidas en metros, de los modelos propios; centro = altura del chasis sobre el piso
 	Autos = AUTOS,
@@ -59,6 +67,8 @@ local Config = {
 
 	Caja = { precio = 250, porVez = { 1, 5 } },
 	Encargo = { base = 40, porMetro = 0.55, radio = 6 * E, velMax = 32 },
+	Trafico = { cuantos = 9, vel = 9, frena = 7, acelera = 3, mira = 13 }, -- metros y segundos
+	Puntos = { encargoBase = 10, encargoPorMetro = 0.05, robo = 35, arresto = 35, arrestoPorRango = 15, repetido = 300 },
 }
 
 return Config

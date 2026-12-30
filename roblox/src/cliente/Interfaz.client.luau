@@ -10,6 +10,7 @@ local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
 local Config = require(Compartido:WaitForChild("Config"))
 local Catalogo = require(Compartido:WaitForChild("Catalogo"))
+local Progreso = require(Compartido:WaitForChild("Progreso"))
 local Pide = Remotos:WaitForChild("Pide") :: RemoteFunction
 local yo = Players.LocalPlayer
 
@@ -275,6 +276,65 @@ local function bandos()
 	parrafo("Cambiar es gratis; después hay que esperar 5 minutos.")
 end
 
+-- ---------- nivel y rango ----------
+local function miChamba(): (string, any)
+	for k, C in Config.Chambas :: any do
+		if yo.Team and yo.Team.Name == C.bando then
+			return k, C
+		end
+	end
+	return "Repartidor", Config.Chambas.Repartidor
+end
+local function barra(padre: Instance, parte: number, props: { [string]: any })
+	local f = crea("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, nil)
+	for k, v in props do
+		f[k] = v
+	end
+	borde(f, 2)
+	f.Parent = padre
+	return crea("Frame", { Name = "Lleno", Size = UDim2.fromScale(math.clamp(parte, 0, 1), 1), BackgroundColor3 = AMA, BorderSizePixel = 0 }, f)
+end
+local function parteNivel(): (number, number)
+	local p, n = (yo:GetAttribute("Puntos") or 0) :: number, (yo:GetAttribute("Nivel") or 1) :: number
+	local a, b = Progreso.pide(n), Progreso.pide(n + 1)
+	return n, if n >= Config.Progreso.nivelMax then 1 else (p - a) / (b - a)
+end
+local function rangos()
+	limpia("Nivel y rangos")
+	local n, parte = parteNivel()
+	local g = renglon(58, Color3.new(1, 1, 1))
+	borde(g)
+	texto(`  Nivel de ciudad {n}`, 28, { Size = UDim2.new(1, 0, 0, 34), TextXAlignment = Enum.TextXAlignment.Left }, g)
+	barra(g, parte, { Position = UDim2.new(0, 12, 0, 38), Size = UDim2.new(1, -24, 0, 12) })
+	parrafo("Sube con todo lo que haces. Abre el gancho en el 18 y el cable largo en el 35. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
+	for k, C in Config.Chambas :: any do
+		local p = (yo:GetAttribute("Puntos" .. k) or 0) :: number
+		local r = Progreso.rango(p)
+		local L = Config.Progreso.rangos
+		local h = renglon(84, BrickColor.new((Config.Bandos :: any)[C.bando].color).Color)
+		borde(h)
+		texto(`  {C.nombre}: {C.rangos[r]}`, 28, { Size = UDim2.new(1, -60, 0, 36), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = PAPEL }, h)
+		texto(`{r}/5`, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.fromOffset(50, 36), TextColor3 = PAPEL }, h)
+		local sig = if L[r + 1] then `Faltan {L[r + 1] - p} puntos para {C.rangos[r + 1]}` else "Rango más alto"
+		texto(`   {C.como}. {sig}.`, 16, { Font = Enum.Font.GothamMedium, Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = PAPEL }, h)
+		barra(h, if L[r + 1] then (p - L[r]) / (L[r + 1] - L[r]) else 1, { Position = UDim2.new(0, 12, 0, 64), Size = UDim2.new(1, -24, 0, 12) })
+	end
+	parrafo(`Cada rango paga {math.floor(Config.Progreso.porRango * 100 + 0.5)} % más. Arrestar a alguien de rango alto también vale más.`)
+end
+local ficha = boton("", { Name = "Rango", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(330, 38), TextSize = 21, TextYAlignment = Enum.TextYAlignment.Top }, gui, rangos)
+local lleno = barra(ficha, 0, { Position = UDim2.new(0, 8, 1, -12), Size = UDim2.new(1, -16, 0, 7) })
+local function pintaFicha()
+	local n, parte = parteNivel()
+	local k, C = miChamba()
+	ficha.Text = `Nivel {n} · {C.nombre}: {C.rangos[Progreso.rango((yo:GetAttribute("Puntos" .. k) or 0) :: number)]}`
+	lleno.Size = UDim2.fromScale(math.clamp(parte, 0, 1), 1)
+end
+for _, k in { "Puntos", "Nivel" } do
+	yo:GetAttributeChangedSignal(k):Connect(pintaFicha)
+end
+yo:GetPropertyChangedSignal("Team"):Connect(pintaFicha)
+pintaFicha()
+
 local function tienda()
 	limpia("Habilidades")
 	for _, k in { "gancho", "cable" } do
@@ -283,7 +343,7 @@ local function tienda()
 		local g = renglon(56, Color3.new(1, 1, 1))
 		borde(g)
 		texto(`  {h.nombre}`, 28, { Size = UDim2.new(1, -180, 1, 0), TextXAlignment = Enum.TextXAlignment.Left }, g)
-		boton(if ya then "Ya lo traes" else `${h.precio}`, { Position = UDim2.new(1, -164, 0, 8), Size = UDim2.fromOffset(150, 40), BackgroundColor3 = if ya then PAPEL else AMA }, g, function()
+		boton(if ya then "Ya lo traes" elseif ((yo:GetAttribute("Nivel") or 1) :: number) < h.nivel then `Nivel {h.nivel}` else `${h.precio}`, { Position = UDim2.new(1, -164, 0, 8), Size = UDim2.fromOffset(150, 40), BackgroundColor3 = if ya then PAPEL else AMA }, g, function()
 			if ya then
 				return
 			end

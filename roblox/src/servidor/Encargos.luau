@@ -4,7 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Config = require(ReplicatedStorage.Compartido.Config)
 local Zona = require(ReplicatedStorage.Compartido.Zona)
+local Progreso = require(ReplicatedStorage.Compartido.Progreso)
 local Datos = require(script.Parent.Datos)
+local Rangos = require(script.Parent.Rangos)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
 type Viaje = { a: Vector3, t: number, m: number }
@@ -76,13 +78,14 @@ function Encargos.inicia()
 							continue -- llegó más rápido de lo que se puede: no se paga
 						end
 						local bono = math.clamp(1.5 - seg / (v.m / 6), 0, 0.6)
-						local paga = math.floor((Config.Encargo.base + v.m * Config.Encargo.porMetro) * (1 + bono))
+						local paga = math.floor((Config.Encargo.base + v.m * Config.Encargo.porMetro) * (1 + bono) * Progreso.extra(Rangos.de(j, "Repartidor")))
 						local p = Datos.de(j)
 						if p then
 							p.encargos += 1
 						end
 						Datos.suma(j, paga)
 						Aviso:FireClient(j, `Entregado: +${paga}`)
+						Rangos.gana(j, "Repartidor", Config.Puntos.encargoBase + v.m * Config.Puntos.encargoPorMetro)
 					end
 				end
 			end
