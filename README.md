@@ -14,6 +14,10 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 
 ## Qué se puede hacer
 - Volar, caminar y manejar 11 vehículos (carros, motos, combi, microbús, camión), con velocidad ajustable. La tecla C cambia de cámara: de cerca, desde el volante o desde el cofre.
+- Cambiar todo sin pausar desde la barra de arriba (tecla J): sonido, música, carros, estacionados, peatones, patrullas, baches, topes, llantas y vehículo. La tecla I muestra los controles.
+- Manejar con cambios automáticos o manuales (E sube, Q baja), con llantas normales, de agarre total o de drift, y con velocidad máxima de hasta 400 km/h.
+- Caer en baches que solo sacuden o que te sacan volando; también se apagan.
+- Oír motores simulados cilindro por cilindro: cada vehículo suena distinto, igual que los que pasan cerca.
 - Correr 9 carreras contra rivales por calles reales, o por una ruta sorpresa. El fantasma repite tu mejor tiempo.
 - Trabajar de taxi o de repartidor (tecla G): las flechas del piso te llevan por la ruta más corta y pagan mejor si llegas a tiempo y sin golpes.
 - Trazar una ruta a cualquier calle o negocio desde el mapa (tecla M).
