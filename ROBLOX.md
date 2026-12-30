@@ -77,7 +77,7 @@ La mercancía es ficticia y chistosa: cohetes sin permiso, estampas falsas, tama
 | 60 | Segundo gancho: balancearte por toda la ciudad **[ya existe]** | $9,000 |
 | 80 | Trucos en el aire que cargan un turbo corto | Reto, no se compra |
 
-El primer gancho se **presta gratis 3 minutos** al terminar el tutorial. Quien lo prueba ya sabe qué quiere conseguir.
+El primer gancho se **presta gratis** en la ruta de azoteas **[ya existe]**, que en Roblox iría al terminar el tutorial. Quien lo prueba ya sabe qué quiere conseguir.
 
 ### Armas: opciones, no escalera
 
@@ -189,7 +189,7 @@ Todo lo que da dinero, daño o rango se decide **en el servidor**. El gancho se 
 1. **Persecución en tres capas:** calle, azotea y gancho. Un policía en patrulla y otro colgado del segundo gancho.
 2. **El golpe del día:** un negocio distinto cada tarde, con pistas para investigadores y asaltantes a la vez.
 3. **Engancharte a un vehículo en movimiento** y dejar que te lleve, o subirte al techo.
-4. **Rutas de azotea** con tiempo y repetición de quien tiene el récord.
+4. **Rutas de azotea** con tiempo **[ya existe]** y, en Roblox, la repetición de quien tiene el récord.
 5. **Territorio por fiesta:** se gana la cuadra con carreras, canchas y broncas, no solo a golpes.
 6. **Clima y calendario:** lluvia que encharca, Día de Muertos, posadas, feria.
 7. **Retos entre bandos** de 5 minutos con premio común, para quien tiene poco tiempo.
