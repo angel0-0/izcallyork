@@ -42,6 +42,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Entrar a los negocios de la calle (tecla F junto a la puerta): tiendas, fondas, farmacias, bancos, gimnasios, maquinitas y más, con encargado y clientes. Los interiores son inventados según el giro de cada negocio.
 - Moverse a pie con estilo: rodar (X), barrerse (Mayús + X), rebotar y correr en paredes, treparse a las azoteas, doble salto y uno o dos ganchos (Q y E) para balancearse por la ciudad o subirse al techo de un vehículo en marcha, o a caballito de alguien en moto. Se compran en Menú › Habilidades con lo que ganas jugando.
 - Hacer tu personaje en Menú › Personaje: piel, pelo, gorro, cara, ropa, altura y cuerpo, con vista previa que gira. Quien juegue contigo en red lo ve igual.
+- Pegarse entre jugadores en red, solo si los dos lo prenden en Menú › Habilidades.
 - Ruta de azoteas (Menú › Minijuegos): doce aros sobre los techos contra reloj, con récord por zona y gancho prestado.
 - Pelear a puños, con bat, pistola, escopeta o ráfaga (teclas 5 a 9; clic ataca, clic derecho apunta, R recarga), y jugar broncas por oleadas. Nadie muere: caen noqueados.
 - Persecución policial al instante (tecla 4): cada oleada trae más patrullas y se pierden una por una. Si te atoran, vas a las galeras del Ministerio Público más cercano. De ahí sales esperando, pagando la fianza, peleando con los custodios o por la ventana.

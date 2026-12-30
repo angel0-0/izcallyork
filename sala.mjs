@@ -22,6 +22,8 @@ export class Sala {
     else if (m.t === 'p') { if (num(m.c) && fila(m.b, 6) && fila(m.m, 2) && num(m.f) && Array.isArray(m.A) && m.A.length <= 14 && m.A.every(a => a === 0 || fila(a, 4))) this.todos({ t: 'p', id, c: m.c, b: m.b, m: m.m, f: m.f, h: m.h ? 1 : 0, A: m.A }, id); }
     // policías y ladrones: 1 empieza, 2 lo atraparon, 3 se escapó, 0 se cancela
     else if (m.t === 'f') { if (![0, 1, 2, 3].includes(m.x) || m.x === 1 && !fila(m.p, 2)) return; this.todos({ t: 'f', id, x: m.x, n: j.n, p: m.x === 1 ? m.p : 0, q: num(m.q) ? m.q : 0 }, id); }
+    // golpe a otra persona: solo le llega a ella, con tope de daño; 0 avisa que quedó noqueada
+    else if (m.t === 'z') { if (num(m.d) && fila(m.v, 2)) this.J.get(m.a)?.manda(JSON.stringify({ t: 'z', id, n: j.n, d: Math.max(0, Math.min(60, m.d | 0)), v: m.v.map(q => Math.max(-1, Math.min(1, q))) })); }
     else if (m.t === 'hq') m.s ? this.busca(id, j) : this.suelta(id);
     else if (m.t === 'hm') { if (j.hr && fila(m.d, 10)) this.J.get(j.hr)?.manda(JSON.stringify({ t: 'hm', d: m.d })); }
     else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
