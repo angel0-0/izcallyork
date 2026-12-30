@@ -15,7 +15,11 @@
   <div id="carga"><div id="barra"><i></i></div><p id="paso">Preparando…</p></div>
   <div id="opciones" hidden>
     <nav id="pest"></nav><div id="panel"></div>
-    <footer id="creditos">Mapa: © colaboradores de OpenStreetMap y Microsoft Building Footprints (ODbL). Relieve: Copernicus GLO-30 © DLR/Airbus, ESA. Alturas y parte de las huellas: Google Open Buildings (CC BY 4.0). Alturas y fachadas son aproximadas.</footer>
+    <footer id="creditos">Mapa: © colaboradores de OpenStreetMap y Microsoft Building Footprints (ODbL). Relieve: Copernicus GLO-30 © DLR/Airbus, ESA, y Continuo de Elevaciones Mexicano 4.0 del INEGI. Alturas y parte de las huellas: Google Open Buildings (CC BY 4.0). Alturas y fachadas son aproximadas.</footer>
   </div></div></div>
+<script>
+// si el navegador no puede con el juego, decirlo en vez de quedarse en "Preparando…"
+(function () { function mal(e) { var p = document.getElementById('paso'), t; if (!p || p.textContent.indexOf('Preparando') !== 0) return; try { localStorage.length; } catch (x) { t = 'Tu navegador tiene bloqueado el guardado de datos de esta página. Permítelo y vuelve a abrir.'; } if (!t && !document.createElement('canvas').getContext('webgl2')) t = 'Este navegador no tiene activados los gráficos 3D (WebGL 2). Actualízalo o prueba con otro.'; p.textContent = t || 'No se pudo cargar: ' + (e.message || (e.reason && e.reason.message) || 'error desconocido'); } addEventListener('error', mal); addEventListener('unhandledrejection', mal); })();
+</script>
 <script type="module" src="js/juego.js"></script>
 </body></html>

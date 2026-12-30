@@ -25,8 +25,8 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo). Respeta los semáforos y frena en los topes que marca OpenStreetMap.
 - Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 24 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
-- Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
-- Cumplir 29 retos que recorren todo el juego, cada uno con su premio.
+- Jugar en celular o tableta: los botones aparecen al tocar la pantalla. Se juega mejor acostado; apuntar con mira solo se puede con ratón.
+- Cumplir 39 retos que recorren todo el juego, cada uno con su premio.
 - Llenar un álbum de 39 estampas: al encontrar cada una se pega con tu propia foto.
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
@@ -78,6 +78,11 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 
 La consola y el menú Multijugador muestran la dirección que deben abrir los demás en la misma red. Caben 16 por sala. Al entrar juntos a una cancha de futbol se arma un partido a 5 goles: cada quien toma el lugar de un vecino y la tecla Z cambia de equipo.
 
+Con un código de sala solo entran quienes lo escriban igual. Lo que empieza otra persona no te interrumpe si estás ocupado (se cambia en Ajustes).
+
+## Tu partida
+Se guarda sola, pero únicamente en el navegador donde juegas y para esa dirección: si entras por otra dirección o borras los datos del sitio, empiezas de cero. En Menú › Ajustes puedes descargar una copia y abrirla en otro lado.
+
 ## Volver a generar el mapa
     npm run datos                     # descarga los datos abiertos (lee unos 4 GB por streaming, guarda menos de 1)
     npm run mapa
@@ -95,10 +100,10 @@ El año de cada edificio es el primero en que el satélite lo detecta con clarid
 
 Personas y mascotas se esculpen en el navegador (`web/js/escultor.js`, `cuerpo.js`, `mascotas.js`). Las armas se arman con Blender 5.3: `blender -b --factory-startup -P modelos_fuente/armas.py`, que escribe `web/modelos/armas.json`; igual los gorros (`gorros.py`) y las puntas de gancho (`puntas.py`). Con `-- nombre` al final solo se rehace ese modelo. La ropa está en `web/js/prendas.js` y las telas y dibujos de vehículos son fórmulas en `web/js/materiales.js`.
 
+Lo que se carga en los encargos (comida, caja de moto, letrero de taxi, maleta) y las monedas salen de `modelos_fuente/objetos.py` a `web/modelos/objetos.json`, y las dibuja `web/js/carga.js`. La tinta y los brillos de autos y motos se calculan al cargar en `web/js/tinta.js`.
+
 ## Roblox
 
     node roblox/genera.mjs
 
 Escribe `roblox/izcalli-york.rbxlx` (no va al repositorio), una primera prueba con 460 × 460 m reales alrededor de Luna Parc. Se abre con Roblox Studio. El diseño y lo que falta están en [ROBLOX.md](ROBLOX.md).
-
-Lo que se carga en los encargos (comida, caja de moto, letrero de taxi, maleta) y las monedas salen de `modelos_fuente/objetos.py` a `web/modelos/objetos.json`, y las dibuja `web/js/carga.js`. La tinta y los brillos de autos y motos se calculan al cargar en `web/js/tinta.js`.
