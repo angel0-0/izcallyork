@@ -14,9 +14,13 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 
 ## Qué se puede hacer
 - Volar, caminar y manejar 11 vehículos (carros, motos, combi, microbús, camión), con velocidad ajustable. La tecla C cambia de cámara: de cerca, desde el volante o desde el cofre.
-- Correr carreras contra rivales por calles reales, o por una ruta sorpresa.
-- Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo).
-- Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 16 por ahora.
+- Correr 9 carreras contra rivales por calles reales, o por una ruta sorpresa. El fantasma repite tu mejor tiempo.
+- Trabajar de taxi o de repartidor (tecla G): las flechas del piso te llevan por la ruta más corta y pagan mejor si llegas a tiempo y sin golpes.
+- Trazar una ruta a cualquier calle o negocio desde el mapa (tecla M).
+- Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo). Respeta los semáforos y frena en los topes que marca OpenStreetMap.
+- Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 21 por ahora.
+- Llenar un álbum de 37 estampas: al encontrar cada una se pega con tu propia foto.
+- Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Subirse al Tren Suburbano: para en Tlalnepantla, San Rafael, Lechería, Tultitlán y Cuautitlán, y hay un ramal al AIFA (tecla F en el andén).
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
@@ -41,4 +45,4 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 - Alturas y año en que aparece cada edificio: Google Open Buildings 2.5D Temporal (CC BY 4.0)
 - Huellas donde Microsoft no trae nada: Google Open Buildings v3 (CC BY 4.0)
 
-El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Los lugares se modelaron a ojo; qué es real y qué es inventado está en `modelos_fuente/lugares/FICHAS.md`. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.
+El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Los rótulos, espadañas, gasolineras, puestos y monumentos sencillos salen del punto que marca el mapa, pero su forma es inventada; también los topes junto a las escuelas. Los lugares se modelaron a ojo; qué es real y qué es inventado está en `modelos_fuente/lugares/FICHAS.md`. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.

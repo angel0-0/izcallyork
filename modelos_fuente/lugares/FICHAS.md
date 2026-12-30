@@ -88,7 +88,7 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 - **Visto**: Varias fotos de Wikimedia: acueducto de piedra volcánica café con arcos de medio punto en niveles, ladrillo en el borde de los arcos, cornisas entre niveles, paseo angosto entre pretiles de piedra con un arquito de ladrillo encalado que lo cruza, mirador redondo con letras rojas en el piso. Satélite: trazo con quiebre, que coincide con el andador de OpenStreetMap.
 - **Aproximado**: Medidas de cada arco (43 arcos arriba, unos 10.7 m por arco), tono de la piedra. El relieve del juego es más suave que la barranca real: aquí la parte más honda queda en unos 30 m y dos niveles; el acueducto real mide unos 61 m y tiene cuatro. Por lo mismo se corrió unos 70 m al oriente el extremo, para que llegue a ladera firme.
-- **Inventado**: Tres arquitos de ladrillo (se vio uno), lugar exacto del mirador y dibujo de su piso. No se modeló el puente colgante ni el parque ecoturístico.
+- **Inventado**: Tres arquitos de ladrillo (se vio uno), lugar exacto del mirador y dibujo de su piso. El puente colgante va aparte (puente_arcos_sitio); el resto del parque ecoturístico no se modeló.
 
 ## Estación Lechería del Tren Suburbano
 
@@ -169,3 +169,11 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Visto**: Fotos y panorámicas de visitantes en Google Maps (2021 y 2022): plaza peatonal de losa rosada con tabiques pintados de colores, jardinera redonda de borde blanco ondulado con un aro de concreto y un bloque blanco al centro, jardineras verdes con yucas y arbustos podados, bancas de madera y metal, coníferas altas, edificio de cuatro pisos color crema con franjas rojas, edificio de ladrillo rugoso con remate curvo, restaurante amarillo con sombrillas, carpa guinda, malla azul y casa blanca al sur. Satélite: contorno de la plaza y andador al norte.
 - **Aproximado**: OpenStreetMap llama a este sitio "Fuente Capricornio"; Google Maps lo muestra con otro nombre y hoy es una jardinera. Posiciones y alturas a ojo; huellas de los edificios tomadas del mapa del juego.
 - **Inventado**: El agua: no vi la fuente funcionando, la puse en el bloque blanco del centro porque el lugar lleva ese nombre. Nombres de los locales y el letrero "PLAZA CAPRICORNIO". No encontré la historia de la fuente ni una escultura.
+
+## Puente colgante de Arcos del Sitio
+
+`puente_arcos_sitio` · ancla (-11256, 12134) · 27,403 triángulos · 3 pisos, 130 escaleras o rampas, 170 paredes, 2 entradas
+
+- **Visto**: Dos fotos de visitantes en Google Maps (2020 y 2023): pasarela angosta de tablones de distintos tonos sobre travesaños rojizos que sobresalen, malla verde agua a los dos lados, cables y tirantes de acero, torres de tubo verde, encinos y matorral seco, nopales, cerca de alambre. En el satélite se ve la pasarela cruzando la cañada, su sombra y dos techos rojizos cerca. OpenStreetMap lo registra como puente peatonal colgante de unos 42 m; de ahí salen sus extremos.
+- **Aproximado**: Altura de las torres, flecha de los cables, ancho de la pasarela, forma de los estribos de piedra. La barranca del juego casi no existía aquí (unos 2 m): se ahondó a unos 8 m siguiendo la cañada del satélite, con laderas caminables.
+- **Inventado**: Muros, puertas y ventanas de las dos cabañas (solo vi sus techos desde arriba; no se puede entrar), el círculo con troncos para fogata y los letreros. La profundidad real de la cañada no la encontré.
