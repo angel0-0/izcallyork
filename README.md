@@ -25,6 +25,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
+- Acariciar perros callejeros (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
 - Tirar a canasta (mantén E a pie en una cancha de basquetbol) y hacer rachas.
 - Escapar de las patrullas: si te pasas altos, chocas o atropellas te persiguen, y hay multa si te alcanzan. Se apagan en el menú de Tráfico.
 - Patear una pelota en más de 300 canchas reales, a pie o en coche: cada gol paga $20, y con peatones encendidos hay cascarita.

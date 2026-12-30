@@ -1,6 +1,6 @@
 // Controles para celular y tableta: palanca a la izquierda, mirada a la derecha y botones. Aparecen con el primer toque y se van al usar el ratón
 const { hypot, min, abs, sign } = Math, R = 58;
-const GRANDES = { manejar: [['gas', 'GAS', 'g1'], ['fre', 'FRENO', 'g2'], ['shi', 'NITRO', 'g3'], ['esp', 'MANO', 'g4']], caminar: [['esp', 'SALTA', 'g1'], ['shi', 'CORRE', 'g2', 1], ['tira', 'TIRA', 'g3']], volar: [['sube', 'SUBE', 'g1'], ['baja', 'BAJA', 'g2'], ['shi', 'TURBO', 'g3', 1]] };
+const GRANDES = { manejar: [['gas', 'GAS', 'g1'], ['fre', 'FRENO', 'g2'], ['shi', 'NITRO', 'g3'], ['esp', 'MANO', 'g4']], caminar: [['esp', 'SALTA', 'g1'], ['shi', 'CORRE', 'g2', 1], ['tira', '<b>TIRA</b><i>MIMA</i>', 'g3']], volar: [['sube', 'SUBE', 'g1'], ['baja', 'BAJA', 'g2'], ['shi', 'TURBO', 'g3', 1]] };
 const CHICOS = [['Escape', 'MENÚ'], ['KeyM', 'MAPA'], ['KeyC', 'CÁMARA'], ['KeyF', 'VEHÍCULO', 'manejar caminar'], ['KeyG', 'ENCARGO', 'manejar'], ['KeyR', 'REGRESA', 'manejar'], ['KeyO', 'RADIO', 'manejar'], ['KeyH', 'CLAXON', 'manejar'], ['Digit2', 'CAMINA', 'volar'], ['Digit3', 'MANEJA', 'volar'], ['Digit1', 'VUELA', 'caminar']];
 export class Tactil {
   constructor(J, raton) { this.J = J; this.raton = raton; this.on = false; this.b = {}; this.x = this.y = 0; const d = this.el = document.createElement('div'); d.id = 'tac'; d.hidden = true; d.innerHTML = '<div id="palo"><i></i></div><div id="tch"></div><div id="tgr"></div>'; document.querySelector('#hud').append(d); this.palo = d.firstChild; this.pt = new Map();
