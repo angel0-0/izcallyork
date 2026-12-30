@@ -12,6 +12,7 @@ local Config = {
 
 	-- Primera prueba: todos traen gancho prestado. En false se compra en la tienda.
 	GANCHO_PRESTADO = true,
+	LANZA_PRESTADO = true,
 
 	Gravedad = 60, -- studs/s², 20 m/s²
 	Camina = 15,
@@ -51,6 +52,8 @@ local Config = {
 
 	-- medidas en metros, de los modelos propios; centro = altura del chasis sobre el piso
 	Autos = AUTOS,
+
+	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 6.5, radioPropio = 5.5 },
 
 	Robo = { min = 160, max = 320, espera = 60, dura = 240, galeras = 30, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
 

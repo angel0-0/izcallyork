@@ -208,10 +208,11 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Cambio de bando, sí; cupos, no |
 | Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
 | Autos | Sedán, pickup y combi propios, 12 estacionados; física en el teléfono de quien maneja, velocidad vigilada por el servidor | Sí: arranca, da vuelta y choca (hasta 50 km/h) |
-| Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Robo, entrega y galeras, sí; el arresto entre dos personas y la fianza, no |
+| Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Robo, entrega, galeras y fianza, sí; el arresto entre dos personas, no |
+| Lanzachihuahuas | Tecla 1 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Empujar a otra persona, no |
 | Guardado | DataStore con candado, reintentos y guardado cada 3 minutos | No: necesita un lugar publicado |
 
-Para la prueba, el gancho viene prestado (`GANCHO_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con dos personas, tráfico, motos y rangos. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
+Para la prueba, el gancho y el lanzachihuahuas vienen prestados (`GANCHO_PRESTADO` y `LANZA_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con dos personas, tráfico, motos y rangos. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
 
 El código actual (JavaScript y three.js) no corre en Roblox: se reescribe en Luau. Lo que sí se aprovecha son los datos, los números ya afinados y los modelos propios.
 

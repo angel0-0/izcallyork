@@ -13,6 +13,7 @@ local Encargos = require(M.Encargos)
 local Bandos = require(M.Bandos)
 local Vehiculos = require(M.Vehiculos)
 local Robos = require(M.Robos)
+local Armas = require(M.Armas)
 
 Players.CharacterAutoLoads = false
 Datos.inicia()
@@ -20,6 +21,7 @@ Gancho.inicia()
 Encargos.inicia()
 Vehiculos.inicia()
 Robos.inicia()
+Armas.inicia()
 
 local function personaje(j: Player, c: Model)
 	Gancho.mueve(j)
@@ -72,6 +74,7 @@ Players.PlayerRemoving:Connect(function(j)
 	Encargos.sale(j)
 	Cajas.olvida(j)
 	Robos.sale(j)
+	Armas.sale(j)
 	Bandos.sale(j)
 	Datos.guarda(j, true)
 	Datos.olvida(j)
@@ -86,6 +89,7 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 	abre = Cajas.abre,
 	pon = Cajas.pon,
 	fianza = Robos.fianza,
+	arma = Armas.saca,
 	bando = function(j, cual)
 		if Robos.preso(j) then
 			return false, "Primero sal de galeras."

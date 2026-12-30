@@ -78,6 +78,14 @@ function Gancho.sale(j: Player)
 	E[j] = nil
 end
 
+-- un empujón legítimo deja ir más rápido unos segundos
+function Gancho.margen(j: Player, seg: number)
+	local e = E[j]
+	if e then
+		e.hasta = math.max(e.hasta, os.clock() + seg - 3)
+	end
+end
+
 -- Al reaparecer o moverlo el servidor no cuenta como trampa
 function Gancho.mueve(j: Player)
 	local e = E[j]
