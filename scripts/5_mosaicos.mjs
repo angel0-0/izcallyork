@@ -2,7 +2,7 @@
 //   web/mundo/relieve.bin, red.bin, lugares.json, indice.json, agua.json y web/mundo/t/{i}_{j}.json
 // Coordenadas locales en metros: x = este, y = norte. Los mosaicos guardan decímetros relativos a su esquina SO.
 import fs from 'fs'; import path from 'path'; import pc from 'polygon-clipping';
-import { RAIZ, DATOS, CAJA, aXY, leer } from './comun.mjs';
+import { RAIZ, DATOS, CAJA, aXY, leer } from './comun.mjs'; import { suelo as aSuelo } from './suelo.mjs';
 const MUNDO = path.join(RAIZ, 'web', 'mundo'); fs.mkdirSync(path.join(MUNDO, 't'), { recursive: true });
 const t0 = performance.now(), log = (...a) => console.log(((performance.now() - t0) / 1000).toFixed(1) + 's', ...a);
 const T = 500, PASO = 25;
@@ -71,10 +71,10 @@ for (const e of areasOSM) { const t = e.tags || {}; if (e.type === 'way' && !e.g
   const c = claseArea(t); if (!c) continue; for (const R of anillos(e)) { const g = R[0], f = R[R.length - 1]; if (Math.hypot(g[0] - f[0], g[1] - f[1]) > 1) continue; const P = R.slice(0, -1), A = Math.abs(areaDe(P)); if (A > 4) areas.push({ c, P, A, n: t.name || '' }); } }
 log('areas', areas.length, 'rios', rios.length);
 
-// mancha urbana: suaviza el relieve donde el DEM incluye techos
+// el modelo del satélite incluye techos: suelo.mjs los resta. 'antes' es el relieve suavizado con el que se asentaron los lugares hechos a mano
 let urb = new Float32Array(RW * RH); for (const e of edif) { const c = Math.round((e.c[0] - RX0) / PASO), r = Math.round((e.c[1] - RY0) / PASO); if (c >= 0 && r >= 0 && c < RW && r < RH) urb[r * RW + c] += e.A / 625; }
 urb = desenfoque(urb.map(v => Math.min(1, v)), 6); const Zs = desenfoque(Z, 14), Zm = desenfoque(Z, 2);
-for (let i = 0; i < Z.length; i++) { const m = Math.min(1, urb[i] * 6); Z[i] = Zm[i] * (1 - m) + (Zs[i] - 1.2) * m; }
+{ const antes = Z.map((_, i) => { const m = Math.min(1, urb[i] * 6); return Zm[i] * (1 - m) + (Zs[i] - 1.2) * m; }), fl = path.join(RAIZ, 'web', 'modelos', 'lugares', 'lugares.json'); const calles = leer('osm_vias.json').elements.filter(e => e.geometry && e.tags?.highway && !e.tags.bridge && !e.tags.tunnel && !/foot|steps|path|cycle|track|corridor|constr|propos/.test(e.tags.highway)).map(e => ({ P: geo(e.geometry), h: e.tags.highway.replace('_link', '') })); Z = aSuelo({ Z, RX0, RY0, PASO, RW, RH, desenfoque, dentro, edif, calles, lugares: fs.existsSync(fl) ? JSON.parse(fs.readFileSync(fl)) : [], antes, log }); }
 // carreteras principales también piden suelo parejo; el agua se aplana
 const agua = [];
 const enRejilla = (P, f) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of P) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } for (let r = Math.max(0, Math.ceil((b - RY0) / PASO)); r <= Math.min(RH - 1, Math.floor((d - RY0) / PASO)); r++) for (let q = Math.max(0, Math.ceil((a - RX0) / PASO)); q <= Math.min(RW - 1, Math.floor((c - RX0) / PASO)); q++) if (dentro(RX0 + q * PASO, RY0 + r * PASO, P)) f(r * RW + q); };
