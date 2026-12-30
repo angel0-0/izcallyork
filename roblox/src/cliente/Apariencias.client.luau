@@ -116,6 +116,21 @@ local function vesteGorro(j: Player)
 	if viejo then
 		viejo:Destroy()
 	end
+	-- lo que traía el avatar en la cabeza se esconde mientras usa un gorro del juego, y regresa al quitárselo
+	local function propios(ver: boolean)
+		for _, a in c:GetChildren() do
+			if a:IsA("Accessory") and (a.AccessoryType == Enum.AccessoryType.Hat or a.AccessoryType == Enum.AccessoryType.Hair) then
+				local m = a:FindFirstChild("Handle")
+				if m and m:IsA("BasePart") then
+					if m:GetAttribute("Antes") == nil then
+						m:SetAttribute("Antes", m.Transparency)
+					end
+					m.Transparency = if ver then m:GetAttribute("Antes") :: number else 1
+				end
+			end
+		end
+	end
+	propios(true)
 	local cosa = type(id) == "string" and Catalogo.Cosas[id]
 	if not cosa or not cosa.modelo then
 		return
@@ -128,16 +143,7 @@ local function vesteGorro(j: Player)
 	caja.Name = "GorroIzcalli"
 	pega(h, cabeza, cabeza.Size.Y / 0.292, CFrame.new(0, -0.02 * cabeza.Size.Y, 0), cosa.tinte, caja)
 	caja.Parent = c
-	-- los accesorios de pelo o sombrero del avatar estorbarían
-	for _, a in c:GetChildren() do
-		if a:IsA("Accessory") and (a.AccessoryType == Enum.AccessoryType.Hat or a.AccessoryType == Enum.AccessoryType.Hair) then
-			local m = a:FindFirstChild("Handle")
-			if m and m:IsA("BasePart") then
-				m.LocalTransparencyModifier = 1
-				m.Transparency = 1
-			end
-		end
-	end
+	propios(false)
 end
 
 -- ---------- cables ----------
@@ -156,7 +162,7 @@ local function cable(j: Player): Cable
 	a.Parent, b.Parent = Workspace.Terrain, base
 	local r = Instance.new("Beam")
 	r.Attachment0, r.Attachment1 = a, b
-	r.Width0, r.Width1, r.Segments, r.FaceCamera = 0.16, 0.16, 12, true
+	r.Width0, r.Width1, r.Segments, r.FaceCamera = 0.3, 0.3, 12, true
 	r.LightInfluence, r.LightEmission = 0.4, 0.1
 	r.Parent = base
 	local k: Cable = { rayo = r, a = a, b = b, base = base, punta = nil, id = "?" }

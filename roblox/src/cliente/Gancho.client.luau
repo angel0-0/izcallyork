@@ -14,6 +14,8 @@ local G, ES = Config.Gancho, Config.E
 local estado: "nada" | "vuela" | "cuelga" = "nada"
 local ancla, largo, t, viaje = Vector3.zero, 0, 0, 0
 local pared = false
+local orilla: { y: number, dir: Vector3, t: number }? = nil -- azotea a la que se va a trepar
+local sube = 1.1 * ES -- cuánto más arriba del ancla hay que llegar para librar la orilla del techo
 local carga = G.cargas
 
 local function partes(): (Humanoid?, BasePart?)
@@ -83,6 +85,18 @@ local function lanza()
 		return
 	end
 	ancla, pared = q.Position, math.abs(q.Normal.Y) < 0.5
+	sube, orilla = 1.1 * ES, nil
+	if pared then
+		local dentro = ancla - Vector3.new(q.Normal.X, 0, q.Normal.Z).Unit * 2
+		local rp = RaycastParams.new()
+		rp.FilterType = Enum.RaycastFilterType.Exclude
+		rp.FilterDescendantsInstances = { h.Parent :: Instance }
+		local techo = Workspace:Raycast(dentro + Vector3.new(0, 9 * ES, 0), Vector3.new(0, -9 * ES, 0), rp)
+		if techo and techo.Normal.Y > 0.6 then
+			sube = math.max(sube, techo.Position.Y + 1.7 * ES - ancla.Y)
+			orilla = { y = techo.Position.Y, dir = -Vector3.new(q.Normal.X, 0, q.Normal.Z).Unit, t = 0 }
+		end
+	end
 	largo, t = (ancla - r.Position).Magnitude, 0
 	viaje = largo / G.vuela
 	estado = "vuela"
@@ -133,10 +147,30 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	yo:SetAttribute("Cargas", math.floor(carga))
 	if estado == "nada" then
+		-- pegado a la orilla del techo: termina de subir y entra, en vez de resbalarse por la pared
+		local o = orilla
+		if o then
+			o.t += dt
+			local pies = r.Position.Y - 3
+			local cerca = Vector3.new(ancla.X - r.Position.X, 0, ancla.Z - r.Position.Z).Magnitude < 4 * ES
+			if o.t > 1.6 or not cerca or o.y - pies > 5 * ES then
+				orilla = nil
+			else
+				local v = r.AssemblyLinearVelocity
+				if pies < o.y + 0.5 then
+					r.AssemblyLinearVelocity = Vector3.new(v.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * (o.y - pies + 2.5))), v.Z)
+				else
+					r.AssemblyLinearVelocity = Vector3.new(o.dir.X * 5 * ES, v.Y, o.dir.Z * 5 * ES)
+					if o.t > 0.25 and h.FloorMaterial ~= Enum.Material.Air then
+						orilla = nil
+					end
+				end
+			end
+		end
 		return
 	end
 	t += dt
-	local d = ancla + Vector3.new(0, 1.1 * ES, 0) - r.Position
+	local d = ancla + Vector3.new(0, sube, 0) - r.Position
 	local dist = d.Magnitude
 	if estado == "vuela" then
 		if t < viaje then
@@ -171,6 +205,14 @@ RunService.PreSimulation:Connect(function(dt)
 	vu = v:Dot(u)
 	if dist > largo and vu < 0 then
 		v -= u * vu * math.min(1, dt * 25)
+	end
+	-- al llegar a la orilla de un techo, justo el empujón que falta para caer arriba
+	local dh, vh = Vector3.new(d.X, 0, d.Z).Magnitude, Vector3.new(v.X, 0, v.Z).Magnitude
+	if sube > 1.2 * ES and dh < math.max(9 * ES, vh * 0.8) and d.Y > 0.3 and v:Dot(u) > 6 * ES then
+		local quiero = math.min(d.Y / math.max(dh / math.max(6 * ES, vh), 0.12), 17 * ES)
+		if v.Y < quiero then
+			v += Vector3.new(0, (quiero - v.Y) * math.min(1, dt * 9), 0)
+		end
 	end
 	if v.Magnitude > 34 * ES then
 		v = v.Unit * 34 * ES

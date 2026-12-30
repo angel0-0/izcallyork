@@ -31,7 +31,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cruzar a pie los puentes peatonales que marca OpenStreetMap.
 - Gastar lo ganado en el taller: motor, llantas, nitro, neón, alerón, claxon y sombreros. También pagan las estampas, los goles y los tres primeros lugares de cada carrera.
 - Las combis y los microbuses hacen parada en los paraderos del mapa: sube y baja gente.
-- Acariciar perros callejeros (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
+- Acariciar perros callejeros de 13 razas (tecla E): el que acaricias se queda contigo y te sigue al caminar. También corren tras los autos.
 - Volar en rampas de salto (triángulo amarillo en el minimapa): mide metros y segundos, y paga. A 90 km/h se saltan unos 65 m.
 - Ver cohetes de noche en fechas de fiesta (12 y 24 al 31 de diciembre, 1 y 6 de enero, 15 y 16 de septiembre) o todas las noches si lo pides en Ajustes; los más grandes salen hacia Tultepec.
 - Pasear por más de 1,200 parques con bancas; en muchos hay columpios, resbaladilla y niños jugando de día.
@@ -41,11 +41,11 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Pasar frente a más de 2,600 negocios reales, con su nombre en la fachada.
 - Entrar a los negocios de la calle (tecla F junto a la puerta): tiendas, fondas, farmacias, bancos, gimnasios, maquinitas y más, con encargado y clientes. Los interiores son inventados según el giro de cada negocio.
 - Moverse a pie con estilo: rodar (X), barrerse (Mayús + X), rebotar y correr en paredes, treparse a las azoteas, doble salto y uno o dos ganchos (Q y E) para balancearse por la ciudad o subirse al techo de un vehículo en marcha, o a caballito de alguien en moto. Se compran en Menú › Habilidades con lo que ganas jugando.
-- Hacer tu personaje en Menú › Personaje: piel, pelo, gorro, cara, ropa, altura y cuerpo, con vista previa que gira. Quien juegue contigo en red lo ve igual.
+- Hacer tu personaje en Menú › Personaje: piel, pelo, 20 opciones para la cabeza y 11 para la cara, chamarra, chaleco, sudadera o jorongo, 16 estampados de tela, corte de pantalón, calzado, bolsas y protecciones, con vista previa que gira. Quien juegue contigo en red lo ve igual.
 - Pegarse entre jugadores en red, solo si los dos lo prenden en Menú › Habilidades.
 - Ruta de azoteas (Menú › Minijuegos): doce aros sobre los techos contra reloj, con récord por zona y gancho prestado.
 - Pelear con armas de juguete (teclas 5 a 0): puños, bat inflable, chancla que regresa, cañón de confeti, lanzapintura y lanzachihuahuas, que también sirve para saltar. Clic ataca, clic derecho apunta y R recarga. Hay broncas por oleadas y nadie muere.
-- Abrir cajas sorpresa con dinero del juego (Menú › Cajas): cinco cajas (mascotas, armas, vehículos, ganchos y ropa) con 56 apariencias en ocho rarezas, con las probabilidades a la vista.
+- Abrir cajas sorpresa con dinero del juego (Menú › Cajas): cinco cajas (mascotas, armas, vehículos, ganchos y ropa) con 115 apariencias en ocho rarezas, cada una con su foto y su probabilidad a la vista. Solo cambian cómo se ve lo tuyo. En red, los demás ven tu ropa, tu arma, tu cable, el dibujo de tu vehículo y lo que disparas.
 - Persecución policial al instante (tecla 4): cada oleada trae más patrullas y se pierden una por una. Si te atoran, vas a las galeras del Ministerio Público más cercano. De ahí sales esperando, pagando la fianza, peleando con los custodios o por la ventana.
 - Policías y ladrones en red: una persona escapa dos minutos y medio y el resto de la sala la persigue en patrulla.
 - Dardos, hockey de mesa, tiro de feria y rayuela en la pestaña Minijuegos; los dos primeros también en las fondas y los locales de maquinitas. El hockey también se juega en red contra alguien de tu sala.
@@ -53,6 +53,9 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Cambiar la hora y el clima (teclas T y U): con lluvia hay charcos y menos agarre.
 - Ver crecer la ciudad de 2016 a 2023 (tecla L).
 
+![Personajes](capturas/33-personajes.jpg)
+![Gorros](capturas/35-gorros.jpg)
+![Cajas de vehículos](capturas/39-cajas-vehiculos.jpg)
 ![Persecución policial](capturas/28-persecucion.jpg)
 ![Galeras](capturas/29-galeras.jpg)
 ![Custodios detrás de ti](capturas/30-custodios.jpg)
@@ -89,4 +92,10 @@ El año de cada edificio es el primero en que el satélite lo detecta con clarid
 
 ## Modelos
 
-Personas y mascotas se esculpen en el navegador (`web/js/escultor.js`, `cuerpo.js`, `mascotas.js`). Las armas se arman con Blender 5.3: `blender -b --factory-startup -P modelos_fuente/armas.py`, que escribe `web/modelos/armas.json`.
+Personas y mascotas se esculpen en el navegador (`web/js/escultor.js`, `cuerpo.js`, `mascotas.js`). Las armas se arman con Blender 5.3: `blender -b --factory-startup -P modelos_fuente/armas.py`, que escribe `web/modelos/armas.json`; igual los gorros (`gorros.py`) y las puntas de gancho (`puntas.py`). Con `-- nombre` al final solo se rehace ese modelo. La ropa está en `web/js/prendas.js` y las telas y dibujos de vehículos son fórmulas en `web/js/materiales.js`.
+
+## Roblox
+
+    node roblox/genera.mjs
+
+Escribe `roblox/izcalli-york.rbxlx` (no va al repositorio), una primera prueba con 460 × 460 m reales alrededor de Luna Parc. Se abre con Roblox Studio. El diseño y lo que falta están en [ROBLOX.md](ROBLOX.md).

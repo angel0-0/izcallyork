@@ -156,13 +156,14 @@ Los golpes y las bandas no llevan nombres de grupos reales, ni se marca una colo
 | Divino | 0.1 % | 1,000 |
 | Milagro | 0.02 % | 5,000 |
 
-Hay una caja por tipo de cosa (mascotas, armas, vehículos, ganchos, ropa y accesorios), con 56 apariencias en total. Colores de rareza, en ese orden: gris, verde, azul, morado claro, dorado, rojo, morado nebulosa y blanco puro. Si una categoría tiene varias cosas, su probabilidad se reparte en partes iguales.
+Hay una caja por tipo de cosa (mascotas, armas, vehículos, ganchos, ropa y accesorios), con 115 apariencias en total. Colores de rareza, en ese orden: gris, verde, azul, morado claro, dorado, rojo, morado nebulosa y blanco puro. Si una categoría tiene varias cosas, su probabilidad se reparte en partes iguales.
 
 Para venderlas en Roblox:
 
 - Mostrar la probabilidad de **cada artículo**, sumando 100 %, antes de pagar [5]. Aplica igual si se compran con moneda que se consigue con Robux.
 - Revisar `ArePaidRandomItemsRestricted` y ocultar la compra a quien la tenga restringida. A esas personas se les ofrece el artículo a precio fijo.
-- El sorteo lo hace el servidor, nunca el teléfono.
+- El sorteo lo hace el servidor, nunca el teléfono **[ya existe en la prueba]**.
+- Las garantías y las pociones de suerte cuentan como azar pagado [5]: si se venden, hay que explicar con números cómo cambian la probabilidad.
 - Recomiendo dos cosas que Roblox no exige en lo que consulté: una garantía (por ejemplo, un Legendario seguro cada 80 cajas) y un tope diario de compras. Con 0.02 %, sin garantía, alguien podría gastar muchísimo y no ver nunca un Milagro.
 
 ### Armas
@@ -193,6 +194,22 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 - **Fotos aéreas y satelitales:** no se suben a Roblox. El piso se rehace con texturas propias.
 
 ## 7. Cómo pasarlo a Roblox
+
+### Lo que ya hay (30 de diciembre de 2026)
+
+`node roblox/genera.mjs` arma `roblox/izcalli-york.rbxlx`: 460 × 460 m reales alrededor de Luna Parc, a 3 studs por metro, con relieve, 332 edificios, calles, árboles y postes en unas 17,700 piezas. Los scripts están en `roblox/src`.
+
+| Parte | Qué hace | Probado en Studio |
+|---|---|---|
+| Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
+| Dinero | Solo lo cambia el servidor | Sí |
+| Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
+| Cajas | Gorros y ganchos, 30 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Cambio de bando, sí; cupos, no |
+| Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
+| Guardado | DataStore con candado, reintentos y guardado cada 3 minutos | No: necesita un lugar publicado |
+
+Para la prueba, el gancho viene prestado (`GANCHO_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con dos personas, vehículos, tráfico, galeras y rangos. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
 
 El código actual (JavaScript y three.js) no corre en Roblox: se reescribe en Luau. Lo que sí se aprovecha son los datos, los números ya afinados y los modelos propios.
 

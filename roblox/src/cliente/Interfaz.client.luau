@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
@@ -48,7 +49,10 @@ local function boton(t: string, props: { [string]: any }, padre: Instance?, f: (
 end
 
 -- ---------- siempre a la vista ----------
-local dinero = texto("$0", 34, { Position = UDim2.fromOffset(16, 64), Size = UDim2.fromOffset(170, 44), BackgroundTransparency = 0, BackgroundColor3 = AMA }, gui)
+-- abajo al centro: arriba a la izquierda el chat tapa los botones y se queda con los clics
+local menu = crea("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(500, 42), BackgroundTransparency = 1 }, gui)
+crea("UIListLayout", { Padding = UDim.new(0, 9), FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, menu)
+local dinero = texto("$0", 30, { Size = UDim2.fromOffset(116, 40), BackgroundTransparency = 0, BackgroundColor3 = AMA, LayoutOrder = 1 }, menu)
 borde(dinero)
 local punto = texto("•", 30, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), TextColor3 = Color3.new(1, 1, 1) }, gui)
 crea("UIStroke", { Thickness = 2, Color = TINTA }, punto)
@@ -110,6 +114,10 @@ end)
 local panel = crea("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.9, 0, 0.84, 0), BackgroundColor3 = PAPEL, BorderSizePixel = 0, Visible = false, ZIndex = 5 }, gui)
 crea("UISizeConstraint", { MaxSize = Vector2.new(760, 620) }, panel)
 borde(panel, 5)
+-- el chat de Roblox siempre queda encima: se esconde mientras el panel está abierto
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, not panel.Visible)
+end)
 local titulo = texto("", 40, { Position = UDim2.fromOffset(20, 10), Size = UDim2.new(1, -90, 0, 44), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ROJO }, panel)
 local lista = crea("ScrollingFrame", { Position = UDim2.fromOffset(16, 62), Size = UDim2.new(1, -32, 1, -78), BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = TINTA }, panel)
 crea("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, lista)
@@ -146,7 +154,8 @@ function cajas(tipo: string, sale: any?)
 	limpia(`Caja: {T.nombre}`)
 	local f = renglon(46)
 	local x = 0
-	for k, q in Catalogo.Tipos :: any do
+	for _, k in { "r", "g" } do
+		local q = (Catalogo.Tipos :: any)[k]
 		boton(q.nombre, { Position = UDim2.fromOffset(x, 3), Size = UDim2.fromOffset(196, 40), BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
 			cajas(k)
 		end)
@@ -165,7 +174,7 @@ function cajas(tipo: string, sale: any?)
 	end
 	local g = renglon(52)
 	for i, n in Config.Caja.porVez do
-		boton(`Abrir {n} · ${n * Config.Caja.precio}`, { Position = UDim2.fromOffset((i - 1) * 206, 4), Size = UDim2.fromOffset(196, 44), BackgroundColor3 = AMA }, g, function()
+		boton(`Abrir {n} · ${n * Config.Caja.precio}`, { Name = `Abrir{n}`, Position = UDim2.fromOffset((i - 1) * 206, 4), Size = UDim2.fromOffset(196, 44), BackgroundColor3 = AMA }, g, function()
 			local ok, r = Pide:InvokeServer("abre", tipoVisto, n)
 			if ok then
 				mio.tiene, mio.puesto = r.tiene, r.puesto
@@ -175,7 +184,7 @@ function cajas(tipo: string, sale: any?)
 			end
 		end)
 	end
-	parrafo(`{T.texto}. Solo cambian cómo te ves, nunca dan ventaja, y se pagan con dinero que ganas jugando. Probabilidad de cada cosa:`)
+	parrafo(`{T.texto}. Solo cambian cómo te ves, nunca dan ventaja, y se pagan con dinero que ganas jugando. Probabilidad de cada cosa (redondeada; la suma exacta es 100 %):`)
 	for r, L in Catalogo.Listas[tipo] do
 		local R = Catalogo.Rarezas[r]
 		for _, c in L do
@@ -241,17 +250,15 @@ local function tienda()
 	end
 end
 
-local menu = crea("Frame", { Position = UDim2.fromOffset(16, 118), Size = UDim2.fromOffset(170, 170), BackgroundTransparency = 1 }, gui)
-crea("UIListLayout", { Padding = UDim.new(0, 9) }, menu)
-boton("Cajas", { Size = UDim2.new(1, 0, 0, 38) }, menu, function()
+boton("Cajas", { Name = "Cajas", Size = UDim2.fromOffset(116, 40), LayoutOrder = 2 }, menu, function()
 	local ok, r = Pide:InvokeServer("mio")
 	if ok then
 		mio.tiene, mio.puesto = r.tiene, r.puesto
 	end
 	cajas("r")
 end)
-boton("Bando", { Size = UDim2.new(1, 0, 0, 38) }, menu, bandos)
-boton("Habilidades", { Size = UDim2.new(1, 0, 0, 38) }, menu, tienda)
+boton("Bando", { Name = "Bando", Size = UDim2.fromOffset(116, 40), LayoutOrder = 3 }, menu, bandos)
+boton("Habilidades", { Name = "Habilidades", Size = UDim2.fromOffset(116, 40), LayoutOrder = 4 }, menu, tienda)
 task.delay(4, function()
 	avisa("Q: gancho · Mayús: correr · Toma un paquete en la caja amarilla")
 end)
