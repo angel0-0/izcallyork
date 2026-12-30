@@ -41,6 +41,8 @@ export class Mundo {
     this.g.add(G); this.b.set(k, B); this.hoyoSup(i, j, true); G.updateMatrixWorld(true); G.traverse(o => { o.matrixAutoUpdate = false; });
   }
   hoyoSup(i, j, si) { const a = Math.floor(i / 4), b = Math.floor(j / 4), o = this.sup.get(a + '_' + b); if (!o) return; const c = (i - a * 4) + (j - b * 4) * 4; si ? o.userData.hoyos.add(c) : o.userData.hoyos.delete(c); this.agujera(o); }
+  // si la tarjeta gráfica se reinicia, los bloques se vuelven a armar (sus texturas ya no están en memoria)
+  recarga() { for (const [k, B] of [...this.b]) this.suelta(k, B); this.ult = 0; }
   suelta(k, B) { this.b.delete(k); this.hoyoSup(B.i, B.j, false); this.g.remove(B.G, B.s); B.s.geometry.dispose(); B.s.material.map?.dispose(); B.s.material.dispose(); B.G.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry) o.geometry.dispose(); }); }
   // foco en metros locales; alt = altura sobre el suelo
   actualiza(x, y, alt = 0, rapido = false) {

@@ -153,3 +153,19 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Visto**: Street View (ago 2024 y ago 2026): fachada blanca de dos pisos con techo de teja, arcos bajos con vidrio, ventanas cuadradas con marco de piedra, torre central con pilastras de cantera, franja de vidrio, marquesina y gran arco, escalinata con muretes grises, jardineras de piedra y explanada de adoquín rojo con asta. Fotos de la ficha de Google Maps (2021): patio de tres niveles con columnas blancas de base vino, barandales negros, arcos arriba, marcos de piedra en las puertas, techo de armadura y cristal, y escultura oscura sobre una esfera con tronco labrado, cabeza de caballo y espiral; estatua oscura con el brazo en alto sobre pedestal blanco. Satélite: patio de unos 23 m con pirámide de cristal, techo de teja a varias aguas, anexo de techo naranja al norte.
 - **Aproximado**: Huella real de OpenStreetMap; alturas, vanos y tamaño del patio medidos a ojo. El patio se puso medio nivel abajo de la entrada para que sus tres niveles cuadren con los dos pisos de la fachada. Ubicación de la estatua, los árboles y los faroles.
 - **Inventado**: Vestíbulo con módulo de informes, escaleras interiores, nombres de las oficinas y mobiliario. Las oficinas no se abren.
+
+## Estadio Hugo Sánchez
+
+`estadio_hugo_sanchez` · ancla (715.2, -765.4) · 18,224 triángulos · 37 pisos, 56 escaleras o rampas, 235 paredes, 1 entradas
+
+- **Visto**: Satélite: pista roja de ocho carriles con cancha al centro, zonas de salto y lanzamiento, tribuna en dos tramos al oriente con un bloque en medio, grada baja de concreto al poniente, plaza de acceso al sur. Fotos de la ficha de Google Maps (2019 a 2021): gradas rojas, techo de lámina volado sobre armaduras, palco de concreto, malla frente a la tribuna; entonces la pista era azul. Street View de av. del Jacal (jun 2026): muro trasero de mampostería, columnas claras, barda blanca, malla verde, cipreses, torre blanca de lámina, muros rosados y piso rojo en el acceso, postes de luz con dos travesaños.
+- **Aproximado**: Cancha de OpenStreetMap; pista a la medida reglamentaria de 400 m; tribuna, bardas y accesos medidos a ojo sobre el satélite; alturas a ojo. La tribuna se corrió unos 7 m al norte para no invadir la avenida del juego. El relieve del juego sube unos 5 m hacia el poniente: se niveló el campo y se puso un talud de pasto hasta la barda.
+- **Inventado**: Letreros, bancas techadas, vestidores (no se abren), pórtico curvo del acceso (solo se ve desde arriba) y posición exacta de los postes de luz y los árboles.
+
+## Fuente Capricornio
+
+`fuente_capricornio` · ancla (2590, -380) · 11,942 triángulos · 0 pisos, 0 escaleras o rampas, 150 paredes, 2 entradas
+
+- **Visto**: Fotos y panorámicas de visitantes en Google Maps (2021 y 2022): plaza peatonal de losa rosada con tabiques pintados de colores, jardinera redonda de borde blanco ondulado con un aro de concreto y un bloque blanco al centro, jardineras verdes con yucas y arbustos podados, bancas de madera y metal, coníferas altas, edificio de cuatro pisos color crema con franjas rojas, edificio de ladrillo rugoso con remate curvo, restaurante amarillo con sombrillas, carpa guinda, malla azul y casa blanca al sur. Satélite: contorno de la plaza y andador al norte.
+- **Aproximado**: OpenStreetMap llama a este sitio "Fuente Capricornio"; Google Maps lo muestra con otro nombre y hoy es una jardinera. Posiciones y alturas a ojo; huellas de los edificios tomadas del mapa del juego.
+- **Inventado**: El agua: no vi la fuente funcionando, la puse en el bloque blanco del centro porque el lugar lleva ese nombre. Nombres de los locales y el letrero "PLAZA CAPRICORNIO". No encontré la historia de la fuente ni una escultura.

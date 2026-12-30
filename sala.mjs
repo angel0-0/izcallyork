@@ -12,5 +12,5 @@ export class Sala {
     else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; this.lista(); }
     else if (m.t === 'claxon') this.todos({ t: 'claxon', id }, id);
     else if (m.t === 'fin') { if (num(m.s)) this.todos({ t: 'fin', id, s: m.s }, id); }
-    else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), p: P, orden: [...this.J.keys()] }); } }
+    else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
 }
