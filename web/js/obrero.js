@@ -68,9 +68,9 @@ function indice(L, paso, ox, oy, np) { const n = L.length / paso, N = 25, cel = 
 
 onmessage = async ({ data: m }) => {
   if (m.tipo === 'inicio') { R = new Relieve(m.relieve); base = m.base; LUG = m.lugares || []; return; }
-  try { const d = await datos(m.i, m.j); const cv = new OffscreenCanvas(m.px, m.px), g = cv.getContext('2d', { alpha: LUG.some(l => l.hoyos.some(P => toca(P, m.i * T, m.j * T, T))) });
-    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j }); r.hueco = hueco(g, m.i * T, m.j * T, T, m.px); r.mapa = cv.transferToImageBitmap(); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
-    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b }); const h = hueco(g, m.i * T + m.a * 125, m.j * T + m.b * 125, 125, m.px); const b = cv.transferToImageBitmap(); postMessage({ id: m.id, r: { mapa: b, hueco: h } }, [b]); }
+  try { const d = await datos(m.i, m.j); const cv = new OffscreenCanvas(m.px, m.px), g = cv.getContext('2d', { alpha: LUG.some(l => l.hoyos.some(P => toca(P, m.i * T, m.j * T, T))), willReadFrequently: true }), crudo = () => g.getImageData(0, 0, m.px, m.px).data.buffer; // bytes crudos: suben a la tarjeta 4 veces más rápido que un ImageBitmap
+    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j }); r.hueco = hueco(g, m.i * T, m.j * T, T, m.px); r.mapa = crudo(); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.tinN, r.linN, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
+    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b }); const h = hueco(g, m.i * T + m.a * 125, m.j * T + m.b * 125, 125, m.px); const b = crudo(); postMessage({ id: m.id, r: { mapa: b, hueco: h } }, [b]); }
   } catch (e) { postMessage({ id: m.id, error: String(e.stack || e) }); }
 };
 export { colorTecho, semillaDe };

@@ -412,8 +412,8 @@
   {
    "nombre": "mirador",
    "inicio": [
-    -11062,
-    12487
+    -11056,
+    12466
    ],
    "op": {
     "suelo": "terreno"
@@ -425,6 +425,154 @@
       -11070,
       12475,
       -4.8
+     ]
+    }
+   ]
+  }
+ ],
+ "suburbano_cuautitlan": [
+  {
+   "nombre": "de la calle al andén",
+   "inicio": [
+    5921.23,
+    1214.63
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "vestíbulo",
+     "p": [
+      5888.25,
+      1197.17,
+      6.59
+     ]
+    },
+    {
+     "n": "puente",
+     "p": [
+      5853.48,
+      1265.11,
+      6.59
+     ]
+    },
+    {
+     "n": "sobre el andén",
+     "p": [
+      5833.54,
+      1266.68,
+      6.59
+     ]
+    },
+    {
+     "n": "andén norte",
+     "p": [
+      5839.16,
+      1363.59,
+      1.03
+     ]
+    },
+    {
+     "n": "andén sur",
+     "p": [
+      5824.25,
+      1174.12,
+      1.14
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "segunda escalera",
+   "inicio": [
+    5928.29,
+    1304.36
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "vestíbulo",
+     "p": [
+      5888.25,
+      1197.17,
+      6.59
+     ]
+    }
+   ]
+  }
+ ],
+ "suburbano_lecheria": [
+  {
+   "nombre": "de la calle al andén",
+   "inicio": [
+    4720.65,
+    -6211.48
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "vestíbulo",
+     "p": [
+      4765.34,
+      -6198.31,
+      8.1
+     ]
+    },
+    {
+     "n": "puente",
+     "p": [
+      4800.61,
+      -6129.67,
+      8.1
+     ]
+    },
+    {
+     "n": "sobre el andén",
+     "p": [
+      4820.56,
+      -6128.26,
+      8.1
+     ]
+    },
+    {
+     "n": "andén norte",
+     "p": [
+      4811.85,
+      -6032.91,
+      -0.68
+     ]
+    },
+    {
+     "n": "andén sur",
+     "p": [
+      4825.16,
+      -6222.17,
+      2.65
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "segunda escalera",
+   "inicio": [
+    4717.85,
+    -6171.58
+   ],
+   "op": {
+    "suelo": "terreno"
+   },
+   "metas": [
+    {
+     "n": "vestíbulo",
+     "p": [
+      4765.34,
+      -6198.31,
+      8.1
      ]
     }
    ]
