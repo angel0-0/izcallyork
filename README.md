@@ -86,3 +86,7 @@ La consola y el menú Multijugador muestran la dirección que deben abrir los de
 - Huellas donde Microsoft no trae nada: Google Open Buildings v3 (CC BY 4.0)
 
 El año de cada edificio es el primero en que el satélite lo detecta con claridad: es una estimación, no un registro de obra. Los rótulos, espadañas, gasolineras, puestos y monumentos sencillos salen del punto que marca el mapa, pero su forma es inventada; también los topes junto a las escuelas. El mapa marca juegos infantiles en 89 lugares; los de los demás parques son inventados. Los lugares se modelaron a ojo; qué es real y qué es inventado está en `modelos_fuente/lugares/FICHAS.md`. Las alturas, fachadas y anchos de calle son aproximados: sirve para jugar, no para navegar.
+
+## Modelos
+
+Personas y mascotas se esculpen en el navegador (`web/js/escultor.js`, `cuerpo.js`, `mascotas.js`). Las armas se arman con Blender 5.3: `blender -b --factory-startup -P modelos_fuente/armas.py`, que escribe `web/modelos/armas.json`.

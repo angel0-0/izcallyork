@@ -5,7 +5,7 @@ export const OPC = [['Piel', ['#f1c9a5', '#e0ab80', '#d39a6c', '#c98a5e', '#a86a
 const N = OPC.map(o => Array.isArray(o[1]) ? o[1].length : Object.keys(o[1]).length), COLOR = [0, 1, 4, 6, 7, 8], ALT = [.86, .94, 1, 1.08, 1.17], ANC = [.86, 1, 1.15, 1.32], C = OPC.map((o, i) => COLOR.includes(i) ? o[1].map(lin) : null);
 export const limpio = Y => N.map((n, i) => Math.max(0, Math.min(n - 1, Math.floor(+Y?.[i] || 0))));
 export const alAzar = () => N.map((n, i) => i === 0 ? Math.floor(Math.random() * 7) : i === 3 || i === 5 ? Math.random() < .5 ? 0 : Math.floor(Math.random() * (i === 3 ? 6 : 5)) : Math.floor(Math.random() * n));
-export const ropaDe = Y0 => { const Y = limpio(Y0), k = i => Object.keys(OPC[i][1])[Y[i]]; return { piel: C[0][Y[0]], pelo: C[1][Y[1]], pei: k(2), gorro: k(3), cg: C[4][Y[4]], cara: k(5), camisa: C[6][Y[6]], pantalon: C[7][Y[7]], zapato: C[8][Y[8]], casco: C[4][Y[4]], alto: ALT[Y[9]], ancho: ANC[Y[10]] }; };
+export const ropaDe = Y0 => { const Y = limpio(Y0), k = i => Object.keys(OPC[i][1])[Y[i]]; return { piel: C[0][Y[0]], pelo: C[1][Y[1]], pei: k(2), gorro: k(3), cg: C[4][Y[4]], cara: k(5), camisa: C[6][Y[6]], pantalon: C[7][Y[7]], zapato: C[8][Y[8]], casco: C[4][Y[4]], corr: true, alto: ALT[Y[9]], ancho: ANC[Y[10]] }; };
 export class Yo {
   constructor(J) { this.J = J; let g = null; try { g = JSON.parse(localStorage.yo); } catch { } this.Y = g ? limpio(g) : alAzar(); if (!g) { this.Y[9] = 2; this.Y[10] = 1; } this.pon(); }
   pon() { const J = this.J, r = ropaDe(this.Y); J.ropa = r; if (J.auto) J.auto.ropa = r; }
