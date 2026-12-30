@@ -18,7 +18,7 @@ export class Minis {
   // los nombres largos se achican para no salirse
   cabe(t, s = 24) { return min(s, s * (this.rot ? 9 : 12) / t.length); }
   bip(...L) { L.forEach((f, i) => setTimeout(() => this.J.son.bip?.(f, .12, .12), i * 90)); }
-  gana($) { const b = this.J.enc.banco; b.total += $; localStorage.banco = JSON.stringify(b); localStorage.minis = JSON.stringify(this.r); }
+  gana($) { const b = this.J.enc.banco; b.total += $; this.J.enc.guarda(); try { localStorage.minis = JSON.stringify(this.r); } catch { } }
   paga(k, $, c = k) { this.r[c] = (this.r[c] || 0) + 1; this.gana($); this.J.ret.pon(k); }
 }
 // 301: cada quien resta lo que tira; gana quien llega exactamente a cero

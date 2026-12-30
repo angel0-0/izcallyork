@@ -24,7 +24,7 @@ const { hypot, min, max } = Math, a = J => J.auto, man = J => J.modo === 'maneja
 export class Retos {
   constructor(J) { this.J = J; this.t = 0; this.x = null; this.d = lee('retos'); this.m = +this.d.m || 0; }
   get n() { return L.filter(r => this.d[r[0]]).length; }
-  pon(id) { const r = L.find(r => r[0] === id), J = this.J; if (!r || this.d[id]) return; this.d[id] = 1; this.guarda(); const b = J.enc.banco; b.total += r[2]; localStorage.banco = JSON.stringify(b); setTimeout(() => { J.aviso(`Reto cumplido: ${r[1]} · +${pesos(r[2])} (${this.n} de ${L.length})`, 4500); [523, 784, 1046].forEach((h, i) => setTimeout(() => J.son.bip?.(h, .14), i * 100)); }, 900); }
+  pon(id) { const r = L.find(r => r[0] === id), J = this.J; if (!r || this.d[id]) return; this.d[id] = 1; this.guarda(); const b = J.enc.banco; b.total += r[2]; J.enc.guarda(); setTimeout(() => { J.aviso(`Reto cumplido: ${r[1]} · +${pesos(r[2])} (${this.n} de ${L.length})`, 4500); [523, 784, 1046].forEach((h, i) => setTimeout(() => J.son.bip?.(h, .14), i * 100)); }, 900); }
   salto(d) { if (d >= 40) this.pon('lejos'); }
   guarda() { this.d.m = Math.round(this.m); try { localStorage.retos = JSON.stringify(this.d); } catch { } }
   avanza(dt) { const J = this.J; if (J.modo === 'caminar' && !J.tren.yo && J.pos.suelo) this.m += min(J.pos.rap, 12) * dt; if ((this.t -= dt) > 0) return; this.t = .3; if (this.m - (this.d.m || 0) > 100) this.guarda(); for (const r of L) if (r[3] && !this.d[r[0]] && r[3](J, this)) { this.pon(r[0]); break; } }
