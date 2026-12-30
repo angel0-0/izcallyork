@@ -23,7 +23,7 @@ El mapa ya viene incluido en `web/mundo`, partido en bloques de 500 m: el juego 
 - Trabajar de taxi o de repartidor (tecla G): las flechas del piso te llevan por la ruta más corta y pagan mejor si llegas a tiempo y sin golpes.
 - Trazar una ruta a cualquier calle o negocio desde el mapa (tecla M).
 - Elegir el tráfico (sin, ligero, medio, pesado) y su carácter (normal, realista o agresivo). Respeta los semáforos y frena en los topes que marca OpenStreetMap.
-- Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 23 por ahora.
+- Entrar a lugares como Luna Parc, Galerías Perinorte o el Palacio Municipal: 24 por ahora.
 - Oír la radio del vehículo (tecla O): tres estaciones con cumbia, synthwave y ska compuestos al momento por el juego.
 - Jugar en celular o tableta: los botones aparecen al tocar la pantalla.
 - Cumplir 29 retos que recorren todo el juego, cada uno con su premio.

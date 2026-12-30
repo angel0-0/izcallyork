@@ -149,6 +149,10 @@ function Datos.guarda(j: Player, suelta: boolean?): boolean
 	while ocupado[j] do
 		task.wait(0.1)
 	end
+	-- si salió mientras esperaba, ya se guardó: volver a escribir pondría de nuevo el candado
+	if perfiles[j] ~= p or (not suelta and not j.Parent) then
+		return false
+	end
 	ocupado[j] = true
 	local mio = true
 	local ok = intenta(4, function()
