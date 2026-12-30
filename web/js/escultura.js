@@ -1,0 +1,3 @@
+// Esculpe mascotas en segundo plano, para que el juego no se trabe cuando aparece una raza nueva
+import { mascota } from './mascotas.js';
+onmessage = e => { const [cual, id, partes] = e.data; try { const q = mascota(id, partes), o = {}, T = []; for (const k in q) { const g = q[k]; if (!g?.isBufferGeometry) { o[k] = g; continue; } const A = {}; for (const n in g.attributes) { const a = g.attributes[n].array.slice(); A[n] = [a, g.attributes[n].itemSize]; T.push(a.buffer); } const i = g.index?.array.slice(); if (i) T.push(i.buffer); o[k] = { A, i }; } postMessage([cual, o], T); } catch (x) { postMessage([cual, null, String(x.stack || x)]); } };
