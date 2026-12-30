@@ -36,13 +36,14 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 	te.Size = Vector3.new(F.ancho * 0.8, F.alto * 0.4, F.largo * 0.42) * ES
 	te.Transparency, te.Massless = 1, true
 	te.CFrame = ch.CFrame * CFrame.new(0, F.alto * 0.42 * ES, F.largo * 0.04 * ES)
+	te.CanCollide, te.CanQuery = not F.moto, not F.moto -- las motos no tienen techo
 	te.Parent = m
 	local as = Instance.new("VehicleSeat")
 	as.Name = "Volante"
 	as.Size = Vector3.new(2, 0.4, 2)
 	as.Transparency, as.Massless, as.CanCollide = 1, true, false
 	as.MaxSpeed, as.Torque, as.TurnSpeed, as.HeadsUpDisplay = 0, 0, 0, false
-	as.CFrame = ch.CFrame * CFrame.new(-F.ancho * 0.2 * ES, -0.4, F.largo * 0.02 * ES)
+	as.CFrame = ch.CFrame * (if F.moto then CFrame.new(0, 0.2 * ES, 0.22 * ES) else CFrame.new(-F.ancho * 0.2 * ES, -0.4, F.largo * 0.02 * ES))
 	as.Parent = m
 	for _, p in { te, as } :: { BasePart } do
 		local w = Instance.new("WeldConstraint")

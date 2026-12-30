@@ -33,6 +33,10 @@ RunService.PreSimulation:Connect(function(dt)
 	local M, g = ch.AssemblyMass, Workspace.Gravity
 	local cf, v = ch.CFrame, ch.AssemblyLinearVelocity
 	local ad, der, arr = cf.LookVector, cf.RightVector, cf.UpVector
+	-- la moto empuja siempre hacia arriba del mundo, aunque vaya acostada
+	if F.moto then
+		arr = Vector3.yAxis
+	end
 	local vel = v:Dot(ad)
 	local gas, giro = s.ThrottleFloat, s.SteerFloat
 	local topeG = math.rad(F.giro) / (1 + math.abs(vel) / (13 * ES))
@@ -75,6 +79,14 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 		f += lado * lat + dir * lon
 		ch:ApplyImpulseAtPosition(f * M / 4 * dt, p - arr * largo * 0.45)
+	end
+	if F.moto then
+		-- para dar vuelta se acuesta con todo y quien la maneja; al soltar se levanta sola
+		local w = ch.AssemblyAngularVelocity
+		local quiere = math.clamp(math.atan(vel * w.Y / g), -0.7, 0.7) -- a la izquierda es positivo
+		local esta = math.asin(math.clamp(der.Y, -1, 1))
+		local rueda = w:Dot(ad)
+		ch.AssemblyAngularVelocity = w + ad * (math.clamp((esta - quiere) * 9, -5, 5) - rueda) * math.min(1, dt * 18)
 	end
 	-- aire
 	ch:ApplyImpulse(-v * v.Magnitude * 0.0006 * M * dt)
