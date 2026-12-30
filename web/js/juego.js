@@ -1,0 +1,14 @@
+import * as THREE from '../lib/three.module.js';
+import { Mundo } from './mundo.js'; import { Ambiente } from './ambiente.js'; import { Comic } from './comic.js'; import { U } from './materiales.js';
+const $ = s => document.querySelector(s), cv = $('#c');
+const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance' });
+ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.info.autoReset = false;
+const es = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .2, 60000), mundo = new Mundo('mundo/'), amb = new Ambiente(es), com = new Comic(ren);
+es.add(mundo.g);
+const J = window.J = { THREE, ren, es, cam, mundo, amb, com, U, pos: { x: 2150, y: -900, z: 60 }, gi: 0, in: -.25, modo: 'volar', t: 0 };
+function tam() { const e = Math.min(devicePixelRatio, 1.5), w = innerWidth, h = innerHeight; ren.setPixelRatio(e); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); com.tam(Math.round(w * e), Math.round(h * e)); } addEventListener('resize', tam); tam();
+const paso = (t, f) => { $('#paso').textContent = t; $('#barra i').style.width = f * 100 + '%'; };
+await mundo.inicio(ren, paso); J.pos.z = mundo.alto(J.pos.x, J.pos.y) + 45;
+J.cuadro = (dt = .016, rapido = false) => { J.t += dt; U.uT.value = J.t; const p = J.pos; cam.position.set(p.x, p.z, -p.y); cam.rotation.set(J.in, -J.gi, 0, 'YXZ'); mundo.actualiza(p.x, p.y, p.z - mundo.alto(p.x, p.y), rapido); amb.sigue(cam.position); com.u.noche.value = U.uNoche.value; ren.info.reset(); com.pinta(es, cam); };
+let a = performance.now(); const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - a) / 1000); a = t; if (!J.pausa) J.cuadro(dt); }; requestAnimationFrame(bucle);
+paso('Listo', 1); $('#menu').hidden = true;
