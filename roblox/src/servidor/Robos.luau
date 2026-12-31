@@ -77,7 +77,7 @@ function Robos.roba(j: Player)
 	if escudo then
 		escudo:Destroy() -- robar quita la protección de quien acaba de aparecer
 	end
-	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Progreso.extra(Rangos.de(j, "Asaltante")))
+	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Rangos.extra(j, "Asaltante"))
 	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0 }
 	Buscado.falta(j, ESTRELLAS_ROBO)
 	Buscado.botin(j, true)
@@ -99,6 +99,7 @@ function Robos.arresta(quien: Player?, j: Player)
 	local dura, fianza = GALERAS + GALERAS_ESTRELLA * estrellas, R.fianza * math.max(1, estrellas)
 	sinBotin(j)
 	Buscado.limpia(j)
+	Rangos.fama(j, bando(j), -4)
 	cerca[j] = nil
 	preso[j] = { hasta = os.clock() + dura, fianza = fianza }
 	j:SetAttribute("Fianza", fianza) -- antes que Preso: la interfaz se repinta con Preso
@@ -116,7 +117,7 @@ function Robos.arresta(quien: Player?, j: Player)
 		-- un rango alto y más estrellas valen más: conviene perseguir a quien ya sabe, no a quien empieza
 		local suRango = Rangos.de(j, "Asaltante")
 		local extras = math.max(0, estrellas - 1)
-		local premio = math.floor(R.premio * Progreso.extra(Rangos.de(quien, "Patrullero")) * (1 + 0.15 * (suRango - 1)) * (1 + 0.2 * extras))
+		local premio = math.floor(R.premio * Rangos.extra(quien, "Patrullero") * (1 + 0.15 * (suRango - 1)) * (1 + 0.2 * extras))
 		Datos.suma(quien, premio)
 		Retos.suma(quien, "arrestos")
 		Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}: +${premio}`)
@@ -131,6 +132,43 @@ function Robos.libera(j: Player)
 		j:SetAttribute("Fianza", nil)
 		lleva(j, Zona.salida)
 		Aviso:FireClient(j, "Quedaste libre.")
+	end
+end
+
+-- se salió por la ventana: aparece lejos de la comandancia y con tres estrellas
+local ultimaFuga: { [number]: number } = {}
+function Robos.fuga(j: Player)
+	if not preso[j] then
+		return
+	end
+	preso[j] = nil
+	j:SetAttribute("Preso", nil)
+	j:SetAttribute("Fianza", nil)
+	local lejos = {}
+	for _, p in Zona.entregas :: { Vector3 } do
+		if (p - Zona.salida.Position).Magnitude > 80 * Config.E then
+			table.insert(lejos, p)
+		end
+	end
+	lleva(j, if #lejos > 0 then CFrame.new(lejos[azar:NextInteger(1, #lejos)] + Vector3.new(0, 4, 0)) else Zona.salida)
+	Buscado.falta(j, 3)
+	Retos.suma(j, "fugas")
+	-- dejarse agarrar a propósito para fugarse no debe ser negocio
+	if os.clock() - (ultimaFuga[j.UserId] or -1e9) > 180 then
+		ultimaFuga[j.UserId] = os.clock()
+		Datos.suma(j, 150)
+		Aviso:FireClient(j, "¡Te fugaste! +$150. Te buscan por todos lados.")
+		if bando(j) == "Barrio" then
+			Rangos.gana(j, "Asaltante", 20)
+		end
+	else
+		Aviso:FireClient(j, "¡Te fugaste otra vez! Te buscan por todos lados.")
+	end
+end
+function Robos.castiga(j: Player, seg: number)
+	local pena = preso[j]
+	if pena then
+		pena.hasta = math.min(pena.hasta + seg, os.clock() + 90)
 	end
 end
 

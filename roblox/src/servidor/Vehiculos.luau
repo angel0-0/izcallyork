@@ -30,6 +30,7 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 	m.Name = "Carro"
 	m:SetAttribute("Tipo", tipo)
 	m:SetAttribute("Color", color)
+	m:SetAttribute("Casa", lugar * CFrame.new(0, F.centro * ES, 0))
 	local ch = Instance.new("Part")
 	ch.Name = "Chasis"
 	ch.Size = Vector3.new(F.ancho * 0.94, F.alto * 0.46, F.largo * 0.96) * ES
@@ -59,6 +60,7 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 	end
 	local pr = Instance.new("ProximityPrompt")
 	pr.Name, pr.ActionText, pr.ObjectText = "Subirse", "Manejar", F.nombre
+	pr.KeyboardKeyCode = Enum.KeyCode.F
 	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.25, 12, false
 	pr.Parent = ch
 	m.PrimaryPart = ch

@@ -215,6 +215,8 @@ local function arma(lugar: CFrame): (Model, Humanoid, BasePart)
 	return m, h, r
 end
 
+Buscado.figura = arma -- también viste al custodio de galeras
+
 -- un punto de la calle a cielo abierto, a buena distancia; nil si esta vez no salió
 local function lugarCerca(de: Vector3): Vector3?
 	for _ = 1, 14 do

@@ -24,19 +24,19 @@ local Config = {
 		alcanceLargo = 55 * E,
 		cargas = 2,
 		cargasLargo = 3,
-		recargaPiso = 0.95, -- cargas por segundo
-		recargaAire = 0.5,
+		recargaPiso = 5, -- cargas por segundo
+		recargaAire = 0.45,
 		vuela = 135 * E, -- velocidad de la punta
 		jala = 37 * E,
-		tope = 27 * E,
+		tope = 36 * E,
 		balanceo = 15 * E,
 		gravedadColgado = 0.55 * 12 * E,
-		duraMax = 4.5,
+		velMax = 46 * E, -- lo más rápido que se llega colgándose
 	},
 
 	-- El servidor no deja pasar de aquí (con margen por retraso de la red)
 	VelMaxPie = 14 * E,
-	VelMaxGancho = 40 * E,
+	VelMaxGancho = 48 * E,
 	VelMaxAuto = 52 * E,
 
 	Habil = {
@@ -61,7 +61,18 @@ local Config = {
 		Taxista = { nombre = "Taxista", bando = "Civiles", rangos = { "Chalán", "Operador", "Ruletero", "Jefe de ruta", "Dueño de base" }, como = "Lleva pasaje en auto", extra = true },
 		Asaltante = { nombre = "Asaltante", bando = "Barrio", rangos = { "Carterista", "Ratero", "Asaltante", "Profesional", "Maestro del golpe" }, como = "Lleva el botín a la bodega" },
 		Patrullero = { nombre = "Patrullero", bando = "Policias", rangos = { "Cadete", "Oficial", "Oficial primero", "Sargento", "Comandante" }, como = "Arresta a quien trae botín o estrellas" },
+		Mecanico = { nombre = "Mecánico", bando = "Civiles", rangos = { "Ayudante", "Oficial", "Maestro", "Afinador", "Preparador" }, como = "Repara autos descompuestos", extra = true },
+		Paramedico = { nombre = "Paramédico", bando = "Civiles", rangos = { "Voluntario", "Cadete", "Titular", "Jefe de turno", "Comandante" }, como = "Atiende a quien se marea en la calle", extra = true },
+		Robacarros = { nombre = "Robacarros", bando = "Barrio", rangos = { "Curioso", "Ganzúa", "Deshuesador", "Exportador", "Fantasma" }, como = "Lleva a la bodega el auto pedido", extra = true },
+		Contrabandista = { nombre = "Contrabandista", bando = "Barrio", rangos = { "Mandadero", "Bodeguero", "Rutero", "Enlace", "Capo de la ruta" }, como = "Saca cajas de la bodega", extra = true },
+		Transito = { nombre = "Tránsito", bando = "Policias", rangos = { "Banderero", "Agente", "Motociclista", "Supervisor", "Jefe de sector" }, como = "Multa autos mal estacionados", extra = true },
 	},
+
+	-- la fama de cada bando va de 0 a 100: cada 25 puntos pagan un poco más en todas sus chambas
+	Fama = { porCada = 25, paga = 0.03, sube = 0.12, nombres = { Civiles = "Confianza", Barrio = "Notoriedad", Policias = "Servicio" } },
+
+	DIA = 1200, -- segundos que dura un día completo
+	Cimas = { ["Luna Parc"] = 500, ["Plaza segura"] = 250 }, -- premio diario por llegar arriba de los cubos
 
 	-- medidas en metros, de los modelos propios; centro = altura del chasis sobre el piso
 	Autos = AUTOS,
@@ -74,7 +85,7 @@ local Config = {
 		pintura = { nombre = "Lanzapintura", precio = 5200, orden = 5 },
 		lanza = { nombre = "Lanzachihuahuas", precio = 9500, orden = 6 },
 	},
-	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 6.5, radioPropio = 5.5 },
+	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 7.5, radioPropio = 6, lejos = 34, alto = 46 },
 
 	Robo = { min = 160, max = 320, espera = 60, dura = 240, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
 

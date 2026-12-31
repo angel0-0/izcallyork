@@ -13,6 +13,22 @@ function Rangos.de(j: Player, chamba: string): number
 	return if p then Progreso.rango(p.rangos[chamba] or 0) else 1
 end
 
+-- cuánto se le paga de más por su rango en la chamba y por la fama de su bando
+function Rangos.extra(j: Player, chamba: string): number
+	local p, C, F = Datos.de(j), (Config.Chambas :: any)[chamba], Config.Fama
+	local fama = if p and C then p.fama[C.bando] or 0 else 0
+	return Progreso.extra(Rangos.de(j, chamba)) * (1 + F.paga * math.floor(fama / F.porCada))
+end
+
+-- la fama también baja: con abusos, arrestos o estrellas
+function Rangos.fama(j: Player, bando: string, cuanto: number)
+	local p = Datos.de(j)
+	if p and (Config.Bandos :: any)[bando] and cuanto == cuanto then
+		p.fama[bando] = math.clamp((p.fama[bando] or 0) + cuanto, 0, 100)
+		Datos.publica(j)
+	end
+end
+
 function Rangos.gana(j: Player, chamba: string, cuanto: number)
 	local p = Datos.de(j)
 	local C = (Config.Chambas :: any)[chamba]
@@ -23,6 +39,7 @@ function Rangos.gana(j: Player, chamba: string, cuanto: number)
 	local n0, r0 = Progreso.nivel(p.puntos), Rangos.de(j, chamba)
 	p.puntos = math.min(p.puntos + cuanto, 1e9)
 	p.rangos[chamba] = math.min((p.rangos[chamba] or 0) + cuanto, 1e9)
+	p.fama[C.bando] = math.clamp((p.fama[C.bando] or 0) + cuanto * Config.Fama.sube, 0, 100)
 	Datos.publica(j)
 	local n1, r1 = Progreso.nivel(p.puntos), Rangos.de(j, chamba)
 	if r1 > r0 then

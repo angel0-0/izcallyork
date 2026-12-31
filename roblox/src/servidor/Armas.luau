@@ -176,7 +176,7 @@ end
 
 local function empuja(j: Player, v: Vector3)
 	-- la física de cada personaje vive en su teléfono: se le manda el empujón y se le da margen a la revisión de velocidad
-	Gancho.margen(j, 3)
+	Gancho.margen(j, if v.Magnitude > 20 * E then 9 else 3)
 	Remoto:FireClient(j, "empuja", v)
 end
 
@@ -232,12 +232,13 @@ local function explota(q: Tiro, donde: Vector3)
 		local d = r.Position - donde
 		local radio = (if j == q.j then A.radioPropio else A.radio) * E
 		if d.Magnitude < radio then
-			local f = 1 - d.Magnitude / radio
-			local v = plano(d) * 9 * f * E + Vector3.new(0, 20 * f * E, 0)
+			-- con raíz: aunque caiga a media distancia el empujón sigue siendo exagerado
+			local f = math.sqrt(1 - d.Magnitude / radio)
+			local v = plano(d) * A.lejos * f * E + Vector3.new(0, A.alto * f * E, 0)
 			if j == q.j then
 				empuja(j, v) -- a quien dispara solo lo avienta
 			else
-				golpe(q.j, j, 8 + 18 * f, v)
+				golpe(q.j, j, 8 + 18 * f * f, v)
 			end
 		end
 	end

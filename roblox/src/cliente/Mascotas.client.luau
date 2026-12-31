@@ -62,8 +62,8 @@ RunService.Heartbeat:Connect(function(dt)
 		local r = c and c:FindFirstChild("HumanoidRootPart")
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local id = (j:GetAttribute("Mascota") :: string?) or ""
-		-- en un vehículo se queda esperando, y lejos de ti no se dibuja
-		if not r or not r:IsA("BasePart") or not h or h.SeatPart or h.Health <= 0 or not Catalogo.Cosas[id] or (aqui - r.Position).Magnitude > LEJOS then
+		-- lejos de ti no se dibuja
+		if not r or not r:IsA("BasePart") or not h or h.Health <= 0 or not Catalogo.Cosas[id] or (aqui - r.Position).Magnitude > LEJOS then
 			quita(j)
 			continue
 		end
@@ -73,6 +73,24 @@ RunService.Heartbeat:Connect(function(dt)
 		if not a or a.id ~= id then
 			arma(j, id, meta)
 			continue
+		end
+		local as = h.SeatPart
+		if as and as.Parent then
+			-- va contigo: en moto atrás, con las patas de adelante en tus hombros; en auto, en el techo
+			local F = (Config.Autos :: any)[as.Parent:GetAttribute("Tipo")]
+			local ch = as.Parent:FindFirstChild("Chasis")
+			if F and ch and ch:IsA("BasePart") then
+				local v = ch.AssemblyLinearVelocity.Magnitude
+				a.paso += dt * (4 + v * 0.1)
+				local mece = math.sin(a.paso * 1.7) * math.min(0.12, v * 0.0015)
+				local en = if F.moto then CFrame.new(0, (0.92 - F.centro) * Config.E, 0.78 * Config.E) * CFrame.Angles(0.95 + mece, 0, mece) else CFrame.new(0, (F.alto - F.centro + 0.02) * Config.E, 0.1 * Config.E) * CFrame.Angles(mece, 0, mece * 0.6)
+				a.base.CFrame = ch.CFrame * en
+				a.p, a.vel = ch.Position, 0
+				for i, q in a.patas do
+					q.w.C0 = q.base * CFrame.Angles(if F.moto then 0.5 else math.sin(a.paso + i) * 0.12, 0, 0) * (q.w:GetAttribute("Centro") :: CFrame)
+				end
+				continue
+			end
 		end
 		local d = Vector3.new(meta.X - a.p.X, 0, meta.Z - a.p.Z)
 		local lejos = d.Magnitude

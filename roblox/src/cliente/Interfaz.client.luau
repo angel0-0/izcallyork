@@ -11,6 +11,7 @@ local Remotos = ReplicatedStorage:WaitForChild("Remotos")
 local Config = require(Compartido:WaitForChild("Config"))
 local Catalogo = require(Compartido:WaitForChild("Catalogo"))
 local Progreso = require(Compartido:WaitForChild("Progreso"))
+local Mallas = require(Compartido:WaitForChild("Mallas"))
 local Pide = Remotos:WaitForChild("Pide") :: RemoteFunction
 local yo = Players.LocalPlayer
 
@@ -51,12 +52,10 @@ end
 
 -- ---------- siempre a la vista ----------
 -- abajo al centro: arriba a la izquierda el chat tapa los botones y se queda con los clics
-local menu = crea("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(600, 42), BackgroundTransparency = 1 }, gui)
+local menu = crea("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(740, 42), BackgroundTransparency = 1, Name = "Menu" }, gui)
 crea("UIListLayout", { Padding = UDim.new(0, 9), FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, menu)
 local dinero = texto("$0", 30, { Size = UDim2.fromOffset(116, 40), BackgroundTransparency = 0, BackgroundColor3 = AMA, LayoutOrder = 1 }, menu)
 borde(dinero)
-local punto = texto("•", 30, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), TextColor3 = Color3.new(1, 1, 1) }, gui)
-crea("UIStroke", { Thickness = 2, Color = TINTA }, punto)
 local aviso = texto("", 26, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(520, 46), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 0, BackgroundColor3 = PAPEL, Visible = false, TextWrapped = true }, gui)
 borde(aviso)
 local nAviso = 0
@@ -81,11 +80,6 @@ end
 cambia("Dinero", function(v)
 	dinero.Text = `${v or 0}`
 end)
-cambia("Cargas", function(v)
-	punto.Text = if yo:GetAttribute("TieneGancho") then string.rep("•", math.max(1, v or 0)) else "·"
-	punto.TextColor3 = if (v or 0) > 0 then AMA else ROJO
-end)
-
 -- ---------- destino del encargo ----------
 local marca: Part? = nil
 local letrero: TextLabel? = nil
@@ -112,7 +106,7 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- ---------- botín y galeras ----------
-local estado = texto("", 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -64), Size = UDim2.fromOffset(420, 40), BackgroundTransparency = 0, BackgroundColor3 = ROJO, TextColor3 = PAPEL, Visible = false }, gui)
+local estado = texto("", 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -64), Size = UDim2.fromOffset(460, 40), BackgroundTransparency = 0, BackgroundColor3 = ROJO, TextColor3 = PAPEL, Visible = false }, gui)
 borde(estado)
 local pagar = boton(`Pagar fianza · ${Config.Robo.fianza}`, { Name = "Fianza", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112), Size = UDim2.fromOffset(230, 42), BackgroundColor3 = AMA, Visible = false }, gui, function()
 	local ok, e = Pide:InvokeServer("fianza")
@@ -124,10 +118,11 @@ local function refresca()
 	local p, b = yo:GetAttribute("Preso"), yo:GetAttribute("Botin")
 	estado.Visible, pagar.Visible = p ~= nil or b ~= nil, p ~= nil
 	pagar.Text = `Pagar fianza · ${yo:GetAttribute("Fianza") or Config.Robo.fianza}`
-	estado.Text = if p then `En galeras: {p} s` elseif b then `Llevas ${b} de botín: busca la bodega` else ""
+	estado.Text = if p then `En galeras: {p} s · barrotes flojos {yo:GetAttribute("Barrotes") or 0} de 5` elseif b then `Llevas ${b} de botín: busca la bodega` else ""
 end
 yo:GetAttributeChangedSignal("Preso"):Connect(refresca)
 yo:GetAttributeChangedSignal("Botin"):Connect(refresca)
+yo:GetAttributeChangedSignal("Barrotes"):Connect(refresca)
 
 -- los policías ven a quien trae botín; quien lo trae ve la bodega
 local seen: { [Player]: Highlight } = {}
@@ -196,69 +191,301 @@ end
 
 local mio: any = { tiene = {}, puesto = {} }
 local tipoVisto = "r"
-local cajas: (tipo: string, sale: any?) -> ()
-function cajas(tipo: string, sale: any?)
-	tipoVisto = tipo
-	local T = (Catalogo.Tipos :: any)[tipo]
-	limpia(`Caja: {T.nombre}`)
-	local f = renglon(46)
-	for i, k in { "r", "g", "m", "v" } do
-		local q = (Catalogo.Tipos :: any)[k]
-		boton(q.nombre, { Position = UDim2.new((i - 1) / 4, 0, 0, 3), Size = UDim2.new(1 / 4, -8, 0, 40), TextSize = 18, BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
-			cajas(k)
-		end)
+local ORDEN = { "r", "g", "m", "v" }
+local CAJA = {
+	r = { color = Color3.fromHex("e8792b"), muestra = { "r70", "r60", "r50" } },
+	g = { color = Color3.fromHex("2b9fc5"), muestra = { "g70", "g60", "g50" } },
+	m = { color = Color3.fromHex("5fae3e"), muestra = { "m70", "m60", "m50" } },
+	v = { color = Color3.fromHex("a24bc0"), muestra = { "v60", "v50", "v40" } },
+} :: { [string]: { color: Color3, muestra: { string } } }
+
+-- foto en 3D de una cosa. Las mallas se arman una vez y después solo se copian
+local fotos: { [string]: ViewportFrame } = {}
+local function foto(id: string, padre: Instance, props: { [string]: any })
+	local v = crea("ViewportFrame", { BackgroundTransparency = 1, Ambient = Color3.fromHex("c9c4d0"), LightColor = Color3.fromHex("fff4dc"), LightDirection = Vector3.new(-0.6, -1, -0.8) }, nil)
+	for k, q in props do
+		v[k] = q
 	end
-	if sale then
-		for _, s in sale.sale do
-			local c = Catalogo.Cosas[s.id]
-			local R = Catalogo.Rarezas[c.rareza]
-			local g = renglon(44, R.color)
-			borde(g)
-			local l = texto(`  {R.nombre}: {c.nombre}{if s.repetida then `  (repetido, +${R.regresa})` else "  ¡NUEVO!"}`, 26, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if c.rareza == 7 then PAPEL else TINTA }, g)
-			l.TextTransparency = 1
-			TweenService:Create(l, TweenInfo.new(0.35), { TextTransparency = 0 }):Play()
+	v.Parent = padre
+	task.spawn(function()
+		local ya = fotos[id]
+		if not ya then
+			local cosa = Catalogo.Cosas[id]
+			if not cosa then
+				return
+			end
+			local h = Mallas.modelo(if cosa.tipo == "m" then `{id}_cuerpo` elseif cosa.tipo == "v" then "auto_sedan" else cosa.modelo or "garra")
+			if not h then
+				return
+			end
+			local w = Instance.new("ViewportFrame")
+			local lo, hi = Vector3.one * 1e9, Vector3.one * -1e9
+			for k, base in { fijo = h.fijo, tinte = h.tinte } :: { [string]: MeshPart? } do
+				if base then
+					local p = base:Clone()
+					local en = (base:GetAttribute("Centro") :: Vector3?) or Vector3.zero
+					p.CFrame, p.Anchored = CFrame.new(en), true
+					p.Color = if k == "tinte" then cosa.tinte or cosa.color or Color3.new(1, 1, 1) else Color3.new(1, 1, 1)
+					lo, hi = lo:Min(en - p.Size / 2), hi:Max(en + p.Size / 2)
+					p.Parent = w
+				end
+			end
+			if cosa.tipo == "g" and cosa.color then
+				-- un tramo de cable con su color
+				local t = Instance.new("Part")
+				t.Size, t.Color, t.Material = Vector3.new(0.03, 0.03, 0.3), cosa.color, Enum.Material.Neon
+				t.CFrame, t.Anchored = CFrame.new(0, 0, hi.Z + 0.15), true
+				t.Parent = w
+				hi = hi:Max(Vector3.new(hi.X, hi.Y, hi.Z + 0.3))
+			end
+			local medio, r = (lo + hi) / 2, (hi - lo).Magnitude / 2
+			local cam = Instance.new("Camera")
+			cam.FieldOfView = 32
+			cam.CFrame = CFrame.lookAt(medio + Vector3.new(0.62, 0.42, -1).Unit * r * 3.5, medio)
+			cam.Parent = w
+			w.CurrentCamera = cam
+			fotos[id] = w
+			ya = w
+		end
+		if ya and v.Parent then
+			for _, o in ya:GetChildren() do
+				local q = o:Clone()
+				q.Parent = v
+				if q:IsA("Camera") then
+					v.CurrentCamera = q
+				end
+			end
+		end
+	end)
+	return v
+end
+local function tarjeta(id: string, props: { [string]: any }, padre: Instance, conFoto: boolean?): Frame
+	local cosa = Catalogo.Cosas[id]
+	local R = Catalogo.Rarezas[cosa.rareza]
+	local f = crea("Frame", { BackgroundColor3 = R.color, BorderSizePixel = 0 }, nil)
+	for k, q in props do
+		f[k] = q
+	end
+	borde(f, 3)
+	crea("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.62, 0.6, 0.7)) }, f)
+	f.Parent = padre
+	if conFoto ~= false then
+		foto(id, f, { Size = UDim2.new(1, -8, 1, -30), Position = UDim2.fromOffset(4, 4) })
+	end
+	local l = texto(cosa.nombre, 17, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 0, BackgroundColor3 = TINTA, TextColor3 = if cosa.rareza == 7 then Color3.fromHex("c9a8ff") else R.color, TextScaled = true }, f)
+	crea("UITextSizeConstraint", { MaxTextSize = 18, MinTextSize = 8 }, l)
+	crea("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, l)
+	return f
+end
+
+-- ---------- ruleta ----------
+local azar = Random.new()
+local function cualquiera(tipo: string): string
+	local L = Catalogo.Listas[tipo][Catalogo.rarezaDe(azar:NextInteger(1, 10000))]
+	return L[azar:NextInteger(1, #L)].id
+end
+local girando = false
+local function ruleta(tipo: string, r: any, alTerminar: () -> ())
+	girando = true
+	local n = #r.sale
+	local telon = crea("TextButton", { Name = "Ruleta", Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 1, 120), Position = UDim2.fromOffset(0, -60), BackgroundColor3 = TINTA, BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 20 }, gui)
+	local H = math.clamp((gui.AbsoluteSize.Y - 150) / n, 62, 150) - 10
+	local ANCHO, PASO = H * 1.05, H * 1.05 + 10
+	local CUANTAS, CAE = if n > 1 then 26 else 44, if n > 1 then 22 else 38
+	local titulo2 = texto("¡A ver qué sale!", 44, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 66), Size = UDim2.fromOffset(600, 52), TextColor3 = AMA, ZIndex = 21 }, telon)
+	crea("UIStroke", { Thickness = 3, Color = TINTA }, titulo2)
+	local arriba = 60 + math.max(64, (gui.AbsoluteSize.Y - n * (H + 10)) / 2)
+	local tiras, giros = {}, {}
+	for i, q in r.sale do
+		local ventana = crea("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, arriba + (i - 1) * (H + 10)), Size = UDim2.new(0.86, 0, 0, H), BackgroundColor3 = Color3.fromHex("2c2533"), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 21 }, telon)
+		borde(ventana, 3, AMA)
+		local tira = crea("Frame", { Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(CUANTAS * PASO, H), BackgroundTransparency = 1, ZIndex = 21 }, ventana)
+		for k = 1, CUANTAS do
+			local id = if k == CAE then q.id else cualquiera(tipo)
+			local t = tarjeta(id, { Name = tostring(k), Position = UDim2.fromOffset((k - 1) * PASO, 5), Size = UDim2.fromOffset(ANCHO, H - 10), ZIndex = 21 }, tira)
+			crea("UIScale", {}, t)
+		end
+		-- la aguja del centro
+		crea("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 5, 1, 0), BackgroundColor3 = ROJO, BorderSizePixel = 0, ZIndex = 23 }, ventana)
+		-- no siempre cae justo a la mitad de la tarjeta
+		local x = -((CAE - 1) * PASO + ANCHO / 2 + azar:NextNumber(-0.36, 0.36) * ANCHO)
+		local g = TweenService:Create(tira, TweenInfo.new((if n > 1 then 2.6 + i * 0.55 else 5.2), Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, x, 0, 0) })
+		tiras[i], giros[i] = { tira = tira, x = x, ventana = ventana }, g
+	end
+	-- un toque se salta el giro
+	local salta = false
+	telon.Activated:Connect(function()
+		salta = true
+	end)
+	task.wait(0.25)
+	for _, g in giros do
+		g:Play()
+	end
+	local t0, dura = os.clock(), if n > 1 then 2.6 + n * 0.55 else 5.2
+	local listo: { [number]: boolean } = {}
+	local mejor = 1
+	while os.clock() - t0 < dura and not salta do
+		RunService.Heartbeat:Wait()
+		for i, g in giros do
+			if not listo[i] and g.PlaybackState == Enum.PlaybackState.Completed then
+				listo[i] = true
+				local e = tiras[i].tira:FindFirstChild(tostring(CAE))
+				local u = e and e:FindFirstChildOfClass("UIScale")
+				if u then
+					TweenService:Create(u, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1.06 }):Play()
+				end
+			end
 		end
 	end
-	local g = renglon(52)
+	for i, g in giros do
+		g:Cancel()
+		tiras[i].tira.Position = UDim2.new(0.5, tiras[i].x, 0, 0)
+	end
+	for i, q in r.sale do
+		if Catalogo.Cosas[q.id].rareza > Catalogo.Cosas[r.sale[mejor].id].rareza then
+			mejor = i
+		end
+	end
+	task.wait(if n > 1 then 0.7 else 0.35)
+	-- el premio: destello del color de su rareza y la tarjeta en grande
+	local q = r.sale[mejor]
+	local cosa = Catalogo.Cosas[q.id]
+	local R = Catalogo.Rarezas[cosa.rareza]
+	for _, e in tiras do
+		e.ventana.Visible = n > 1
+	end
+	if n == 1 then
+		local rayos = crea("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, ZIndex = 21 }, telon)
+		for k = 0, 11 do
+			crea("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1500, 34), Rotation = k * 15, BackgroundColor3 = R.color, BackgroundTransparency = 0.72, BorderSizePixel = 0, ZIndex = 21 }, rayos)
+		end
+		TweenService:Create(rayos, TweenInfo.new(9, Enum.EasingStyle.Linear), { Rotation = 90 }):Play()
+		local lado = math.min(300, gui.AbsoluteSize.Y - 260)
+		local t = tarjeta(q.id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(lado, lado), ZIndex = 24 }, telon)
+		local u = crea("UIScale", { Scale = 0.2 }, t)
+		TweenService:Create(u, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	titulo2.Text = if n > 1 then `Lo mejor: {cosa.nombre} ({R.nombre})` else `¡{R.nombre}!`
+	titulo2.TextColor3 = if cosa.rareza == 7 then Color3.fromHex("c9a8ff") else R.color
+	local pie = if r.regresa > 0 then `Repetidos: te regresan ${r.regresa}` else "¡Nuevo en tu inventario!"
+	texto(pie .. "   ·   toca para seguir", 24, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -76), Size = UDim2.fromOffset(640, 34), TextColor3 = PAPEL, ZIndex = 24 }, telon)
+	salta = false
+	local t1 = os.clock()
+	while not salta and os.clock() - t1 < 12 do
+		task.wait()
+	end
+	telon:Destroy()
+	girando = false
+	alTerminar()
+end
+
+-- ---------- tienda de cajas ----------
+local function cajas(tipo: string)
+	tipoVisto = tipo
+	local T = (Catalogo.Tipos :: any)[tipo]
+	limpia("Cajas sorpresa")
+	local f = renglon(168)
+	for i, k in ORDEN do
+		local q, C = (Catalogo.Tipos :: any)[k], CAJA[k]
+		local b = boton("", { Name = "Caja_" .. k, Position = UDim2.new((i - 1) / 4, 3, 0, 5), Size = UDim2.new(1 / 4, -10, 1, -10), BackgroundColor3 = C.color }, f, function()
+			cajas(k)
+		end)
+		crea("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), if k == tipo then Color3.new(0.85, 0.85, 0.85) else Color3.new(0.45, 0.43, 0.5)) }, b)
+		foto(C.muestra[1], b, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.02), Size = UDim2.new(0.9, 0, 0.72, 0) })
+		local l = texto(q.nombre, 20, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 0, BackgroundColor3 = if k == tipo then AMA else TINTA, TextColor3 = if k == tipo then TINTA else PAPEL, TextWrapped = true, TextScaled = true }, b)
+		crea("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 9 }, l)
+	end
+	local g = renglon(56)
 	for i, n in Config.Caja.porVez do
-		boton(`Abrir {n} · ${n * Config.Caja.precio}`, { Name = `Abrir{n}`, Position = UDim2.fromOffset((i - 1) * 206, 4), Size = UDim2.fromOffset(196, 44), BackgroundColor3 = AMA }, g, function()
+		boton(`Abrir {n} · ${n * Config.Caja.precio}`, { Name = `Abrir{n}`, Position = UDim2.new((i - 1) / 2, 3, 0, 4), Size = UDim2.new(1 / 2, -10, 0, 48), TextSize = 28, BackgroundColor3 = AMA }, g, function()
+			if girando then
+				return
+			end
 			local ok, r = Pide:InvokeServer("abre", tipoVisto, n)
 			if ok then
 				mio.tiene, mio.puesto = r.tiene, r.puesto
-				cajas(tipoVisto, r)
+				ruleta(tipoVisto, r, function()
+					if panel.Visible then
+						cajas(tipoVisto)
+					end
+				end)
 			else
 				avisa(r)
 			end
 		end)
 	end
-	parrafo(`{T.texto}. Solo cambian cómo te ves, nunca dan ventaja, y se pagan con dinero que ganas jugando. Probabilidad de cada cosa (redondeada; la suma exacta es 100 %):`)
+	parrafo(`{T.texto}. Solo cambian cómo te ves, nunca dan ventaja, y se pagan con dinero que ganas jugando. Lo que puede salir y su probabilidad (redondeada; la suma exacta es 100 %):`)
 	for r, L in Catalogo.Listas[tipo] do
 		local R = Catalogo.Rarezas[r]
 		for _, c in L do
-			local tiene = mio.tiene[c.id]
-			local h = renglon(38, R.color)
+			local h = renglon(30, R.color)
 			borde(h, 2)
-			texto(`  {R.nombre} · {c.nombre}`, 21, { Size = UDim2.new(1, -200, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if r == 7 then PAPEL else TINTA }, h)
-			texto(string.format("%.3f %%", Catalogo.probabilidad(c.id)), 21, { Position = UDim2.new(1, -200, 0, 0), Size = UDim2.fromOffset(86, 38), TextColor3 = if r == 7 then PAPEL else TINTA }, h)
-			if tiene then
-				local puesto = mio.puesto[c.tipo] == c.id
-				boton(if puesto then "Quitar" else "Poner", { Position = UDim2.new(1, -106, 0, 4), Size = UDim2.fromOffset(98, 30), TextSize = 19, BackgroundColor3 = if puesto then AMA else PAPEL }, h, function()
-					local ok, q = Pide:InvokeServer("pon", c.id)
-					if ok then
-						mio.tiene, mio.puesto = q.tiene, q.puesto
-						cajas(tipoVisto)
-					else
-						avisa(q)
-					end
-				end)
+			local col = if r == 7 then PAPEL else TINTA
+			texto(`  {R.nombre} · {c.nombre}{if mio.tiene[c.id] then "  ✔" else ""}`, 19, { Size = UDim2.new(1, -110, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = col }, h)
+			texto(string.format("%.3f %%", Catalogo.probabilidad(c.id)), 19, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.fromOffset(96, 30), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = col }, h)
+		end
+	end
+end
+
+-- ---------- inventario ----------
+local function inventario()
+	limpia("Tu inventario")
+	local total, tengo = 0, 0
+	for _ in Catalogo.Cosas do
+		total += 1
+	end
+	for id in mio.tiene do
+		tengo += if Catalogo.Cosas[id] then 1 else 0
+	end
+	parrafo(`Tienes {tengo} de {total}. Toca una cosa para ponértela o quitártela.`)
+	for _, k in ORDEN do
+		local L = {}
+		for _, porRareza in Catalogo.Listas[k] do
+			for _, c in porRareza do
+				if mio.tiene[c.id] then
+					table.insert(L, c)
+				end
 			end
+		end
+		table.sort(L, function(a, b)
+			return if a.rareza ~= b.rareza then a.rareza > b.rareza else a.id < b.id
+		end)
+		orden += 1
+		texto((Catalogo.Tipos :: any)[k].nombre, 27, { Size = UDim2.new(1, 0, 0, 32), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ROJO, LayoutOrder = orden }, lista)
+		if #L == 0 then
+			parrafo("Todavía nada. Sale en su caja.")
+			continue
+		end
+		orden += 1
+		local r = crea("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = orden }, lista)
+		crea("UIGridLayout", { CellSize = UDim2.fromOffset(122, 128), CellPadding = UDim2.fromOffset(11, 11), SortOrder = Enum.SortOrder.LayoutOrder }, r)
+		crea("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 5) }, r)
+		for i, c in L do
+			local puesto = mio.puesto[k] == c.id
+			local t = tarjeta(c.id, { LayoutOrder = i, Name = c.id }, r)
+			if puesto then
+				texto("PUESTO", 17, { Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(58, 20), BackgroundTransparency = 0, BackgroundColor3 = AMA, ZIndex = 7 }, t)
+			end
+			local b = crea("TextButton", { Text = "", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 8 }, t)
+			b.Activated:Connect(function()
+				local ok, q = Pide:InvokeServer("pon", c.id)
+				if ok then
+					mio.tiene, mio.puesto = q.tiene, q.puesto
+					local alto = lista.CanvasPosition
+					inventario()
+					lista.CanvasPosition = alto
+				else
+					avisa(q)
+				end
+			end)
 		end
 	end
 end
 
 local function bandos()
 	limpia("¿De qué lado estás?")
-	for n, b in Config.Bandos :: any do
+	for _, n in { "Civiles", "Barrio", "Policias" } do
+		local b = (Config.Bandos :: any)[n]
 		local g = renglon(76, BrickColor.new(b.color).Color)
 		borde(g)
 		texto(`  {if n == "Policias" then "Policías" else n}`, 34, { Size = UDim2.new(1, -150, 0, 40), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = PAPEL }, g)
@@ -306,7 +533,25 @@ local function rangos()
 	texto(`  Nivel de ciudad {n}`, 28, { Size = UDim2.new(1, 0, 0, 34), TextXAlignment = Enum.TextXAlignment.Left }, g)
 	barra(g, parte, { Position = UDim2.new(0, 12, 0, 38), Size = UDim2.new(1, -24, 0, 12) })
 	parrafo("Sube con todo lo que haces. Abre el doble salto en el 8, el gancho en el 18, el cable largo en el 35 y el segundo gancho en el 60. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
+	for _, b in { "Civiles", "Barrio", "Policias" } do
+		local v = (yo:GetAttribute("Fama" .. b) or 0) :: number
+		local q = renglon(50, Color3.new(1, 1, 1))
+		borde(q, 2)
+		texto(`  {Config.Fama.nombres[b]}: {v} de 100`, 22, { Size = UDim2.new(1, -150, 0, 30), TextXAlignment = Enum.TextXAlignment.Left }, q)
+		texto(`+{math.floor(v / Config.Fama.porCada) * math.floor(Config.Fama.paga * 100 + 0.5)} % de paga`, 18, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.fromOffset(140, 30), TextXAlignment = Enum.TextXAlignment.Right }, q)
+		local l = barra(q, v / 100, { Position = UDim2.new(0, 12, 0, 33), Size = UDim2.new(1, -24, 0, 9) })
+		l.BackgroundColor3 = BrickColor.new((Config.Bandos :: any)[b].color).Color
+	end
+	parrafo("La fama de cada bando sube con sus chambas y baja si te arrestan.")
+	local CH = {}
 	for k, C in Config.Chambas :: any do
+		table.insert(CH, { k = k, C = C, o = (if yo.Team and yo.Team.Name == C.bando then "0" else "1" .. C.bando) .. (if C.extra then "1" else "0") .. C.nombre })
+	end
+	table.sort(CH, function(a, b)
+		return a.o < b.o
+	end)
+	for _, z in CH do
+		local k, C = z.k, z.C
 		local p = (yo:GetAttribute("Puntos" .. k) or 0) :: number
 		local r = Progreso.rango(p)
 		local L = Config.Progreso.rangos
@@ -377,12 +622,20 @@ local function tienda()
 	end
 end
 
-boton("Cajas", { Name = "Cajas", Size = UDim2.fromOffset(116, 40), LayoutOrder = 2 }, menu, function()
+local function conLoMio(f: () -> ())
 	local ok, r = Pide:InvokeServer("mio")
 	if ok then
 		mio.tiene, mio.puesto = r.tiene, r.puesto
 	end
-	cajas("r")
+	f()
+end
+boton("Cajas", { Name = "Cajas", Size = UDim2.fromOffset(100, 40), LayoutOrder = 2 }, menu, function()
+	conLoMio(function()
+		cajas(tipoVisto)
+	end)
+end)
+boton("Inventario", { Name = "Inventario", Size = UDim2.fromOffset(116, 40), LayoutOrder = 2 }, menu, function()
+	conLoMio(inventario)
 end)
 boton("Bando", { Name = "Bando", Size = UDim2.fromOffset(116, 40), LayoutOrder = 3 }, menu, bandos)
 boton("Habilidades", { Name = "Habilidades", Size = UDim2.fromOffset(116, 40), LayoutOrder = 4 }, menu, tienda)
@@ -404,5 +657,5 @@ local function retos()
 end
 boton("Retos", { Name = "Retos", Size = UDim2.fromOffset(100, 40), LayoutOrder = 5 }, menu, retos)
 task.delay(4, function()
-	avisa("Q: gancho · 1 a 6: armas · Mayús: correr · E: autos y paquetes")
+	avisa("E: gancho (mantenla) · Q: rodar o barrerse · F: subirse y tomar cosas · 1 a 6: armas · Mayús: correr")
 end)

@@ -8,7 +8,7 @@ local Config = require(ReplicatedStorage.Compartido.Config)
 local Remoto: RemoteEvent = ReplicatedStorage.Remotos.Gancho
 
 local G = Config.Gancho
-type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean, gracia: number }
+type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean, gracia: number, desde: number, vuela: number }
 local E: { [Player]: Estado } = {}
 local ANCLAS = { "Ancla", "Ancla2" } -- mano izquierda y mano derecha
 local Gancho = {}
@@ -76,7 +76,7 @@ local function lanza(j: Player, ancla: any, cual: number)
 		return Remoto:FireClient(j, "suelta", cual)
 	end
 	e.carga = math.max(0, e.carga - 1)
-	e.hasta = ahora + G.duraMax + 2.5
+	e.hasta, e.desde, e.vuela = ahora + 2.5, ahora, ahora + 14
 	local c = j.Character
 	if c then
 		c:SetAttribute(ANCLAS[cual], ancla) -- los demás dibujan el cable con esto
@@ -84,7 +84,7 @@ local function lanza(j: Player, ancla: any, cual: number)
 end
 
 function Gancho.entra(j: Player)
-	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0, auto = false, gracia = 0 }
+	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0, auto = false, gracia = 0, desde = 0, vuela = 0 }
 end
 
 function Gancho.sale(j: Player)
@@ -96,6 +96,7 @@ function Gancho.margen(j: Player, seg: number)
 	local e = E[j]
 	if e then
 		e.hasta = math.max(e.hasta, os.clock() + seg - 3)
+		e.vuela = math.max(e.vuela, os.clock() + seg + 6)
 	end
 end
 
@@ -115,14 +116,30 @@ local function vigila(j: Player, e: Estado, ahora: number)
 		return
 	end
 	local c = j.Character :: Model
-	if (c:GetAttribute("Ancla") or c:GetAttribute("Ancla2")) and ahora > e.hasta then
-		suelta(j)
+	local colgado = false
+	for i, a in ANCLAS do
+		local ancla = c:GetAttribute(a)
+		if typeof(ancla) == "Vector3" then
+			-- se puede colgar cuanto quiera, pero cerca de donde enganchó
+			if (ancla - raiz.Position).Magnitude <= G.alcanceLargo + 40 then
+				colgado = true
+			elseif ahora > e.hasta then
+				suelta(j, i)
+			end
+		end
+	end
+	if colgado then
+		e.hasta, e.vuela = math.max(e.hasta, ahora + 1), ahora + 14
 	end
 	local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")
 	if not vector(p) then
 		return -- posición inválida: se queda la última buena
 	end
 	local auto = h ~= nil and h.SeatPart ~= nil
+	-- quien se soltó y sigue en el aire conserva su vuelo, hasta 14 segundos
+	if h and h.FloorMaterial == Enum.Material.Air and ahora < e.hasta + 3 and ahora < e.vuela then
+		e.hasta = math.max(e.hasta, ahora - 1.5)
+	end
 	if e.auto and not auto then
 		e.hasta = math.max(e.hasta, ahora - 1) -- quien se baja en marcha todavía lleva vuelo
 	end
@@ -176,6 +193,14 @@ function Gancho.inicia()
 		elseif que == "suelta" then
 			-- al soltar, el número de la mano viene en el lugar del ancla
 			suelta(j, if ancla == 1 or ancla == 2 then ancla else nil)
+			-- soltarse en buen momento del balanceo regresa la carga, como en el teléfono
+			local e, r = E[j], raizDe(j)
+			if e and r and e.desde > 0 and os.clock() - e.desde > 0.3 and r.AssemblyLinearVelocity.Magnitude > 9 * Config.E then
+				e.carga = math.min(if j:GetAttribute("CableLargo") then G.cargasLargo else G.cargas, e.carga + 1)
+			end
+			if e then
+				e.desde = 0
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(j)

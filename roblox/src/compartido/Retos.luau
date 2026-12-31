@@ -19,6 +19,10 @@ local L: { Reto } = {
 	{ id = "nivel8", nombre = "Vecino conocido", descripcion = "Llega al nivel 8 de ciudad", contador = "nivel", meta = 8, premio = 300 },
 	{ id = "nivel18", nombre = "Leyenda de Izcalli", descripcion = "Llega al nivel 18 de ciudad", contador = "nivel", meta = 18, premio = 800 },
 	{ id = "contrarreloj", nombre = "Contra el reloj", descripcion = "Termina una contrarreloj", contador = "contrarreloj", meta = 1, premio = 200 },
+	{ id = "fuga1", nombre = "Barrotes flojos", descripcion = "Fúgate de galeras por la ventana", contador = "fugas", meta = 1, premio = 200 },
+	{ id = "cima1", nombre = "Más alto que Luna Parc", descripcion = "Sube a la cima de una torre de cubos", contador = "cimas", meta = 1, premio = 300 },
+	{ id = "llamado5", nombre = "Mano amiga", descripcion = "Atiende 5 llamados de la calle", contador = "llamados", meta = 5, premio = 200 },
+	{ id = "pedido1", nombre = "Auto pedido", descripcion = "Lleva a la bodega el auto que pidieron", contador = "pedidos", meta = 1, premio = 200 },
 }
 
 return L

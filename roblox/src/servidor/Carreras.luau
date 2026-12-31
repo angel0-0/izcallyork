@@ -101,7 +101,7 @@ local function llega(j: Player, v: Vuelta, seg: number)
 	end
 	local ideal = v.pista.m / BUENA
 	local parte = math.clamp((v.pista.limite - seg) / (v.pista.limite - ideal), 0, 1)
-	local paga = math.floor((PAGA_MIN + (PAGA_MAX - PAGA_MIN) * parte) * Progreso.extra(Rangos.de(j, "Piloto")))
+	local paga = math.floor((PAGA_MIN + (PAGA_MAX - PAGA_MIN) * parte) * Rangos.extra(j, "Piloto"))
 	pagado[`{j.UserId}/{v.pista.n}`] = os.clock()
 	Datos.suma(j, paga)
 	Retos.suma(j, "contrarreloj")
@@ -166,6 +166,7 @@ local function arranque(n: number, r: Ruta.Ruta, f: Folder)
 	o.Anchored, o.CanCollide, o.CanTouch, o.CanQuery, o.CastShadow = true, false, false, false, false
 	o.Material, o.Color = Enum.Material.Neon, Color3.fromHex("f7c531")
 	local pr = Instance.new("ProximityPrompt")
+	pr.KeyboardKeyCode = Enum.KeyCode.F
 	pr.Name, pr.ActionText, pr.ObjectText = "Correr", "Correr", "Contrarreloj"
 	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.25, DISTANCIA, false
 	pr.Parent = o

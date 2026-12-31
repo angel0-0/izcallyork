@@ -9,7 +9,7 @@ local Datos = require(script.Parent.Datos)
 local Rangos = require(script.Parent.Rangos)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
-type Viaje = { a: Vector3, t: number, m: number, en: number }
+type Viaje = { a: Vector3, t: number, m: number, en: number, chamba: string, por: number }
 local V: { [Player]: Viaje } = {}
 local azar = Random.new()
 local Encargos = {}
@@ -19,24 +19,25 @@ local function quita(j: Player)
 	j:SetAttribute("Destino", nil)
 end
 
-function Encargos.toma(j: Player)
+-- chamba: Repartidor, o Contrabandista si la caja sale de la bodega (paga más)
+function Encargos.toma(j: Player, chamba: string?, por: number?): boolean?
 	local c = j.Character
 	local r = c and c:FindFirstChild("HumanoidRootPart")
 	if not r or not r:IsA("BasePart") or not Datos.de(j) then
-		return
+		return nil
 	end
 	if V[j] then
 		quita(j)
 		Aviso:FireClient(j, "Dejaste el paquete.")
-		return
+		return nil
 	end
 	if j:GetAttribute("Carrera") ~= nil then
 		Aviso:FireClient(j, "Primero termina la contrarreloj.")
-		return
+		return nil
 	end
 	if j:GetAttribute("Pasaje") then
 		Aviso:FireClient(j, "Primero deja a tu pasaje.")
-		return
+		return nil
 	end
 	local lejos = {}
 	for _, p in Zona.entregas do
@@ -45,13 +46,14 @@ function Encargos.toma(j: Player)
 		end
 	end
 	if #lejos == 0 then
-		return
+		return nil
 	end
 	local a = lejos[azar:NextInteger(1, #lejos)]
 	local m = (a - r.Position).Magnitude / Config.E
-	V[j] = { a = a, t = os.clock(), m = m, en = 0 }
+	V[j] = { a = a, t = os.clock(), m = m, en = 0, chamba = chamba or "Repartidor", por = por or 1 }
 	j:SetAttribute("Destino", a)
-	Aviso:FireClient(j, `Lleva el paquete: {math.floor(m)} m`)
+	Aviso:FireClient(j, `{if chamba then "Lleva la caja sin que te vean" else "Lleva el paquete"}: {math.floor(m)} m`)
+	return true
 end
 
 function Encargos.sale(j: Player)
@@ -88,14 +90,14 @@ function Encargos.inicia()
 							continue -- llegó más rápido de lo que se puede: no se paga
 						end
 						local bono = math.clamp(1.5 - seg / (v.m / 6), 0, 0.6)
-						local paga = math.floor((Config.Encargo.base + v.m * Config.Encargo.porMetro) * (1 + bono) * Progreso.extra(Rangos.de(j, "Repartidor")))
+						local paga = math.floor((Config.Encargo.base + v.m * Config.Encargo.porMetro) * (1 + bono) * Rangos.extra(j, v.chamba) * v.por)
 						local p = Datos.de(j)
 						if p then
 							p.encargos += 1
 						end
 						Datos.suma(j, paga)
 						Aviso:FireClient(j, `Entregado: +${paga}`)
-						Rangos.gana(j, "Repartidor", Config.Puntos.encargoBase + v.m * Config.Puntos.encargoPorMetro)
+						Rangos.gana(j, v.chamba, Config.Puntos.encargoBase + v.m * Config.Puntos.encargoPorMetro)
 					end
 				end
 			end

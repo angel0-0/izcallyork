@@ -11,6 +11,26 @@ local yo = Players.LocalPlayer
 local ES = Config.E
 local volante = 0
 local volcado = 0 -- segundos de cabeza y quieto
+local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local alza = false -- caballito: Mayús, L1 o el botón, solo en moto
+local hayBoton = false
+local function botonCaballito(si: boolean)
+	if si == hayBoton then
+		return
+	end
+	hayBoton, alza = si, false
+	if si then
+		ContextActionService:BindAction("Caballito", function(_, s)
+			alza = s == Enum.UserInputState.Begin
+			return Enum.ContextActionResult.Pass
+		end, UserInputService.TouchEnabled, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL1)
+		ContextActionService:SetTitle("Caballito", "Caballito")
+		ContextActionService:SetPosition("Caballito", UDim2.new(1, -170, 1, -170))
+	else
+		ContextActionService:UnbindAction("Caballito")
+	end
+end
 
 local function auto(): (Model?, BasePart?, VehicleSeat?)
 	local c = yo.Character
@@ -27,10 +47,12 @@ RunService.PreSimulation:Connect(function(dt)
 	local m, ch, s = auto()
 	if not m or not ch or not s or ch.Anchored then
 		volante = 0
+		botonCaballito(false)
 		return
 	end
 	dt = math.min(dt, 1 / 30)
 	local F = (Config.Autos :: any)[m:GetAttribute("Tipo")]
+	botonCaballito(F.moto == true)
 	local M, g = ch.AssemblyMass, Workspace.Gravity
 	local cf, v = ch.CFrame, ch.AssemblyLinearVelocity
 	local ad, der, arr = cf.LookVector, cf.RightVector, cf.UpVector
@@ -87,7 +109,14 @@ RunService.PreSimulation:Connect(function(dt)
 		local quiere = math.clamp(math.atan(vel * w.Y / g), -0.7, 0.7) -- a la izquierda es positivo
 		local esta = math.asin(math.clamp(der.Y, -1, 1))
 		local rueda = w:Dot(ad)
-		ch.AssemblyAngularVelocity = w + ad * (math.clamp((esta - quiere) * 9, -5, 5) - rueda) * math.min(1, dt * 18)
+		w += ad * (math.clamp((esta - quiere) * 9, -5, 5) - rueda) * math.min(1, dt * 18)
+		if alza and vel > 4 * ES and gas >= 0 then
+			-- levanta la de adelante y la sostiene; al soltar, el peso la baja
+			local lomo = math.asin(math.clamp(ad.Y, -1, 1))
+			local nariz = w:Dot(der)
+			w += der * (math.clamp((0.62 - lomo) * 7, -4, 4) - nariz) * math.min(1, dt * 14)
+		end
+		ch.AssemblyAngularVelocity = w
 	end
 	-- aire
 	ch:ApplyImpulse(-v * v.Magnitude * 0.0006 * M * dt)

@@ -36,6 +36,12 @@ local ganchos: { Cuerda } = { cuerda(1, "AnclaMia"), cuerda(2, "AnclaMia2") }
 local trepa: Orilla? = nil -- la orilla del último gancho que se soltó
 local empuje: { v: Vector3, t: number }? = nil -- el rebote aparta de la pared un instante
 local carga = G.cargas -- las dos manos gastan de aquí
+local niega = -9 -- cuándo se intentó sin carga: el marcador parpadea en rojo
+-- Lo que se lleva de vuelo. Sin esto el Humanoid frena en el aire a la velocidad de caminar y se pierde el impulso.
+local inercia: Vector3? = nil
+local seSolto = -9
+-- de trapo: el cuerpo rueda suelto un momento (saltar de un vehículo en marcha)
+local trapo: number? = nil
 
 local function partes(): (Humanoid?, BasePart?)
 	local c = yo.Character
@@ -109,9 +115,21 @@ local function fuera(g: Cuerda, impulso: boolean)
 	if not colgando() then
 		if colgaba and r and impulso then
 			local v = r.AssemblyLinearVelocity
-			if v.Magnitude > 9 * ES then
-				r.AssemblyLinearVelocity = v * 1.05 + Vector3.new(0, 2.8 * ES, 0)
+			local m = v.Magnitude / ES
+			if m > 9 then
+				-- soltarse al frente del balanceo empuja más; muy arriba o de regreso, casi nada
+				local d = r.Position - g.ancla
+				local plano = Vector3.new(v.X, 0, v.Z)
+				local frente = if plano.Magnitude > 1 then d:Dot(plano.Unit) / math.max(d.Magnitude, 1) else 0
+				local b = math.min(1, g.t / 0.35) * (if frente > -0.2 then 1 else 0.3)
+				local k = 1 + b * (3.4 + m * 0.08) * math.max(0, 1 - (m * ES / G.velMax) ^ 2) / m
+				v = Vector3.new(v.X * k, math.max(v.Y, 0) * k + math.clamp(3.8 - v.Y / ES * 0.3, 0.6, 3.8) * ES, v.Z * k)
+				r.AssemblyLinearVelocity = v
+				if g.t > 0.3 then
+					carga = math.min(if yo:GetAttribute("CableLargo") then G.cargasLargo else G.cargas, carga + 1)
+				end
 			end
+			inercia, seSolto = Vector3.new(v.X, 0, v.Z), os.clock()
 		end
 		if h then
 			h.PlatformStand = false
@@ -127,7 +145,11 @@ end
 
 local function lanza(g: Cuerda)
 	local h, r = partes()
-	if not h or not r or g.estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") or yo:GetAttribute("Noqueado") or yo:GetAttribute("Preso") ~= nil then
+	if carga < 1 and g.estado == "nada" and yo:GetAttribute("TieneGancho") then
+		niega = os.clock()
+		return
+	end
+	if not h or not r or g.estado ~= "nada" or h.SeatPart or not yo:GetAttribute("TieneGancho") or yo:GetAttribute("Noqueado") or yo:GetAttribute("Preso") ~= nil then
 		return
 	end
 	if g.n == 2 and not yo:GetAttribute("DosGanchos") then
@@ -174,9 +196,9 @@ local function boton(g: Cuerda, accion: string, titulo: string, lugar: UDim2, ..
 	ContextActionService:SetTitle(accion, titulo)
 	ContextActionService:SetPosition(accion, lugar)
 end
-boton(ganchos[1], "Gancho", "Gancho", UDim2.new(1, -170, 1, -170), Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+boton(ganchos[1], "Gancho", "Gancho", UDim2.new(1, -170, 1, -170), Enum.KeyCode.E, Enum.KeyCode.ButtonR1)
 
--- el de la otra mano solo aparece cuando ya es suyo. Va en R porque E es la tecla de los avisos de cercanía
+-- el de la otra mano solo aparece cuando ya es suyo. Los avisos de cercanía van en F
 local hayDos = false
 local function segundo()
 	local si = yo:GetAttribute("DosGanchos") == true
@@ -185,7 +207,7 @@ local function segundo()
 	end
 	hayDos = si
 	if si then
-		boton(ganchos[2], "Gancho2", "Gancho 2", UDim2.new(1, -170, 1, -240), Enum.KeyCode.R, Enum.KeyCode.ButtonR1)
+		boton(ganchos[2], "Gancho2", "Gancho 2", UDim2.new(1, -170, 1, -240), Enum.KeyCode.R, Enum.KeyCode.ButtonL2)
 	else
 		fuera(ganchos[2], false)
 		ContextActionService:UnbindAction("Gancho2")
@@ -293,7 +315,11 @@ local function empieza(h: Humanoid, r: BasePart)
 	else
 		rueda = { barre = false, t = 0, dir = dir, vel = math.clamp(rapido, RUEDA.vel, RUEDA.tope), conserva = alto }
 	end
-	pide = 0
+	-- con vuelo del gancho la barrida conserva la velocidad que traía
+	if rueda and os.clock() - seSolto < 6 then
+		rueda.vel = math.clamp(rapido, rueda.vel, 34 * ES)
+	end
+	pide, inercia = 0, nil
 	buscaJuntas(h.Parent :: Model)
 end
 
@@ -310,7 +336,7 @@ ContextActionService:BindAction("Rueda", function(_, s)
 		end
 	end
 	return Enum.ContextActionResult.Sink
-end, true, Enum.KeyCode.X, Enum.KeyCode.ButtonB)
+end, true, Enum.KeyCode.Q, Enum.KeyCode.X, Enum.KeyCode.ButtonL1)
 ContextActionService:SetTitle("Rueda", "Rueda")
 -- en tableta el botón de saltar de Roblox es más grande: los demás se recorren
 local function acomoda()
@@ -393,6 +419,33 @@ local function aPie(dt: number, h: Humanoid, r: BasePart)
 				empieza(h, r)
 			end
 		end
+		-- al caer corriendo la velocidad se va perdiendo, no de golpe
+		local i = inercia
+		if i then
+			i *= math.exp(-3.4 * dt)
+			inercia = if i.Magnitude > Config.Corre and not rueda then i else nil
+			if inercia then
+				r.AssemblyLinearVelocity = Vector3.new(i.X, v.Y, i.Z)
+			end
+		end
+	end
+	local i = inercia
+	if i and h.FloorMaterial == Enum.Material.Air and not empuje then
+		if plano < i.Magnitude * 0.45 then
+			i = Vector3.new(v.X, 0, v.Z) -- pegó con algo
+		end
+		-- en el aire se corrige el rumbo sin perder lo que se trae
+		local m = h.MoveDirection
+		if m.Magnitude > 0.1 then
+			local antes = i.Magnitude
+			i += m.Unit * 15 * ES * dt
+			if i.Magnitude > math.max(antes, Config.Corre) then
+				i = i.Unit * math.max(antes, Config.Corre)
+			end
+		end
+		i *= 1 - 0.03 * dt
+		inercia = i
+		r.AssemblyLinearVelocity = Vector3.new(i.X, v.Y, i.Z)
 	end
 	local q, e = rueda, empuje
 	if q then
@@ -469,6 +522,18 @@ end
 RunService.PreSimulation:Connect(function(dt)
 	espera, pide = math.max(0, espera - dt), math.max(0, pide - dt)
 	local h, r = partes()
+	local rueda3 = trapo
+	if rueda3 and h and r then
+		-- suelto: rebota y se arrastra hasta que pierde velocidad
+		if os.clock() > rueda3 or (r.AssemblyLinearVelocity.Magnitude < 9 and os.clock() > rueda3 - 2.2) or h.SeatPart then
+			trapo = nil
+			h.PlatformStand = false
+			h:ChangeState(Enum.HumanoidStateType.GettingUp)
+		else
+			h.PlatformStand = true
+			return
+		end
+	end
 	if not h or not r then
 		for _, g in ganchos do
 			g.estado = "nada"
@@ -487,6 +552,7 @@ RunService.PreSimulation:Connect(function(dt)
 		carga = math.min(tope, carga + dt * (if h.FloorMaterial ~= Enum.Material.Air then G.recargaPiso else G.recargaAire))
 	end
 	yo:SetAttribute("Cargas", math.floor(carga))
+	yo:SetAttribute("CargaFina", math.floor(carga * 10) / 10)
 	if #cuelgan == 0 then
 		local o = trepa
 		if not o then
@@ -501,7 +567,7 @@ RunService.PreSimulation:Connect(function(dt)
 			g.t += dt
 			if g.t >= g.viaje then
 				termina()
-				volaba = false
+				volaba, inercia, trapo = false, nil, nil
 				local d = hacia(g, r)
 				g.estado, g.t = "cuelga", 0
 				h.PlatformStand = true
@@ -522,8 +588,15 @@ RunService.PreSimulation:Connect(function(dt)
 		g.t += dt
 		v = jalon(g, v, look, parte, dt, r)
 	end
-	if v.Magnitude > 34 * ES then
-		v = v.Unit * 34 * ES
+	if v.Magnitude > G.velMax then
+		v = v.Unit * G.velMax
+	end
+	-- a media pared, sin orilla que trepar: se queda colgando hasta que suelte la tecla
+	for _, g in cuelgan do
+		if g.dist < 3.2 * ES and not g.orilla then
+			v *= math.exp(-7 * dt)
+			v += Vector3.new(0, G.gravedadColgado * dt, 0) + hacia(g, r) * dt * 2
+		end
 	end
 	r.AssemblyLinearVelocity = v
 	-- el cuerpo gira hacia donde va
@@ -535,7 +608,7 @@ RunService.PreSimulation:Connect(function(dt)
 		r.AssemblyAngularVelocity = r.CFrame.Rotation * (eje * math.clamp(ang, -1.5, 1.5) * 8)
 	end
 	for _, g in cuelgan do
-		if g.dist < 2.6 * ES or g.t > G.duraMax or (g.t > 0.35 and g.vu < -6 * ES and g.ojo < -0.4) then
+		if g.dist < 2.6 * ES and g.orilla then
 			fuera(g, true)
 		end
 	end
@@ -632,5 +705,108 @@ yo.CharacterAdded:Connect(function()
 		g.estado, g.orilla = "nada", nil
 	end
 	carga, trepa, empuje, rueda, juntas = G.cargas, nil, nil, nil, nil
+	inercia, trapo = nil, nil
 	espera, pide, volaba, rebotes = 0, 0, false, 0
+end)
+
+-- ---------- lo que avienta: chihuahuas y saltar de un vehículo ----------
+-- cliente/Armas pone "Empuje" después de cambiar la velocidad: aquí se guarda para que el vuelo no se frene
+yo:GetAttributeChangedSignal("Empuje"):Connect(function()
+	local v = yo:GetAttribute("Empuje")
+	if typeof(v) == "Vector3" then
+		inercia, seSolto, rueda = Vector3.new(v.X, 0, v.Z), os.clock(), nil
+	end
+end)
+local function vigilaAsiento(c: Model)
+	local h = c:WaitForChild("Humanoid", 10)
+	if not h or not h:IsA("Humanoid") then
+		return
+	end
+	local antes = Vector3.zero
+	RunService.Heartbeat:Connect(function()
+		if h.SeatPart then
+			antes = h.SeatPart.AssemblyLinearVelocity
+		end
+	end)
+	h.Seated:Connect(function(si)
+		if si or yo:GetAttribute("Preso") ~= nil then
+			return
+		end
+		local r = c:FindFirstChild("HumanoidRootPart")
+		local v = antes
+		antes = Vector3.zero
+		if not r or not r:IsA("BasePart") or v.Magnitude < 8 * ES then
+			return
+		end
+		task.wait() -- que termine de soltarse del asiento
+		local lado = v.Unit:Cross(Vector3.yAxis)
+		r.AssemblyLinearVelocity = v * 0.9 + Vector3.new(0, 5 * ES, 0) - lado * 2 * ES
+		r.AssemblyAngularVelocity = -lado * math.clamp(v.Magnitude / ES * 0.5, 6, 16) + Vector3.new(0, math.random() * 6 - 3, 0)
+		trapo = os.clock() + math.clamp(v.Magnitude / ES * 0.12, 1.6, 3.2) + 1
+	end)
+end
+yo.CharacterAdded:Connect(vigilaAsiento)
+if yo.Character then
+	task.spawn(vigilaAsiento, yo.Character)
+end
+
+-- ---------- mira y cargas ----------
+local TINTA, AMA, ROJO, PAPEL = Color3.fromHex("1b1620"), Color3.fromHex("f7c531"), Color3.fromHex("e2442f"), Color3.fromHex("f6ecd2")
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.IgnoreGuiInset = "Mira", false, -2, true
+gui.Parent = yo:WaitForChild("PlayerGui")
+local function marco(padre: Instance, tam: UDim2, pos: UDim2, color: Color3, redondo: number, filo: number): Frame
+	local f = Instance.new("Frame")
+	f.AnchorPoint, f.Size, f.Position, f.BackgroundColor3, f.BorderSizePixel = Vector2.new(0.5, 0.5), tam, pos, color, 0
+	local e = Instance.new("UICorner")
+	e.CornerRadius, e.Parent = UDim.new(redondo, 0), f
+	if filo > 0 then
+		local u = Instance.new("UIStroke")
+		u.Thickness, u.Color, u.Parent = filo, TINTA, f
+	end
+	f.Parent = padre
+	return f
+end
+local centro = marco(gui, UDim2.fromOffset(6, 6), UDim2.fromScale(0.5, 0.5), PAPEL, 1, 2)
+local cargas: { { caja: Frame, lleno: Frame } } = {}
+for i = 1, G.cargasLargo do
+	local caja = marco(gui, UDim2.fromOffset(9, 22), UDim2.new(0.5, 22 + (i - 1) * 16, 0.5, 0), Color3.fromHex("6d6675"), 0.5, 2.5)
+	caja.ClipsDescendants = false
+	local lleno = Instance.new("Frame")
+	lleno.AnchorPoint, lleno.Position, lleno.BorderSizePixel = Vector2.new(0, 1), UDim2.fromScale(0, 1), 0
+	lleno.BackgroundColor3 = AMA
+	local e = Instance.new("UICorner")
+	e.CornerRadius, e.Parent = UDim.new(0.5, 0), lleno
+	lleno.Parent = caja
+	cargas[i] = { caja = caja, lleno = lleno }
+end
+local rato = 0
+RunService.Heartbeat:Connect(function(dt)
+	local h = partes()
+	local si = h ~= nil and h.SeatPart == nil and yo:GetAttribute("TieneGancho") == true and yo:GetAttribute("Preso") == nil
+	gui.Enabled = si
+	-- la cámara se recorre al hombro para que el cuerpo no tape la mira
+	local r = h and (h.Parent :: Instance):FindFirstChild("HumanoidRootPart")
+	local cam = Workspace.CurrentCamera
+	if h and r and r:IsA("BasePart") and cam then
+		h.CameraOffset = if si then r.CFrame:VectorToObjectSpace(cam.CFrame.RightVector * 2.1 + Vector3.new(0, 0.7, 0)) else Vector3.zero
+	end
+	if not si then
+		return
+	end
+	local tope = if yo:GetAttribute("CableLargo") then G.cargasLargo else G.cargas
+	local mal = os.clock() - niega < 0.35
+	for i, q in cargas do
+		local k = math.clamp(carga - i + 1, 0, 1)
+		q.caja.Visible = i <= tope
+		q.lleno.Size = UDim2.fromScale(1, k)
+		q.lleno.BackgroundTransparency = if k >= 1 then 0 else 0.45
+		q.caja.BackgroundColor3 = if mal then ROJO else Color3.fromHex("6d6675")
+	end
+	rato += dt
+	if rato > 0.1 then
+		rato = 0
+		-- amarilla cuando hay de dónde engancharse
+		centro.BackgroundColor3 = if carga >= 1 and mira() then AMA else PAPEL
+	end
 end)

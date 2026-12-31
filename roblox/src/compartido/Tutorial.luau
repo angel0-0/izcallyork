@@ -5,10 +5,10 @@ export type Paso = { id: string, teclado: string, tactil: string }
 
 local lista: { Paso } = {
 	{ id = "camina", teclado = "Camina 15 metros con W, A, S y D", tactil = "Camina 15 metros: arrastra el dedo a la izquierda" },
-	{ id = "toma", teclado = "Busca la Paquetería y mantén E para tomar un paquete", tactil = "Busca la Paquetería y mantén el dedo en el botón" },
+	{ id = "toma", teclado = "Busca la Paquetería y mantén F para tomar un paquete", tactil = "Busca la Paquetería y mantén el dedo en el botón" },
 	{ id = "entrega", teclado = "Lleva el paquete a la luz amarilla y espera ahí", tactil = "Lleva el paquete a la luz amarilla y espera ahí" },
-	{ id = "vehiculo", teclado = "Acércate a un vehículo y mantén E para subirte", tactil = "Acércate a un vehículo y mantén el dedo en el botón" },
-	{ id = "alto", teclado = "Apunta a una pared y engánchate con Q", tactil = "Apunta a una pared y toca Gancho" },
+	{ id = "vehiculo", teclado = "Acércate a un vehículo y mantén F para subirte", tactil = "Acércate a un vehículo y mantén el dedo en el botón" },
+	{ id = "alto", teclado = "Apunta a una pared y mantén E para engancharte", tactil = "Apunta a una pared y toca Gancho" },
 }
 
 return {

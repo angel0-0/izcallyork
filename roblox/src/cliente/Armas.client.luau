@@ -256,7 +256,12 @@ Remoto.OnClientEvent:Connect(function(que, a, b, c, d)
 		if r and r:IsA("BasePart") and h then
 			h:ChangeState(Enum.HumanoidStateType.Freefall)
 			local v = r.AssemblyLinearVelocity
-			r.AssemblyLinearVelocity = Vector3.new(v.X, math.max(v.Y, 0), v.Z) + a
+			local va = Vector3.new(v.X, math.max(v.Y, 0), v.Z) + a
+			r.AssemblyLinearVelocity = va
+			if a.Magnitude > 15 * ES then
+				yo:SetAttribute("Empuje", va + Vector3.new(0, math.random() * 0.01, 0)) -- siempre distinto, para que avise
+				r.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 24
+			end
 		end
 	end
 end)
@@ -540,7 +545,7 @@ local function botones()
 	if type(id) == "string" then
 		if not puesto then
 			puesto = true
-			ContextActionService:BindAction("Disparar", dispara, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2, Enum.KeyCode.F)
+			ContextActionService:BindAction("Disparar", dispara, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2, Enum.KeyCode.G)
 			ContextActionService:SetPosition("Disparar", UDim2.new(1, -240, 1, -170))
 		end
 		ContextActionService:SetTitle("Disparar", BOTON[id] or "Atacar")

@@ -117,7 +117,7 @@ borde(saltar, 2, TINTA)
 
 local function acomoda()
 	local w = gui.AbsoluteSize.X
-	if (w - 600) / 2 >= 270 + 24 then
+	if (w - 740) / 2 >= 270 + 24 then
 		tarjeta.Position, tarjeta.Size = UDim2.new(0, 14, 1, -12), UDim2.fromOffset(270, 88)
 	else
 		-- pantalla angosta: arriba del menú y del letrero del botín, a la izquierda del botón de la fianza
