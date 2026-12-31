@@ -56,6 +56,7 @@ local Config = {
 	Progreso = { base = 22, curva = 1.6, nivelMax = 100, rangos = { 0, 400, 1200, 3000, 7000 }, porRango = 0.08 },
 	Chambas = {
 		Repartidor = { nombre = "Repartidor", bando = "Civiles", rangos = { "Aprendiz", "Cumplido", "Rayo", "Relámpago", "Imparable" }, como = "Lleva paquetes" },
+		Piloto = { nombre = "Piloto", bando = "Civiles", rangos = { "Novato", "Callejero", "Semipro", "Pro", "Campeón" }, como = "Termina contrarrelojes", extra = true },
 		Asaltante = { nombre = "Asaltante", bando = "Barrio", rangos = { "Carterista", "Ratero", "Asaltante", "Profesional", "Maestro del golpe" }, como = "Lleva el botín a la bodega" },
 		Patrullero = { nombre = "Patrullero", bando = "Policias", rangos = { "Cadete", "Oficial", "Oficial primero", "Sargento", "Comandante" }, como = "Arresta a quien trae botín" },
 	},

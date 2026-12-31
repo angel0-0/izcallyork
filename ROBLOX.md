@@ -207,7 +207,7 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Doble salto | Se compra en el nivel 8 por $1,200; uno por vuelo | Sí: de 5 a 10.3 studs. Falta probarlo con el botón de saltar |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
-| Cajas | Gorros, ganchos y mascotas, 57 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Cajas | Gorros, ganchos y mascotas y pinturas, 68 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
 | Mascotas | Las 24 de las cajas del navegador. La que te pones camina contigo y es la que sale del lanzachihuahuas; en un vehículo no se ve | Sí: aparece en 0.15 s, pisa el suelo y te alcanza. Los colores se revisaron fuera de Studio |
 | Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Sí: con cinco personas, la tercera ya no entra a Barrio ni puede cambiar antes de 5 minutos |
 | Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
@@ -215,6 +215,10 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Motos | Moto y motoneta propias, 4 estacionadas. Se acuestan en la vuelta con todo y quien maneja, y se levantan solas | Sí: 59 km/h, vueltas a los dos lados y freno. Falta verlas en pantalla |
 | Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Sí, con cinco personas simuladas: arresto a los 2.1 s, y un civil pegado no arresta |
 | Lanzachihuahuas | Tecla 1 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Entre bandos rivales empuja 8 m hacia arriba; a un civil, nada |
+| Contrarreloj | Dos recorridos con puntos y tiempo límite; suben el rango de Piloto y pagan de $60 a $140 | Sí: a pie no arranca, en moto termina y paga, y no se repite antes de 60 s. Falta el botón de cercanía en pantalla |
+| Retos | 14, pagan una sola vez | Sí: auto, moto, botín y contrarreloj; los demás, no |
+| Pinturas | Caja con 11 colores lisos para el vehículo que manejas; al bajarte recupera el suyo | Sí |
+| Trampas | Saltar de golpe a la bodega no paga y te regresa; salir y entrar no quita galeras ni la espera de bando | El salto, sí; salir y entrar, no |
 | Protección al aparecer | 8 segundos en que nadie te mueve; se pierde si disparas o robas | Sí, con cinco personas simuladas |
 | Nivel y rangos | Nivel de ciudad 1 a 100 y una chamba por bando: Repartidor, Asaltante y Patrullero, rangos 1 a 5. Cada rango paga 8 % más; arrestar a un rango alto vale más y repetir a la misma persona en 5 minutos no paga. El gancho pide nivel 18 y el cable largo 35 | Sí: puntos, subida, arresto repetido y panel. Falta ver cómo luce en pantalla |
 | Tráfico | 9 autos por calles reales, en su sentido. El servidor lleva la cuenta y cada teléfono los dibuja; frenan ante personas y autos | Sí: circula sin brincos y frena a unos 3 m de una persona. Falta verlo en pantalla |

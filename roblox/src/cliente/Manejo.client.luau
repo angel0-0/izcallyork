@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild
 local yo = Players.LocalPlayer
 local ES = Config.E
 local volante = 0
+local volcado = 0 -- segundos de cabeza y quieto
 
 local function auto(): (Model?, BasePart?, VehicleSeat?)
 	local c = yo.Character
@@ -92,9 +93,15 @@ RunService.PreSimulation:Connect(function(dt)
 	ch:ApplyImpulse(-v * v.Magnitude * 0.0006 * M * dt)
 	if tocan == 0 then
 		ch:ApplyAngularImpulse(-ch.AssemblyAngularVelocity * M * 2 * dt)
-	elseif arr.Y < 0.25 and v.Magnitude < 4 then
-		-- volteado y quieto: se endereza solo
-		ch.CFrame = CFrame.lookAt(ch.Position + Vector3.new(0, 4, 0), ch.Position + Vector3.new(ad.X, 4, ad.Z))
+	end
+	-- volteado y quieto: se endereza solo, también boca arriba
+	volcado = if cf.UpVector.Y < 0.25 and v.Magnitude < 4 then volcado + dt else 0
+	if volcado > 1 then
+		volcado = 0
+		local plano = Vector3.new(ad.X, 0, ad.Z)
+		plano = if plano.Magnitude > 0.1 then plano.Unit else Vector3.zAxis
+		ch.CFrame = CFrame.lookAt(ch.Position + Vector3.new(0, 4, 0), ch.Position + Vector3.new(0, 4, 0) + plano)
+		ch.AssemblyAngularVelocity = Vector3.zero
 	end
 end)
 

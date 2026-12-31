@@ -64,6 +64,9 @@ local function fuera(impulso: boolean)
 			r.AssemblyLinearVelocity = v * 1.05 + Vector3.new(0, 2.8 * ES, 0)
 		end
 	end
+	if estado == "vuela" then
+		orilla = nil -- la punta no llegó: no hay de qué treparse
+	end
 	estado = "nada"
 	if h then
 		h.PlatformStand = false
@@ -78,7 +81,7 @@ end
 
 local function lanza()
 	local h, r = partes()
-	if not h or not r or estado ~= "nada" or carga < 1 or not yo:GetAttribute("TieneGancho") then
+	if not h or not r or estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") then
 		return
 	end
 	local q = mira()
@@ -237,18 +240,19 @@ end)
 
 -- ---------- doble salto ----------
 -- uno por vuelo: se vuelve a tener al tocar el piso o al engancharse. Pide un momento en el aire para no gastarse con el primer salto
-local aire, usado = 0, false
+local aire, usado, solto = 0, false, false -- solto: ya dejó de apretar el primer salto
 RunService.Heartbeat:Connect(function(dt)
 	local h = partes()
 	if h and h.FloorMaterial == Enum.Material.Air and estado == "nada" then
 		aire += dt
+		solto = solto or not h.Jump
 	else
-		aire, usado = 0, false
+		aire, usado, solto = 0, false, false
 	end
 end)
 local function dobla()
 	local h, r = partes()
-	if not h or not r or usado or aire < 0.22 or estado ~= "nada" or h.SeatPart or not yo:GetAttribute("DobleSalto") then
+	if not h or not r or usado or not solto or aire < 0.22 or estado ~= "nada" or h.SeatPart or not yo:GetAttribute("DobleSalto") then
 		return
 	end
 	usado = true
@@ -264,5 +268,5 @@ end
 UserInputService.JumpRequest:Connect(dobla)
 
 yo.CharacterAdded:Connect(function()
-	estado, carga = "nada", G.cargas
+	estado, carga, orilla = "nada", G.cargas, nil
 end)

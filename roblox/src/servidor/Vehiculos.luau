@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Compartido.Config)
+local Catalogo = require(ReplicatedStorage.Compartido.Catalogo)
 local Zona = require(ReplicatedStorage.Compartido.Zona)
 
 local Vehiculos = {}
@@ -14,6 +15,13 @@ local ES = Config.E
 local function quieto(ch: BasePart)
 	ch.AssemblyLinearVelocity, ch.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 	ch.Anchored = true
+end
+
+-- color de la pintura que trae puesta quien maneja, o nil si no trae
+local function pintura(j: Player): Color3?
+	local id = j:GetAttribute("Pintura")
+	local cosa = if type(id) == "string" then Catalogo.Cosas[id] else nil
+	return if cosa and cosa.tipo == "v" then cosa.color else nil
 end
 
 function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
@@ -65,6 +73,23 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 			as:Sit(h)
 		end
 	end)
+	-- pintura de quien maneja: solo apariencia, y al bajarse el vehículo recupera su color
+	local oyePintura: RBXScriptConnection? = nil
+	local function pinta(j: Player?)
+		if oyePintura then
+			oyePintura:Disconnect()
+			oyePintura = nil
+		end
+		if j then
+			oyePintura = j:GetAttributeChangedSignal("Pintura"):Connect(function()
+				m:SetAttribute("Color", pintura(j) or color)
+			end)
+		end
+		m:SetAttribute("Color", (if j then pintura(j) else nil) or color)
+	end
+	m.Destroying:Connect(function()
+		pinta(nil)
+	end)
 	local tomado = 0
 	as:GetPropertyChangedSignal("Occupant"):Connect(function()
 		tomado += 1
@@ -72,6 +97,7 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 		local h = as.Occupant
 		local j = h and Players:GetPlayerFromCharacter(h.Parent)
 		pr.Enabled = h == nil
+		pinta(j or nil)
 		if j then
 			ch.Anchored = false
 			ch:SetNetworkOwner(j)

@@ -9,7 +9,7 @@ local Datos = require(script.Parent.Datos)
 local Rangos = require(script.Parent.Rangos)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
-type Viaje = { a: Vector3, t: number, m: number }
+type Viaje = { a: Vector3, t: number, m: number, en: number }
 local V: { [Player]: Viaje } = {}
 local azar = Random.new()
 local Encargos = {}
@@ -41,13 +41,13 @@ function Encargos.toma(j: Player)
 	end
 	local a = lejos[azar:NextInteger(1, #lejos)]
 	local m = (a - r.Position).Magnitude / Config.E
-	V[j] = { a = a, t = os.clock(), m = m }
+	V[j] = { a = a, t = os.clock(), m = m, en = 0 }
 	j:SetAttribute("Destino", a)
 	Aviso:FireClient(j, `Lleva el paquete: {math.floor(m)} m`)
 end
 
 function Encargos.sale(j: Player)
-	V[j] = nil
+	quita(j)
 end
 
 function Encargos.inicia()
@@ -71,8 +71,10 @@ function Encargos.inicia()
 				local r = c and c:FindFirstChild("HumanoidRootPart")
 				if r and r:IsA("BasePart") then
 					local d = r.Position - v.a
-					if Vector3.new(d.X, d.Y * 0.4, d.Z).Magnitude < Config.Encargo.radio then
-						local seg = os.clock() - v.t
+					-- se queda un segundo ahí, para que la revisión de velocidad alcance a regresar a quien llegó de un salto
+					v.en = if Vector3.new(d.X, d.Y * 0.4, d.Z).Magnitude < Config.Encargo.radio then v.en + 0.25 else 0
+					if v.en >= 1.25 then
+						local seg = os.clock() - v.t - 1
 						quita(j)
 						if v.m / math.max(seg, 0.1) > Config.Encargo.velMax then
 							continue -- llegó más rápido de lo que se puede: no se paga

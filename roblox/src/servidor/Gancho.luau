@@ -8,7 +8,7 @@ local Config = require(ReplicatedStorage.Compartido.Config)
 local Remoto: RemoteEvent = ReplicatedStorage.Remotos.Gancho
 
 local G = Config.Gancho
-type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number }
+type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean }
 local E: { [Player]: Estado } = {}
 local Gancho = {}
 
@@ -38,6 +38,9 @@ local function lanza(j: Player, ancla: any)
 	local largo = j:GetAttribute("CableLargo") == true
 	local ahora = os.clock()
 	local h = (raiz.Parent :: Model):FindFirstChildOfClass("Humanoid")
+	if h and h.SeatPart then
+		return Remoto:FireClient(j, "suelta") -- en un vehículo no se usa
+	end
 	local piso = h and h.FloorMaterial ~= Enum.Material.Air
 	e.carga = math.min(if largo then G.cargasLargo else G.cargas, e.carga + (ahora - e.t) * (if piso then G.recargaPiso else G.recargaAire))
 	e.t = ahora
@@ -71,7 +74,7 @@ local function lanza(j: Player, ancla: any)
 end
 
 function Gancho.entra(j: Player)
-	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0 }
+	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0, auto = false }
 end
 
 function Gancho.sale(j: Player)
@@ -131,13 +134,19 @@ function Gancho.inicia()
 				end
 				local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")
 				local auto = h ~= nil and h.SeatPart ~= nil
+				if e.auto and not auto then
+					e.hasta = math.max(e.hasta, ahora - 1) -- quien se baja en marcha todavía lleva vuelo
+				end
+				e.auto = auto
 				if e.pos then
 					local d = Vector3.new(p.X - e.pos.X, 0, p.Z - e.pos.Z).Magnitude / (ahora - e.tp)
 					-- después de soltar todavía lleva vuelo unos segundos
 					local tope = if auto then Config.VelMaxAuto elseif ahora < e.hasta + 3 then Config.VelMaxGancho else Config.VelMaxPie
 					if d > tope * 1.25 then
 						e.faltas += 1
-						if e.faltas >= 2 then
+						if e.faltas < 2 then
+							continue -- no se acepta la posición nueva: la próxima vuelta mide el promedio desde la última buena
+						else
 							if h and auto then
 								h.Sit = false
 								task.wait()
@@ -147,9 +156,10 @@ function Gancho.inicia()
 							Remoto:FireClient(j, "suelta")
 							suelta(j)
 							p = e.pos
+							e.faltas = 0
 						end
 					else
-						e.faltas = math.max(0, e.faltas - 0.25)
+						e.faltas = 0
 					end
 				end
 				e.pos, e.tp = p, ahora

@@ -7,7 +7,7 @@ local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage").Compartido.Config)
 local Progreso = require(game:GetService("ReplicatedStorage").Compartido.Progreso)
 
-export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number } }
+export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number }, retos: { [string]: number } }
 
 local CANDADO = 600 -- segundos sin noticias para dar por muerto al otro servidor
 local CADA = 180
@@ -18,7 +18,7 @@ local ocupado: { [Player]: boolean } = {}
 local almacen: DataStore? = nil
 
 local function nuevo(): Perfil
-	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {} }
+	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {}, retos = {} }
 end
 
 local function completa(p: any): Perfil
@@ -63,6 +63,7 @@ function Datos.publica(j: Player)
 	j:SetAttribute("Gorro", p.puesto.r or "")
 	j:SetAttribute("Gancho", p.puesto.g or "")
 	j:SetAttribute("Mascota", p.puesto.m or "")
+	j:SetAttribute("Pintura", p.puesto.v or "")
 	j:SetAttribute("TieneGancho", Config.GANCHO_PRESTADO or p.habil.gancho == true)
 	j:SetAttribute("CableLargo", p.habil.cable == true)
 	j:SetAttribute("DobleSalto", p.habil.doble == true)
@@ -72,7 +73,7 @@ function Datos.publica(j: Player)
 	local rango = ""
 	for k, C in Config.Chambas :: any do
 		j:SetAttribute("Puntos" .. k, p.rangos[k] or 0)
-		if C.bando == p.bando then
+		if C.bando == p.bando and not C.extra then
 			rango = C.rangos[Progreso.rango(p.rangos[k] or 0)]
 		end
 	end

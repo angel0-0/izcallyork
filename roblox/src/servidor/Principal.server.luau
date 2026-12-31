@@ -15,6 +15,8 @@ local Vehiculos = require(M.Vehiculos)
 local Robos = require(M.Robos)
 local Armas = require(M.Armas)
 local Trafico = require(M.Trafico)
+local Carreras = require(M.Carreras)
+local Retos = require(M.Retos)
 
 Players.CharacterAutoLoads = false
 Datos.inicia()
@@ -24,6 +26,8 @@ Vehiculos.inicia()
 Robos.inicia()
 Armas.inicia()
 Trafico.inicia()
+Carreras.inicia()
+Retos.inicia()
 
 local function personaje(j: Player, c: Model)
 	Gancho.mueve(j)
@@ -36,10 +40,12 @@ local function personaje(j: Player, c: Model)
 	h.JumpHeight = 5
 	h.Died:Connect(function()
 		task.wait(5)
-		if j.Parent then
+		-- si mientras tanto ya reapareció (por cambiar de bando), no se carga otra vez
+		if j.Parent and j.Character == c then
 			j:LoadCharacterAsync()
 		end
 	end)
+	task.delay(0.7, Gancho.mueve, j) -- ya en su lugar de aparición
 end
 
 local function entra(j: Player)
@@ -71,6 +77,7 @@ local function entra(j: Player)
 		personaje(j, c)
 	end)
 	j:LoadCharacterAsync()
+	Robos.entra(j)
 end
 
 Players.PlayerAdded:Connect(entra)
@@ -83,7 +90,7 @@ Players.PlayerRemoving:Connect(function(j)
 	Cajas.olvida(j)
 	Robos.sale(j)
 	Armas.sale(j)
-	Bandos.sale(j)
+	Carreras.sale(j)
 	Datos.guarda(j, true)
 	Datos.olvida(j)
 end)
@@ -105,10 +112,14 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 		local ok, e = Bandos.cambia(j, cual)
 		if ok then
 			Robos.sale(j)
+			Encargos.sale(j)
 			Datos.publica(j) -- el rango que se ve es el de la chamba del bando nuevo
 			j:LoadCharacterAsync()
 		end
 		return ok, e
+	end,
+	retos = function(j)
+		return Datos.de(j) ~= nil, Retos.de(j)
 	end,
 	mio = function(j)
 		local p = Datos.de(j)

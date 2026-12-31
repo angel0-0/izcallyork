@@ -69,7 +69,13 @@ local function visteAuto(o: Instance)
 	end
 	local vis = Instance.new("Model")
 	vis.Name = "Vista"
-	pega(cuerpo, ch, Config.E, CFrame.new(0, -F.centro * Config.E, 0), m:GetAttribute("Color") :: Color3?, vis)
+	-- lo que se tiñe va en su propio grupo, para repintarlo sin rehacer el auto
+	local pintado = Instance.new("Model")
+	pintado.Name = "Pintado"
+	local lugar = CFrame.new(0, -F.centro * Config.E, 0)
+	pega({ fijo = cuerpo.fijo, tinte = nil }, ch, Config.E, lugar, nil, vis)
+	pega({ fijo = nil, tinte = cuerpo.tinte }, ch, Config.E, lugar, m:GetAttribute("Color") :: Color3?, pintado)
+	pintado.Parent = vis
 	for _, r in F.ruedas do
 		local d = Instance.new("Model")
 		local base = CFrame.new((Vector3.new(r[1], r[2], r[3]) - Vector3.new(0, F.centro, 0)) * Config.E)
@@ -83,6 +89,17 @@ local function visteAuto(o: Instance)
 		d.Parent = vis
 	end
 	vis.Parent = m
+	m:GetAttributeChangedSignal("Color"):Connect(function()
+		local color = m:GetAttribute("Color")
+		if typeof(color) ~= "Color3" then
+			return
+		end
+		for _, p in pintado:GetChildren() do
+			if p:IsA("MeshPart") then
+				p.Color = color
+			end
+		end
+	end)
 end
 CollectionService:GetInstanceAddedSignal("Carro"):Connect(visteAuto)
 for _, o in CollectionService:GetTagged("Carro") do

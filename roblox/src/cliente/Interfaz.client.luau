@@ -51,7 +51,7 @@ end
 
 -- ---------- siempre a la vista ----------
 -- abajo al centro: arriba a la izquierda el chat tapa los botones y se queda con los clics
-local menu = crea("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(500, 42), BackgroundTransparency = 1 }, gui)
+local menu = crea("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(600, 42), BackgroundTransparency = 1 }, gui)
 crea("UIListLayout", { Padding = UDim.new(0, 9), FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, menu)
 local dinero = texto("$0", 30, { Size = UDim2.fromOffset(116, 40), BackgroundTransparency = 0, BackgroundColor3 = AMA, LayoutOrder = 1 }, menu)
 borde(dinero)
@@ -201,9 +201,9 @@ function cajas(tipo: string, sale: any?)
 	local T = (Catalogo.Tipos :: any)[tipo]
 	limpia(`Caja: {T.nombre}`)
 	local f = renglon(46)
-	for i, k in { "r", "g", "m" } do
+	for i, k in { "r", "g", "m", "v" } do
 		local q = (Catalogo.Tipos :: any)[k]
-		boton(q.nombre, { Position = UDim2.new((i - 1) / 3, 0, 0, 3), Size = UDim2.new(1 / 3, -10, 0, 40), TextSize = 20, BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
+		boton(q.nombre, { Position = UDim2.new((i - 1) / 4, 0, 0, 3), Size = UDim2.new(1 / 4, -8, 0, 40), TextSize = 18, BackgroundColor3 = if k == tipo then AMA else PAPEL }, f, function()
 			cajas(k)
 		end)
 	end
@@ -277,7 +277,7 @@ end
 -- ---------- nivel y rango ----------
 local function miChamba(): (string, any)
 	for k, C in Config.Chambas :: any do
-		if yo.Team and yo.Team.Name == C.bando then
+		if yo.Team and yo.Team.Name == C.bando and not C.extra then
 			return k, C
 		end
 	end
@@ -364,6 +364,23 @@ boton("Cajas", { Name = "Cajas", Size = UDim2.fromOffset(116, 40), LayoutOrder =
 end)
 boton("Bando", { Name = "Bando", Size = UDim2.fromOffset(116, 40), LayoutOrder = 3 }, menu, bandos)
 boton("Habilidades", { Name = "Habilidades", Size = UDim2.fromOffset(116, 40), LayoutOrder = 4 }, menu, tienda)
+local function retos()
+	limpia("Retos")
+	local ok, L = Pide:InvokeServer("retos")
+	if not ok or type(L) ~= "table" then
+		return parrafo("Todavía se está cargando tu partida.")
+	end
+	parrafo("Cada uno paga una sola vez.")
+	for _, r in L do
+		local g = renglon(62, if r.listo then AMA else Color3.new(1, 1, 1))
+		borde(g, 2)
+		texto(`  {r.nombre}`, 24, { Size = UDim2.new(1, -120, 0, 28), TextXAlignment = Enum.TextXAlignment.Left }, g)
+		texto(if r.listo then "¡Listo!" else `${r.premio}`, 24, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.fromOffset(100, 28) }, g)
+		texto(`   {r.descripcion} · {math.min(math.floor(r.avance), r.meta)}/{r.meta}`, 15, { Font = Enum.Font.GothamMedium, Position = UDim2.fromOffset(0, 27), Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Left }, g)
+		barra(g, r.avance / r.meta, { Position = UDim2.new(0, 12, 1, -12), Size = UDim2.new(1, -24, 0, 7) })
+	end
+end
+boton("Retos", { Name = "Retos", Size = UDim2.fromOffset(100, 40), LayoutOrder = 5 }, menu, retos)
 task.delay(4, function()
 	avisa("Q: gancho · 1: lanzachihuahuas · Mayús: correr · E: autos y paquetes")
 end)

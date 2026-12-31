@@ -15,7 +15,7 @@ local L: { Auto } = {}
 local Trafico = {}
 
 -- a cuántos studs hay algo en el camino
-local function hueco(a: Auto, estorbos: { Vector3 }): number
+local function hueco(a: Auto, estorbos: { Vector3 }, vacios: { Vector3 }): number
 	local alcance = T.mira * ES
 	for q = 2 * ES, alcance, 1.5 * ES do
 		local p = Ruta.en(a.r, a.s + q)
@@ -26,6 +26,13 @@ local function hueco(a: Auto, estorbos: { Vector3 }): number
 			end
 		end
 		if a.pasa <= 0 then
+			-- un auto vacío a media calle se espera un rato; luego se pasa de largo, para no hacer fila sin fin
+			for _, e in vacios do
+				local d = e - p
+				if math.abs(d.Y) < 3 * ES and d.X * d.X + d.Z * d.Z < (1.7 * ES) ^ 2 then
+					return q
+				end
+			end
 			for _, b in L do
 				-- a quien viene de frente no se le espera: va por su carril
 				if b ~= a and not b.fuera and a.d:Dot(b.d) > -0.5 then
@@ -41,7 +48,7 @@ local function hueco(a: Auto, estorbos: { Vector3 }): number
 end
 
 local function paso(dt: number)
-	local estorbos = {}
+	local estorbos: { Vector3 }, vacios: { Vector3 } = {}, {}
 	for _, j in Players:GetPlayers() do
 		local r = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
 		if r and r:IsA("BasePart") then
@@ -52,8 +59,10 @@ local function paso(dt: number)
 	for _, m in if f then f:GetChildren() else {} do
 		local ch = m:FindFirstChild("Chasis")
 		if ch and ch:IsA("BasePart") then
+			local as = m:FindFirstChild("Volante")
+			local L2 = if as and as:IsA("VehicleSeat") and as.Occupant then estorbos else vacios
 			for _, z in { -1.4, 0, 1.4 } do
-				table.insert(estorbos, ch.CFrame:PointToWorldSpace(Vector3.new(0, 0, z * ES)))
+				table.insert(L2, ch.CFrame:PointToWorldSpace(Vector3.new(0, 0, z * ES)))
 			end
 		end
 	end
@@ -77,7 +86,7 @@ local function paso(dt: number)
 			continue
 		end
 		a.pasa -= dt
-		local h = hueco(a, estorbos) / ES - 4.2 -- deja sitio para su propia trompa
+		local h = hueco(a, estorbos, vacios) / ES - 4.2 -- deja sitio para su propia trompa
 		-- la vuelta que viene pide ir más lento
 		local _, d2 = Ruta.en(a.r, a.s + (2 + a.v * 1.1) * ES)
 		local curva = math.clamp(a.d:Dot(d2), 0, 1)

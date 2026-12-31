@@ -135,6 +135,10 @@ local function viste(j: Player)
 	end
 	local h = Mallas.modelo("lanza")
 	if h and j:GetAttribute("Arma") == "lanza" and j.Character == c then
+		local otra = c:FindFirstChild("LanzaIzcalli")
+		if otra then
+			otra:Destroy()
+		end
 		local m = Instance.new("Model")
 		m.Name = "LanzaIzcalli"
 		Mallas.pega(h, to, ES * 1.15, CFrame.new(1.15, 1.25, -0.5), nil, m)

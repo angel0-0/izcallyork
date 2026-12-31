@@ -9,14 +9,16 @@ local Zona = require(ReplicatedStorage.Compartido.Zona)
 local Progreso = require(ReplicatedStorage.Compartido.Progreso)
 local Datos = require(script.Parent.Datos)
 local Rangos = require(script.Parent.Rangos)
+local Retos = require(script.Parent.Retos)
 local Gancho = require(script.Parent.Gancho)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
 local R = Config.Robo
 local Robos = {}
-local botin: { [Player]: { cuanto: number, t: number } } = {}
+local botin: { [Player]: { cuanto: number, t: number, en: number } } = {}
 local preso: { [Player]: number } = {}
 local cerca: { [Player]: number } = {}
+local pendiente: { [number]: number } = {} -- quien se fue estando en galeras
 local cajaLista = 0
 local yaArresto: { [string]: number } = {} -- quién arrestó a quién y cuándo
 local azar = Random.new()
@@ -66,7 +68,7 @@ function Robos.roba(j: Player)
 		escudo:Destroy() -- robar quita la protección de quien acaba de aparecer
 	end
 	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Progreso.extra(Rangos.de(j, "Asaltante")))
-	botin[j] = { cuanto = cuanto, t = os.clock() }
+	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0 }
 	j:SetAttribute("Buscado", true)
 	j:SetAttribute("Botin", cuanto)
 	Aviso:FireClient(j, `Traes ${cuanto}. Llévalos a la bodega sin que te agarren.`)
@@ -99,6 +101,7 @@ function Robos.arresta(quien: Player?, j: Player)
 		local suRango = Rangos.de(j, "Asaltante")
 		local premio = math.floor(R.premio * Progreso.extra(Rangos.de(quien, "Patrullero")) * (1 + 0.15 * (suRango - 1)))
 		Datos.suma(quien, premio)
+		Retos.suma(quien, "arrestos")
 		Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}: +${premio}`)
 		Rangos.gana(quien, "Patrullero", Config.Puntos.arresto + Config.Puntos.arrestoPorRango * (suRango - 1))
 	end
@@ -127,12 +130,23 @@ end
 -- al cambiar de bando o irse se pierde el botín
 function Robos.sale(j: Player)
 	sinBotin(j)
+	if preso[j] then
+		pendiente[j.UserId] = preso[j]
+	end
 	preso[j] = nil
 	cerca[j] = nil
 	for k, t in yaArresto do
 		if os.clock() - t > Config.Puntos.repetido then
 			yaArresto[k] = nil
 		end
+	end
+end
+-- salir y volver a entrar no quita las galeras
+function Robos.entra(j: Player)
+	local hasta = pendiente[j.UserId]
+	pendiente[j.UserId] = nil
+	if hasta and hasta > os.clock() then
+		preso[j] = hasta -- el ciclo pone el atributo y lo lleva
 	end
 end
 function Robos.preso(j: Player): boolean
@@ -171,10 +185,13 @@ function Robos.inicia()
 					sinBotin(j) -- noqueado: suelta el botín
 					continue
 				end
-				if (r.Position - Zona.bodega).Magnitude < R.radio * Config.E then
+				-- hay que quedarse un momento: así la revisión de velocidad alcanza a regresar a quien llegó de un salto
+				b.en = if (r.Position - Zona.bodega).Magnitude < R.radio * Config.E then b.en + 0.25 else 0
+				if b.en >= 1.25 then
 					local cuanto = b.cuanto
 					sinBotin(j)
 					Datos.suma(j, cuanto)
+					Retos.suma(j, "botines")
 					Aviso:FireClient(j, `Entregaste el botín: +${cuanto}`)
 					Rangos.gana(j, "Asaltante", Config.Puntos.robo)
 					continue
