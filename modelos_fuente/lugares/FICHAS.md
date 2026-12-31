@@ -4,11 +4,11 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 ## Luna Parc
 
-`luna_parc` · ancla (2303, 237.5) · 46,998 triángulos · 123 pisos, 7 escaleras o rampas, 566 paredes, 3 entradas
+`luna_parc` · ancla (2303, 237.5) · 49,977 triángulos · 125 pisos, 35 escaleras o rampas, 624 paredes, 3 entradas
 
-- **Visto**: Exterior en Street View por la av. Primero de Mayo, la av. Constitución y la calle Pandora (2022 a 2026) y desde satélite: paneles blancos con juntas, franjas verticales de rejilla gris y de color ladrillo, volúmenes de ladrillo con cristal verde en las dos entradas, puente peatonal con jardineras hacia la explanada municipal, puente corto al norponiente, estacionamientos a pie de calle, cuerpo curvo de concreto con persianas al poniente y torre blanca de hospital al nororiente. Interior en cuatro fotos esféricas de visitantes (2017) y unas diez fotos de Google Maps (2019 a 2026): atrio largo de tres niveles, rotonda con vacío circular y domo de vidrio, barandales de cristal con pasamanos de acero, losas blancas, piso claro con franjas oscuras, faroles de cono, pares de escaleras eléctricas, tienda ancla y restaurante con piedra junto a la rotonda, zona de comida con franja naranja y cine con muro azul en el último nivel, armaduras blancas en el techo.
+- **Visto**: Exterior en Street View por la av. Primero de Mayo, la av. Constitución y la calle Pandora (2022 a 2026) y desde satélite: paneles blancos con juntas, franjas verticales de rejilla gris y de color ladrillo, volúmenes de ladrillo con cristal verde en las dos entradas, puente peatonal con jardineras hacia la explanada municipal que llega a una terraza con muros de piedra y pasto; puente sobre la avenida del norponiente (ene 2026) con marcos de concreto, jardineras y una escalera de dos tramos que baja por la banqueta de enfrente, valla metálica y guarnición amarilla, estacionamientos a pie de calle, cuerpo curvo de concreto con persianas al poniente y torre blanca de hospital al nororiente. Interior en cuatro fotos esféricas de visitantes (2017) y unas diez fotos de Google Maps (2019 a 2026): atrio largo de tres niveles, rotonda con vacío circular y domo de vidrio, barandales de cristal con pasamanos de acero, losas blancas, piso claro con franjas oscuras, faroles de cono, pares de escaleras eléctricas, tienda ancla y restaurante con piedra junto a la rotonda, zona de comida con franja naranja y cine con muro azul en el último nivel, armaduras blancas en el techo.
 - **Aproximado**: Medidas y alturas estimadas a ojo sobre la huella de OpenStreetMap; posición y rumbo de las fotos esféricas corregidos por deducción; número, tamaño y giro de los locales; forma del pasillo norte; altura de la torre del hospital (unos 64 m).
-- **Inventado**: Nombres de los locales (genéricos a propósito), muebles y mercancía, interior de la tienda ancla y del cine, puestos de comida, puerta a nivel de calle en la entrada oriente (en la realidad se ve acceso por el puente), baños y áreas de servicio no incluidos, luna de la fachada (no es el logotipo real).
+- **Inventado**: Nombres de los locales (genéricos a propósito), muebles y mercancía, interior de la tienda ancla y del cine, puestos de comida, puertas a nivel de calle en las dos entradas (en la realidad se ve acceso por los puentes), escalera de la banqueta norponiente al andador de abajo y ensanche de esa banqueta, baños y áreas de servicio no incluidos, luna de la fachada (no es el logotipo real).
 
 ## Palacio Municipal y explanada
 
@@ -26,13 +26,21 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Aproximado**: Radio de 4 m y alturas a ojo; lado de la escalinata.
 - **Inventado**: Bancas y dibujo de la herrería.
 
+## Lago del Parque Municipal
+
+`lago_municipal` · ancla (2558.5, 221.2) · 15,993 triángulos · 1 pisos, 2 escaleras o rampas, 52 paredes, 1 entradas
+
+- **Visto**: Satélite (2026): lago verde de fondo recto al sur y punta curva al norte, isla redonda arbolada cerca del lado sur, pasarela recta desde la esquina surponiente, lomos grises que asoman del agua, cinturón de árboles, kiosco y estacionamiento al sur. Ficha "Parque Municipal" de Google Maps, fotos y dos videos (2018 a 2025): pasarela angosta de losas grises con postes y cables, isla con murete blanco y un solo árbol enorme, andador café que llega curvo, postes de concreto con malla o cadena en la orilla, borde de membrana gris, pirules, cipreses en hilera junto al estacionamiento, aves. OpenStreetMap: andador que rodea el lago y puente.
+- **Aproximado**: Contorno del lago y tamaño de la isla medidos a ojo sobre el satélite (unos 95 por 120 m); nivel del agua puesto bajo el terreno del juego; alto y ancho de la pasarela; lugar de árboles, bancas y faroles.
+- **Inventado**: Profundidad, número de aves, bancas de la isla y faroles.
+
 ## Parque Espejo de los Lirios
 
-`espejo_lirios` · ancla (1212, -254) · 42,543 triángulos · 148 pisos, 160 escaleras o rampas, 253 paredes, 1 entradas
+`espejo_lirios` · ancla (1212, -254) · 34,656 triángulos · 143 pisos, 148 escaleras o rampas, 222 paredes, 1 entradas
 
-- **Visto**: Satélite: lago de agua verde con forma de cuña, isleta arbolada en la punta sur, isleta pequeña pegada a la orilla poniente, manchas de aves blancas, techos de palapas entre los árboles del lado poniente (una marcada como Palapa 16). Fotos públicas: palapas de postes oscuros y teja con asador y piedra pintada, árboles con el tronco dentro del agua, tules secos en la orilla, arco de acceso de acero oxidado calado con letrero colgante, figura sentada sobre base circular blanca con nicho y macetas, pista roja junto al lago. Una foto esférica del prado suroriente.
+- **Visto**: Satélite: lago de agua verde con forma de cuña, una sola isleta arbolada en la punta sur, manchas de aves blancas, techos de palapas entre los árboles del lado poniente (una marcada como Palapa 16). Fotos públicas: palapas de postes oscuros y teja con asador y piedra pintada, árboles con el tronco dentro del agua, tules secos en la orilla, arco de acceso de acero oxidado calado con letrero colgante, figura sentada sobre base circular blanca con nicho y macetas, pista roja junto al lago. Una foto esférica del prado suroriente.
 - **Aproximado**: La isleta sur se recorrió unos 35 m al nororiente para que quede dentro del polígono del lago de OpenStreetMap; número y lugar de las palapas; lugar del arco y de la figura (no se identificó a quién representa); tamaños a ojo.
-- **Inventado**: El borde de piedra y el talud de pasto alrededor del lago (hacían falta porque el relieve del juego queda más bajo que el agua en varios tramos). Los puentes de madera, el mirador techado y el muelle: no vi ninguno en satélite ni en fotos, se agregaron porque el encargo pedía puentes y para poder llegar a la isleta. Los lirios flotantes son decoración por el nombre del parque.
+- **Inventado**: El borde de piedra y el talud de pasto alrededor del lago (hacían falta porque el relieve del juego queda más bajo que el agua en varios tramos). La forma exacta de la isleta y el número de árboles y aves. No tiene puentes ni acceso, como en la realidad. Los lirios flotantes son decoración por el nombre del parque.
 
 ## Parque de las Esculturas
 
@@ -76,7 +84,7 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 
 ## Templo de San Francisco Javier, Tepotzotlán
 
-`tepotzotlan_san_francisco` · ancla (1008, 6406) · 34,661 triángulos · 5 pisos, 1 escaleras o rampas, 127 paredes, 1 entradas
+`tepotzotlan_san_francisco` · ancla (1008, 6406) · 33,891 triángulos · 5 pisos, 1 escaleras o rampas, 122 paredes, 1 entradas
 
 - **Visto**: Foto esférica (2021) frente a la fachada: portada churrigueresca de cantera gris con estípites, nichos con santos, ventana de moldura lobulada, remate mixtilíneo con pináculos, arco con puerta de madera de tableros, torre a la derecha con base lisa, recuadros tallados y cuerpos calados, capilla encalada con linterna a la izquierda, jardín, reja baja y piedra labrada. Street View de Insurgentes (2026): costado sur aplanado en rosa ocre, contrafuertes, zócalo de piedra, portada lateral y reja negra. Satélite: nave de oriente a poniente, claustro con patio al nororiente. Fotos de Wikimedia de la misma fachada.
 - **Aproximado**: Alturas y proporciones a ojo (torre 43 m, fachada 27 m); no hay huella en OpenStreetMap, la planta se midió sobre el satélite; tallas simplificadas con piezas repetidas; cúpula del crucero y colegio muy simplificados; giro de 6 grados.
@@ -161,6 +169,14 @@ Se genera con `node fichas.mjs`. Las referencias (Street View, satélite, Wikime
 - **Visto**: Satélite: pista roja de ocho carriles con cancha al centro, zonas de salto y lanzamiento, tribuna en dos tramos al oriente con un bloque en medio, grada baja de concreto al poniente, plaza de acceso al sur. Fotos de la ficha de Google Maps (2019 a 2021): gradas rojas, techo de lámina volado sobre armaduras, palco de concreto, malla frente a la tribuna; entonces la pista era azul. Street View de av. del Jacal (jun 2026): muro trasero de mampostería, columnas claras, barda blanca, malla verde, cipreses, torre blanca de lámina, muros rosados y piso rojo en el acceso, postes de luz con dos travesaños.
 - **Aproximado**: Cancha de OpenStreetMap; pista a la medida reglamentaria de 400 m; tribuna, bardas y accesos medidos a ojo sobre el satélite; alturas a ojo. La tribuna se corrió unos 7 m al norte para no invadir la avenida del juego. El relieve del juego sube unos 5 m hacia el poniente: se niveló el campo y se puso un talud de pasto hasta la barda.
 - **Inventado**: Letreros, bancas techadas, vestidores (no se abren), pórtico curvo del acceso (solo se ve desde arriba) y posición exacta de los postes de luz y los árboles.
+
+## Canchas del Estadio Hugo Sánchez
+
+`unidad_hugo_sanchez` · ancla (715, -640) · 53,628 triángulos · 0 pisos, 0 escaleras o rampas, 596 paredes, 1 entradas
+
+- **Visto**: Satélite (2026): al norte del estadio dos canchas de tenis azules, un domo de lona blanca, una cancha con mural pintado en el piso y varias losas de concreto; más allá el parque para perros, una cancha sintética y un campo de tierra rumbo al lago; al norponiente una cancha sintética chica y dos losas junto a avenida del Jacal; Ciudad Juventud con un toldo blanco; franja arbolada pegada al estadio; al surponiente un estacionamiento grande de concreto donde se practica manejo, con cajas de tráiler; al oriente un patio de barras y bosque hasta el lago. Nombres de la ficha de Google Maps.
+- **Aproximado**: Lugar y tamaño de canchas y estacionamiento medidos a ojo sobre el satélite (unos 4 m de error); las canchas del norte se corrieron 5 m para no encimarse con la barda del estadio.
+- **Inventado**: Dibujo del mural, qué deporte se juega en cada losa, módulos y letrero de Ciudad Juventud, carros, aparatos de ejercicio y lugar exacto de los árboles.
 
 ## Fuente Capricornio
 
