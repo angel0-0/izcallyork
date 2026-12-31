@@ -42,7 +42,7 @@ La mercancía es ficticia y chistosa: cohetes sin permiso, estampas falsas, tama
 |---|---|---|---|
 | Patrullero | Persigue y arresta | Cadete, Oficial, Oficial primero, Sargento, Comandante | Patrulla más rápida, pide refuerzos |
 | Tránsito | Multa autos mal estacionados **[ya existe en la prueba]**; faltan radares, retenes y grúa | Banderero, Agente, Motociclista, Supervisor, Jefe de sector | Moto oficial, ponchallantas |
-| Investigador | Sigue pistas de golpes grandes | Auxiliar, Agente, Detective, Inspector, Jefe | Marca a un sospechoso en el mapa |
+| Investigador | Junta pistas en la calle, que dicen qué tan lejos anda quien más estrellas trae **[ya existe en la prueba]** | Auxiliar, Agente, Detective, Inspector, Jefe | Marca a un sospechoso en el mapa |
 | Custodio | Cuida galeras y evita fugas **[ya existe: fuga]** | Guardia, Cabo, Turno, Alcaide auxiliar, Director | Cámaras, cerrar puertas |
 | Fuerza especial | Entra a golpes de rango alto | Se desbloquea con Patrullero 4 | Escudo, gancho policial |
 
@@ -222,10 +222,14 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Motos | Moto y motoneta propias, 4 estacionadas. Se acuestan en la vuelta con todo y quien maneja, y se levantan solas | Sí: 59 km/h, vueltas a los dos lados y freno. Falta verlas en pantalla |
 | Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Sí, con cinco personas simuladas: arresto a los 2.1 s, y un civil pegado no arresta |
 | Fuga de galeras | Se aflojan cinco barrotes de la ventana mientras el custodio no ve; si te ve, 6 segundos más. Sales con tres estrellas | Sí, y visto en pantalla: fuga completa |
-| Torres de cubos | Dos torres de cubos flotantes, de 130 y 210 m, para subir de gancho en gancho; la cima paga una vez al día | Se subieron 10 de 16 cubos con teclas; falta cobrar una cima |
-| Llamados | Auto descompuesto, persona mareada, auto mal estacionado, caja de la bodega y auto pedido | Paramédico, sí: pagó $73. Los otros cuatro, no |
+| Torres de cubos | Dos torres de cubos flotantes, de 130 y 210 m, para subir de gancho en gancho; la cima paga una vez al día | Se subieron 10 de 16 cubos con teclas; la cima de la plaza pagó $250 (puesto ahí por la prueba) |
+| Llamados | Auto descompuesto, persona mareada, auto mal estacionado, pista, caja de la bodega y auto pedido | Sí, cinco pagan: de $63 a $73 los de la calle y más de $170 el auto pedido. De la caja de la bodega se probó sacarla, no entregarla |
 | Día y noche | Un día dura 20 minutos, igual para todos; de noche se prenden ventanas, lámparas y faros | Sí, visto en pantalla |
-| Trucos en vehículo | Caballito con Mayús en moto; bajarse en marcha te deja rodando de trapo | Sí, visto en pantalla |
+| Turbo | Mayús en cualquier vehículo, con velocímetro. Dos mejoras de cinco niveles: más grande y que se repone rápido | Sí, y visto en pantalla: compra de niveles, llama y tanque |
+| Suelos | Banqueta, tierra y pasto agarran menos y frenan; fuera del pavimento sale polvo | Escrito; falta manejarlo en pasto |
+| Trucos en vehículo | Caballito con E en moto, lo mide el servidor y paga por distancia; bajarse en marcha te deja rodando de trapo | Sí, visto en pantalla: 26 m pagaron $31 |
+| Cobija | Mantener el salto al caer la abre y planeas: baja 5.5 m/s y avanza 12. Solo la ve quien la usa | Sí, visto en pantalla |
+| Golpe del día | Una caja distinta cada día, de $550 a $850 con cuatro estrellas y aviso a todo el servidor | Sí, y visto en pantalla: robo, entrega y reto |
 | Lanzachihuahuas | Tecla 6 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Entre bandos rivales empuja 8 m hacia arriba; a un civil, nada |
 | Contrarreloj | Dos recorridos con puntos y tiempo límite; suben el rango de Piloto y pagan de $60 a $140 | Sí: a pie no arranca, en moto termina y paga, y no se repite antes de 60 s. Falta el botón de cercanía en pantalla (ahora con F) |
 | Retos | 14, pagan una sola vez | Sí: auto, moto, botín y contrarreloj; los demás, no |
@@ -237,6 +241,8 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Guardado | DataStore con candado, reintentos y guardado cada 3 minutos | No: necesita un lugar publicado |
 
 Para la prueba, el gancho y el lanzachihuahuas vienen prestados (`GANCHO_PRESTADO` y `LANZA_PRESTADO` en `Config.luau`). Falta: tocarlo en un teléfono, probar con personas reales y el resto de los subroles. La prueba con cinco personas simuladas está en `roblox/pruebas`. Para usar las mallas en un juego publicado hay que activar "Allow Mesh / Image APIs" en Studio.
+
+El vuelo libre del navegador no se pasó a propósito: en Roblox dejaría sin sentido al gancho, a los cubos y a las persecuciones. Tampoco "dejar en adopción": las mascotas salen de cajas y se quitan desde el inventario.
 
 El código actual (JavaScript y three.js) no corre en Roblox: se reescribe en Luau. Lo que sí se aprovecha son los datos, los números ya afinados y los modelos propios.
 
@@ -253,7 +259,7 @@ Todo lo que da dinero, daño o rango se decide **en el servidor**. El gancho se 
 ## 8. Propuestas para que destaque
 
 1. **Persecución en tres capas:** calle, azotea y gancho. Un policía en patrulla y otro colgado del segundo gancho.
-2. **El golpe del día:** un negocio distinto cada tarde, con pistas para investigadores y asaltantes a la vez.
+2. **El golpe del día [ya existe en la prueba]:** un negocio distinto cada tarde, con pistas para investigadores y asaltantes a la vez.
 3. **Engancharte a un vehículo en movimiento** y viajar en el techo **[ya existe]**. En Roblox: robarlo desde arriba o tirar a quien va ahí con un volantazo.
 4. **Rutas de azotea** con tiempo **[ya existe]** y, en Roblox, la repetición de quien tiene el récord.
 5. **Territorio por fiesta:** se gana la cuadra con carreras, canchas y broncas, no solo a golpes.

@@ -402,8 +402,70 @@ local function rodando(q: Rueda, dt: number, h: Humanoid, r: BasePart)
 	end
 end
 
+-- la cobija: mantener el salto mientras se cae la abre y se planea. No hace falta comprarla
+local cobija: Model? = nil
+local cayendo = 0
+local function tela(c: Model, si: boolean)
+	if si == (cobija ~= nil) then
+		return
+	end
+	if cobija then
+		cobija:Destroy()
+		cobija = nil
+		return
+	end
+	local r = c:FindFirstChild("HumanoidRootPart")
+	if not r or not r:IsA("BasePart") then
+		return
+	end
+	local m = Instance.new("Model")
+	m.Name = "Cobija"
+	local COL = { "e2442f", "f7c531", "f6ecd2", "1fae9a", "2b86c5", "1fae9a", "f6ecd2", "f7c531", "e2442f" }
+	for i, h in COL do
+		-- franjas de sarape que forman una vela curva sobre la cabeza
+		local k = (i - 5) / 4
+		local p = Instance.new("Part")
+		p.Size, p.Color, p.Material = Vector3.new(1.15, 0.14, 5.4), Color3.fromHex(h), Enum.Material.Fabric
+		p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
+		p.CFrame = r.CFrame * CFrame.new(k * 4.3, 4.6 - k * k * 1.7, 0) * CFrame.Angles(0, 0, -k * 0.72)
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1, w.Parent = r, p, p
+		p.Parent = m
+	end
+	m.Parent = c
+	cobija = m
+end
+local function planea(dt: number, h: Humanoid, r: BasePart): boolean
+	local v = r.AssemblyLinearVelocity
+	local baja = h.FloorMaterial == Enum.Material.Air and v.Y < 0
+	cayendo = if baja then cayendo + dt else 0
+	local aprieta = h.Jump or UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+	-- solo si de verdad viene cayendo: un brinco normal no la abre
+	local si = baja and aprieta and (cobija ~= nil or (cayendo > 0.45 and v.Y < -9 * ES))
+	tela(h.Parent :: Model, si)
+	if not si then
+		return false
+	end
+	local cam = Workspace.CurrentCamera
+	local mira = if h.MoveDirection.Magnitude > 0.1 then h.MoveDirection.Unit elseif cam then (cam.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit else r.CFrame.LookVector
+	local real = Vector3.new(v.X, 0, v.Z)
+	-- el Humanoid frena en el aire cuadro por cuadro: se parte de lo guardado, salvo que haya pegado con algo
+	local plano = inercia or real
+	if plano.Magnitude > 6 * ES and real.Magnitude < plano.Magnitude * 0.3 and cayendo > 0.8 then
+		plano = real
+	end
+	plano += (mira * math.max(13 * ES, plano.Magnitude * 0.97) - plano) * math.min(1, dt * 1.6)
+	r.AssemblyLinearVelocity = Vector3.new(plano.X, v.Y + (-5.5 * ES - v.Y) * math.min(1, dt * 3.5) + Workspace.Gravity * dt, plano.Z)
+	inercia, seSolto = plano, os.clock()
+	return true
+end
+
 -- lo de ir a pie, mientras no se cuelga de nada
 local function aPie(dt: number, h: Humanoid, r: BasePart)
+	if not h.SeatPart and planea(dt, h, r) then
+		volaba, vuelo, baja = true, 0, 0
+		return
+	end
 	local v = r.AssemblyLinearVelocity
 	local plano = Vector3.new(v.X, 0, v.Z).Magnitude
 	if h.FloorMaterial == Enum.Material.Air then
@@ -568,6 +630,7 @@ RunService.PreSimulation:Connect(function(dt)
 			if g.t >= g.viaje then
 				termina()
 				volaba, inercia, trapo = false, nil, nil
+				tela(h.Parent :: Model, false)
 				local d = hacia(g, r)
 				g.estado, g.t = "cuelga", 0
 				h.PlatformStand = true
@@ -705,7 +768,7 @@ yo.CharacterAdded:Connect(function()
 		g.estado, g.orilla = "nada", nil
 	end
 	carga, trepa, empuje, rueda, juntas = G.cargas, nil, nil, nil, nil
-	inercia, trapo = nil, nil
+	inercia, trapo, cobija, cayendo = nil, nil, nil, 0
 	espera, pide, volaba, rebotes = 0, 0, false, 0
 end)
 

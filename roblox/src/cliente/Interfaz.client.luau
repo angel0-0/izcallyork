@@ -582,7 +582,7 @@ pintaFicha()
 local function tienda()
 	local _, m = Pide:InvokeServer("mio")
 	local habil = if type(m) == "table" then m.habil else {}
-	limpia("Habilidades y armas")
+	limpia("Tienda")
 	for _, k in { "doble", "gancho", "cable", "par" } do
 		local h = (Config.Habil :: any)[k]
 		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo")) or (k == "doble" and yo:GetAttribute("DobleSalto")) or (k == "par" and yo:GetAttribute("DosGanchos"))
@@ -596,6 +596,32 @@ local function tienda()
 			local ok, e = Pide:InvokeServer("compra", k)
 			if ok then
 				tienda()
+			else
+				avisa(e)
+			end
+		end)
+	end
+	parrafo("Turbo (Mayús en cualquier vehículo). Los niveles sirven para todos los que manejes.")
+	for _, k in { "ni", "re" } do
+		local M = (Config.Mejoras :: any)[k]
+		local n = (yo:GetAttribute("Mejora_" .. k) or 0) :: number
+		local precio = Config.Turbo.precios[n + 1]
+		local g = renglon(56, Color3.new(1, 1, 1))
+		borde(g)
+		texto(`  {M.nombre}`, 25, { Size = UDim2.new(1, -180, 0, 32), TextXAlignment = Enum.TextXAlignment.Left }, g)
+		for i = 1, #Config.Turbo.precios do
+			local q = crea("Frame", { Position = UDim2.fromOffset(12 + (i - 1) * 32, 36), Size = UDim2.fromOffset(26, 11), BackgroundColor3 = if i <= n then AMA else Color3.fromHex("c9c4bc"), BorderSizePixel = 0 }, g)
+			borde(q, 2)
+		end
+		boton(if precio then `${precio}` else "Al máximo", { Position = UDim2.new(1, -164, 0, 8), Size = UDim2.fromOffset(150, 40), BackgroundColor3 = if precio then AMA else PAPEL }, g, function()
+			if not precio then
+				return
+			end
+			local ok, e = Pide:InvokeServer("mejora", k)
+			if ok then
+				local alto = lista.CanvasPosition
+				tienda()
+				lista.CanvasPosition = alto
 			else
 				avisa(e)
 			end
@@ -629,16 +655,16 @@ local function conLoMio(f: () -> ())
 	end
 	f()
 end
-boton("Cajas", { Name = "Cajas", Size = UDim2.fromOffset(100, 40), LayoutOrder = 2 }, menu, function()
+boton("🎁 Cajas", { Name = "Cajas", Size = UDim2.fromOffset(100, 40), LayoutOrder = 2 }, menu, function()
 	conLoMio(function()
 		cajas(tipoVisto)
 	end)
 end)
-boton("Inventario", { Name = "Inventario", Size = UDim2.fromOffset(116, 40), LayoutOrder = 2 }, menu, function()
+boton("🎒 Inventario", { Name = "Inventario", Size = UDim2.fromOffset(134, 40), LayoutOrder = 2 }, menu, function()
 	conLoMio(inventario)
 end)
-boton("Bando", { Name = "Bando", Size = UDim2.fromOffset(116, 40), LayoutOrder = 3 }, menu, bandos)
-boton("Habilidades", { Name = "Habilidades", Size = UDim2.fromOffset(116, 40), LayoutOrder = 4 }, menu, tienda)
+boton("🚩 Bando", { Name = "Bando", Size = UDim2.fromOffset(116, 40), LayoutOrder = 3 }, menu, bandos)
+boton("⚡ Tienda", { Name = "Habilidades", Size = UDim2.fromOffset(116, 40), LayoutOrder = 4 }, menu, tienda)
 local function retos()
 	limpia("Retos")
 	local ok, L = Pide:InvokeServer("retos")
@@ -655,7 +681,7 @@ local function retos()
 		barra(g, r.avance / r.meta, { Position = UDim2.new(0, 12, 1, -12), Size = UDim2.new(1, -24, 0, 7) })
 	end
 end
-boton("Retos", { Name = "Retos", Size = UDim2.fromOffset(100, 40), LayoutOrder = 5 }, menu, retos)
+boton("⭐ Retos", { Name = "Retos", Size = UDim2.fromOffset(100, 40), LayoutOrder = 5 }, menu, retos)
 task.delay(4, function()
-	avisa("E: gancho (mantenla) · Q: rodar o barrerse · F: subirse y tomar cosas · 1 a 6: armas · Mayús: correr")
+	avisa("E: gancho (mantenla) · Q: rodar o barrerse · F: subirse y tomar cosas · Espacio al caer: cobija · 1 a 6: armas · Mayús: correr o turbo")
 end)

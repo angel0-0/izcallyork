@@ -159,6 +159,24 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 		local p = Datos.de(j)
 		return p ~= nil, if p then { tiene = p.tiene, puesto = p.puesto, habil = p.habil } else nil
 	end,
+	mejora = function(j, k)
+		local p = Datos.de(j)
+		local M = type(k) == "string" and (Config.Mejoras :: any)[k]
+		if not p or not M then
+			return false, "Eso no se vende."
+		end
+		local n = p.mejoras[k] or 0
+		local precio = Config.Turbo.precios[n + 1]
+		if not precio then
+			return false, "Ya está al máximo."
+		end
+		if not Datos.cobra(j, precio) then
+			return false, `Te faltan ${precio - p.dinero}.`
+		end
+		p.mejoras[k] = n + 1
+		Datos.publica(j)
+		return true, nil
+	end,
 	compra = function(j, k)
 		local h = type(k) == "string" and (Config.Habil :: any)[k]
 		local p = Datos.de(j)

@@ -106,4 +106,4 @@ Lo que se carga en los encargos (comida, caja de moto, letrero de taxi, maleta) 
 
     node roblox/genera.mjs
 
-Escribe `roblox/izcalli-york.rbxlx` (no va al repositorio), una primera prueba con 460 × 460 m reales alrededor de Luna Parc. Se abre con Roblox Studio. Trae gancho, autos y motos, tráfico, tres bandos con rangos, robos y cajas. La prueba automática con cinco personas simuladas está en `roblox/pruebas`. El diseño y lo que falta están en [ROBLOX.md](ROBLOX.md).
+Escribe `roblox/izcalli-york.rbxlx` (no va al repositorio), una primera prueba con 460 × 460 m reales alrededor de Luna Parc. Se abre con Roblox Studio. Trae gancho, torres de cubos, autos y motos con turbo, tráfico, día y noche, tres bandos con once chambas, robos, fuga de galeras y cajas con ruleta. La prueba automática con cinco personas simuladas está en `roblox/pruebas`. El diseño y lo que falta están en [ROBLOX.md](ROBLOX.md).

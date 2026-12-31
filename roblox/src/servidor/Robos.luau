@@ -20,7 +20,7 @@ local GALERAS, GALERAS_ESTRELLA = 20, 8 -- segundos: lo fijo y lo que suma cada 
 local DICE = { "¡Deténgase, joven!", "¡Contra la pared!", "¡Hasta aquí llegó!" }
 type Pena = { hasta: number, fianza: number }
 local Robos = {}
-local botin: { [Player]: { cuanto: number, t: number, en: number } } = {}
+local botin: { [Player]: { cuanto: number, t: number, en: number, golpe: boolean } } = {}
 local preso: { [Player]: Pena } = {}
 local cerca: { [Player]: number } = {}
 local grito: { [Player]: number } = {}
@@ -78,7 +78,7 @@ function Robos.roba(j: Player)
 		escudo:Destroy() -- robar quita la protección de quien acaba de aparecer
 	end
 	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Rangos.extra(j, "Asaltante"))
-	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0 }
+	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0, golpe = false }
 	Buscado.falta(j, ESTRELLAS_ROBO)
 	Buscado.botin(j, true)
 	j:SetAttribute("Botin", cuanto)
@@ -88,6 +88,25 @@ function Robos.roba(j: Player)
 			Aviso:FireClient(q, "Robo en Luna Parc: busca a quien trae el botín.")
 		end
 	end
+end
+
+-- el golpe del día (servidor/Llamados pone el lugar). Regresa si se pudo
+function Robos.golpe(j: Player): boolean
+	if j:GetAttribute("Noqueado") or botin[j] or preso[j] or bando(j) ~= "Barrio" then
+		return false
+	end
+	local escudo = j.Character and j.Character:FindFirstChildOfClass("ForceField")
+	if escudo then
+		escudo:Destroy()
+	end
+	local G = Config.Golpe
+	local cuanto = math.floor(azar:NextInteger(G.min, G.max) * Rangos.extra(j, "Asaltante"))
+	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0, golpe = true }
+	Buscado.falta(j, G.estrellas)
+	Buscado.botin(j, true)
+	j:SetAttribute("Botin", cuanto)
+	Aviso:FireAllClients(`¡Dieron el golpe del día! {j.DisplayName} trae ${cuanto}.`)
+	return true
 end
 
 -- quien es nil cuando arresta una patrulla de la máquina. Sin botín ni estrellas no hay arresto, lo pida quien lo pida.
@@ -282,12 +301,15 @@ local function revisa(j: Player)
 		-- hay que quedarse un momento: así la revisión de velocidad alcanza a regresar a quien llegó de un salto
 		b.en = if (r.Position - Zona.bodega).Magnitude < R.radio * Config.E then b.en + 0.25 else 0
 		if b.en >= 1.25 then
-			local cuanto = b.cuanto
+			local cuanto, golpe = b.cuanto, b.golpe
 			sinBotin(j)
 			Datos.suma(j, cuanto)
 			Retos.suma(j, "botines")
 			Aviso:FireClient(j, `Entregaste el botín: +${cuanto}`)
-			Rangos.gana(j, "Asaltante", Config.Puntos.robo)
+			Rangos.gana(j, "Asaltante", Config.Puntos.robo * (if golpe then 2 else 1))
+			if golpe then
+				Retos.suma(j, "golpes")
+			end
 			return
 		end
 	end

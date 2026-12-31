@@ -9,6 +9,10 @@ local Config = require(ReplicatedStorage.Compartido.Config)
 local Catalogo = require(ReplicatedStorage.Compartido.Catalogo)
 local Zona = require(ReplicatedStorage.Compartido.Zona)
 
+local Datos = require(script.Parent.Datos)
+local Retos = require(script.Parent.Retos)
+local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
+
 local Vehiculos = {}
 local ES = Config.E
 
@@ -88,6 +92,35 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 			end)
 		end
 		m:SetAttribute("Color", (if j then pintura(j) else nil) or color)
+	end
+	if F.moto then
+		task.spawn(function()
+			local metros, antes, baja = 0, ch.Position, 0
+			while m.Parent do
+				task.wait(if as.Occupant then 0.1 else 0.5)
+				local h = as.Occupant
+				local j = if h then Players:GetPlayerFromCharacter(h.Parent) else nil
+				local p = ch.Position
+				local d = (p - antes).Magnitude / ES
+				antes = p
+				local arriba = j ~= nil and ch.CFrame.LookVector.Y > 0.32 and ch.CFrame.UpVector.Y > 0.3 and d < 8 and d > 0.2
+				if arriba then
+					metros, baja = metros + d, 0
+				elseif metros > 0 then
+					baja += 0.1
+					-- medio segundo de tolerancia; caerse o bajarse no paga
+					if baja > 0.4 or not j then
+						if j and metros >= Config.Caballito.min then
+							local paga = math.floor(math.min(metros * Config.Caballito.porMetro, Config.Caballito.max))
+							Datos.suma(j, paga)
+							Retos.pon(j, "caballito", math.floor(metros))
+							Aviso:FireClient(j, `Caballito de {math.floor(metros)} m: +${paga}`)
+						end
+						metros, baja = 0, 0
+					end
+				end
+			end
+		end)
 	end
 	m.Destroying:Connect(function()
 		pinta(nil)

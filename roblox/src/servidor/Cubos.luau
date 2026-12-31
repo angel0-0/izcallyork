@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Compartido.Config)
 local Datos = require(script.Parent.Datos)
+local Gancho = require(script.Parent.Gancho)
 local Retos = require(script.Parent.Retos)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 local Cubos = {}
@@ -12,7 +13,7 @@ local Cubos = {}
 local function revisa(j: Player, torre: string, cima: BasePart)
 	local c, p = j.Character, Datos.de(j)
 	local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
-	if not p or not r or not r:IsA("BasePart") or not h or h.FloorMaterial == Enum.Material.Air then
+	if not p or not r or not r:IsA("BasePart") or not h or h.Health <= 0 or not Gancho.enPiso(j) then
 		return
 	end
 	local d = cima.CFrame:PointToObjectSpace(r.Position)

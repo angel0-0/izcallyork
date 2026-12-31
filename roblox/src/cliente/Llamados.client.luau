@@ -9,8 +9,8 @@ local Config = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild
 local yo = Players.LocalPlayer
 local ES = Config.E
 local TINTA = Color3.fromHex("1b1620")
-local COLOR = { mecanico = "f7a031", paramedico = "ff8fa3", transito = "8fc7ff", pedido = "e2442f" } :: { [string]: string }
-local ICONO = { mecanico = "🔧", paramedico = "⛑️", transito = "📋", pedido = "🔑" } :: { [string]: string }
+local COLOR = { mecanico = "f7a031", paramedico = "ff8fa3", transito = "8fc7ff", pista = "c9a8ff", golpe = "f7c531", pedido = "e2442f" } :: { [string]: string }
+local ICONO = { mecanico = "🔧", paramedico = "⛑️", transito = "📋", pista = "🔎", golpe = "💰", pedido = "🔑" } :: { [string]: string }
 
 local function letrero(p: Instance, id: string, texto: string, sube: number): BillboardGui
 	local b = Instance.new("BillboardGui")
@@ -86,6 +86,15 @@ local function viste(o: Instance)
 	local humo: Smoke? = nil
 	if id == "paramedico" then
 		persona(o, az)
+	elseif id == "pista" then
+		-- una bolsa de evidencia con su número
+		for i, q in { { 1.5, 0.3, 1.1, "f6ecd2", -1.8 }, { 0.9, 1.1, 0.12, "f7c531", -1.3 }, { 0.5, 0.5, 0.5, "e2442f", -1.5 } } :: { { any } } do
+			local p = Instance.new("Part")
+			p.Size, p.Color, p.Material = Vector3.new(q[1], q[2], q[3]), Color3.fromHex(q[4]), Enum.Material.SmoothPlastic
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.CFrame = o.CFrame * CFrame.new(if i == 2 then 1.3 else 0, q[5], if i == 3 then 0.2 else 0)
+			p.Parent = o
+		end
 	else
 		local m = auto(o, az)
 		if id == "mecanico" then
@@ -127,6 +136,17 @@ task.spawn(function()
 			if pr then
 				pr.Enabled = si
 			end
+		end
+		-- el golpe del día: lo ve Barrio, desde cualquier lado
+		local g = Workspace:FindFirstChild("GolpeDelDia")
+		if g then
+			local si = mio == "Barrio" and g:GetAttribute("Listo") == true
+			local b = g:FindFirstChild("Marca")
+			if not b then
+				local n = letrero(g, "golpe", `Golpe del día: {g:GetAttribute("Nombre")}`, 6)
+				n.Size, n.MaxDistance, b = UDim2.fromOffset(290, 36), 5000, n
+			end
+			(b :: BillboardGui).Enabled = si
 		end
 		local autos = Workspace:FindFirstChild("Autos")
 		for _, m in if autos then autos:GetChildren() else {} do

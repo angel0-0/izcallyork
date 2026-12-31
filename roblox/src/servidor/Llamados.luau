@@ -21,6 +21,7 @@ local TIPOS: { [string]: Tipo } = {
 	mecanico = { chamba = "Mecanico", bando = "Civiles", cuantos = 2, accion = "Reparar", que = "Auto descompuesto", dura = 3, paga = 80, puntos = 14, dice = "Quedó como nuevo", calle = true },
 	paramedico = { chamba = "Paramedico", bando = "Civiles", cuantos = 2, accion = "Atender", que = "Persona mareada", dura = 3, paga = 75, puntos = 14, dice = "Ya se siente mejor", calle = false },
 	transito = { chamba = "Transito", bando = "Policias", cuantos = 3, accion = "Multar", que = "Auto mal estacionado", dura = 2.5, paga = 70, puntos = 13, dice = "Multa puesta", calle = true },
+	pista = { chamba = "Investigador", bando = "Policias", cuantos = 2, accion = "Revisar", que = "Pista", dura = 2.5, paga = 65, puntos = 13, dice = "Pista guardada", calle = false },
 }
 local Llamados = {}
 local casa: Folder
@@ -130,7 +131,21 @@ local function pone(id: string)
 		local paga = math.floor(T.paga * azar:NextNumber(0.85, 1.25) * Rangos.extra(j, T.chamba))
 		Datos.suma(j, paga)
 		Retos.suma(j, "llamados")
-		Aviso:FireClient(j, `{T.dice}: +${paga}`)
+		local dice = `{T.dice}: +${paga}`
+		if id == "pista" then
+			-- la pista dice qué tan lejos anda quien más estrellas trae
+			local peor: Player?, n = nil, 0
+			for _, q in Players:GetPlayers() do
+				if Buscado.nivel(q) > n and raiz(q) then
+					peor, n = q, Buscado.nivel(q)
+				end
+			end
+			local a, b = if peor then raiz(peor) else nil, raiz(j)
+			if peor and a and b then
+				dice ..= `. {peor.DisplayName} anda a {math.floor((a.Position - b.Position).Magnitude / ES / 10 + 0.5) * 10} m.`
+			end
+		end
+		Aviso:FireClient(j, dice)
 		Rangos.gana(j, T.chamba, T.puntos)
 		p:SetAttribute("Hecho", true)
 		local pr = p:FindFirstChildOfClass("ProximityPrompt")
@@ -165,6 +180,42 @@ local function bodega()
 		if Encargos.toma(j, "Contrabandista", 1.5) then
 			espera[j] = os.clock() + 25
 			Buscado.falta(j, 1, "caja")
+		end
+	end)
+end
+
+-- ---------- golpe del día ----------
+local function golpe()
+	-- el lugar sale de la fecha: igual en todos los servidores, y cambia a medianoche (hora universal)
+	local L: { Vector3 } = {}
+	for _, p in Zona.entregas :: { Vector3 } do
+		if (p - Zona.bodega).Magnitude > 110 * ES then
+			table.insert(L, p)
+		end
+	end
+	if #L == 0 then
+		return
+	end
+	local NOMBRE = { "la tortillería", "la joyería", "la casa de empeño", "el banco chiquito", "la dulcería", "la tienda de discos" }
+	local dia = os.time() // 86400
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = "GolpeDelDia", Vector3.new(4, 5, 3.6), Color3.fromHex("f7c531"), Enum.Material.Metal
+	p.Anchored = true
+	p:SetAttribute("Nombre", NOMBRE[dia % #NOMBRE + 1])
+	p:SetAttribute("Listo", true)
+	p.CFrame = haciaLaCalle(L[(dia * 7) % #L + 1]) * CFrame.new(0, 0.5, 0.9)
+	p.Parent = Workspace
+	aviso(p, "Dar el golpe del día (Barrio)", "Caja de " .. (p:GetAttribute("Nombre") :: string), Config.Golpe.dura, function(j)
+		if not p:GetAttribute("Listo") then
+			return Aviso:FireClient(j, "Ya la vaciaron. Vuelve más tarde.")
+		elseif bando(j) ~= "Barrio" then
+			return Aviso:FireClient(j, "Esta caja no es asunto tuyo.")
+		end
+		if Robos.golpe(j) then
+			p:SetAttribute("Listo", false)
+			task.delay(Config.Golpe.espera, function()
+				p:SetAttribute("Listo", true)
+			end)
 		end
 	end)
 end
@@ -247,6 +298,7 @@ function Llamados.inicia()
 	casa.Name = "Llamados"
 	casa.Parent = Workspace
 	bodega()
+	golpe()
 	task.spawn(function()
 		task.wait(3)
 		local sig, otro = 0, os.clock() + 8

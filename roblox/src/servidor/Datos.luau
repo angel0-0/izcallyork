@@ -7,7 +7,7 @@ local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage").Compartido.Config)
 local Progreso = require(game:GetService("ReplicatedStorage").Compartido.Progreso)
 
-export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number }, retos: { [string]: number }, tutorial: number, fama: { [string]: number }, cimas: { [string]: number } }
+export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number }, retos: { [string]: number }, tutorial: number, fama: { [string]: number }, cimas: { [string]: number }, mejoras: { [string]: number } }
 
 local CANDADO = 600 -- segundos sin noticias para dar por muerto al otro servidor
 local CADA = 180
@@ -18,7 +18,7 @@ local ocupado: { [Player]: boolean } = {}
 local almacen: DataStore? = nil
 
 local function nuevo(): Perfil
-	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {}, retos = {}, tutorial = 0, fama = {}, cimas = {} }
+	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {}, retos = {}, tutorial = 0, fama = {}, cimas = {}, mejoras = {} }
 end
 
 local function completa(p: any): Perfil
@@ -73,6 +73,9 @@ function Datos.publica(j: Player)
 	j:SetAttribute("Nivel", nivel)
 	for b in Config.Bandos :: any do
 		j:SetAttribute("Fama" .. b, math.floor(p.fama[b] or 0))
+	end
+	for k in Config.Mejoras :: any do
+		j:SetAttribute("Mejora_" .. k, p.mejoras[k] or 0)
 	end
 	local rango = ""
 	for k, C in Config.Chambas :: any do

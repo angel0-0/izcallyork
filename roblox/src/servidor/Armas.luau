@@ -527,7 +527,7 @@ function Armas.saca(j: Player, cual: any): (boolean, string?)
 			return false, "Esa arma no existe."
 		end
 		if not Armas.tiene(j, cual) then
-			local t = `{c.nombre}: cómprala en Habilidades por ${c.precio}.`
+			local t = `{c.nombre}: cómprala en la Tienda por ${c.precio}.`
 			Aviso:FireClient(j, t)
 			return false, t
 		end

@@ -24,6 +24,24 @@ local function vector(v: any): boolean
 	return typeof(v) == "Vector3" and v.X == v.X and v.Y == v.Y and v.Z == v.Z and v.Magnitude < 1e5
 end
 
+-- ¿pisa algo? Se busca con un rayo: con FloorMaterial, que llega del teléfono, una vez no se pagó la cima estando de pie en ella
+function Gancho.enPiso(j: Player): boolean
+	local r = raizDe(j)
+	if not r then
+		return false
+	end
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.FilterDescendantsInstances = { r.Parent :: Instance }
+	rp.RespectCanCollide = true
+	for _, d in { Vector3.zero, Vector3.new(1.2, 0, 0), Vector3.new(-1.2, 0, 0), Vector3.new(0, 0, 1.2), Vector3.new(0, 0, -1.2) } do
+		if Workspace:Raycast(r.Position + d, Vector3.new(0, -4.2, 0), rp) then
+			return true
+		end
+	end
+	return false
+end
+
 -- sin número, las dos manos
 local function suelta(j: Player, cual: number?)
 	local c = j.Character
@@ -51,7 +69,7 @@ local function lanza(j: Player, ancla: any, cual: number)
 	if h and h.SeatPart then
 		return Remoto:FireClient(j, "suelta", cual) -- en un vehículo no se usa
 	end
-	local piso = h and h.FloorMaterial ~= Enum.Material.Air
+	local piso = Gancho.enPiso(j)
 	e.carga = math.min(if largo then G.cargasLargo else G.cargas, e.carga + (ahora - e.t) * (if piso then G.recargaPiso else G.recargaAire))
 	e.t = ahora
 	-- margen de carga y de distancia por el retraso de la red
@@ -137,7 +155,7 @@ local function vigila(j: Player, e: Estado, ahora: number)
 	end
 	local auto = h ~= nil and h.SeatPart ~= nil
 	-- quien se soltó y sigue en el aire conserva su vuelo, hasta 14 segundos
-	if h and h.FloorMaterial == Enum.Material.Air and ahora < e.hasta + 3 and ahora < e.vuela then
+	if h and not auto and ahora < e.hasta + 3 and ahora < e.vuela and not Gancho.enPiso(j) then
 		e.hasta = math.max(e.hasta, ahora - 1.5)
 	end
 	if e.auto and not auto then

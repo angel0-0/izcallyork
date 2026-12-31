@@ -46,6 +46,17 @@ local Config = {
 		par = { nombre = "Segundo gancho", precio = 9000, nivel = 60, pide = "gancho" },
 	},
 
+	-- turbo de cualquier vehículo: niveles que se compran con dinero del juego
+	Turbo = { dura = 4.5, llena = 22, masDura = 0.5, masLlena = 0.6, empuja = 1.9, tope = 1.35, precios = { 600, 1200, 2200, 3600, 5500 } },
+	Mejoras = { ni = { nombre = "Turbo más grande", orden = 1 }, re = { nombre = "Turbo que se repone rápido", orden = 2 } },
+	-- agarre y frenado según lo que pisa la llanta (los números de web/js/superficie.js)
+	Suelos = {
+		banqueta = { mu = 0.88, d = 0.015, q = 0.0002 },
+		tierra = { mu = 0.62, d = 0.06, q = 0.0019, polvo = "c2a068" },
+		pasto = { mu = 0.52, d = 0.1, q = 0.003, polvo = "a3a955" },
+	},
+	Caballito = { min = 12, porMetro = 1.2, max = 120 }, -- metros y dinero
+
 	Bandos = {
 		Civiles = { color = 37, lema = "Encargos, deportes y carreras" },
 		Barrio = { color = 21, lema = "Cuida tu cuadra", cupo = 0.4 },
@@ -66,6 +77,7 @@ local Config = {
 		Robacarros = { nombre = "Robacarros", bando = "Barrio", rangos = { "Curioso", "Ganzúa", "Deshuesador", "Exportador", "Fantasma" }, como = "Lleva a la bodega el auto pedido", extra = true },
 		Contrabandista = { nombre = "Contrabandista", bando = "Barrio", rangos = { "Mandadero", "Bodeguero", "Rutero", "Enlace", "Capo de la ruta" }, como = "Saca cajas de la bodega", extra = true },
 		Transito = { nombre = "Tránsito", bando = "Policias", rangos = { "Banderero", "Agente", "Motociclista", "Supervisor", "Jefe de sector" }, como = "Multa autos mal estacionados", extra = true },
+		Investigador = { nombre = "Investigador", bando = "Policias", rangos = { "Auxiliar", "Agente", "Detective", "Inspector", "Jefe" }, como = "Junta pistas en la calle", extra = true },
 	},
 
 	-- la fama de cada bando va de 0 a 100: cada 25 puntos pagan un poco más en todas sus chambas
@@ -88,6 +100,9 @@ local Config = {
 	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 7.5, radioPropio = 6, lejos = 40, alto = 76 },
 
 	Robo = { min = 160, max = 320, espera = 60, dura = 240, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
+
+	-- el golpe del día: un lugar distinto cada día, paga mucho y avisa a todo el servidor
+	Golpe = { min = 550, max = 850, espera = 600, dura = 6, estrellas = 4 },
 
 	Caja = { precio = 250, porVez = { 1, 5 } },
 	Encargo = { base = 40, porMetro = 0.55, radio = 6 * E, velMax = 32 },
