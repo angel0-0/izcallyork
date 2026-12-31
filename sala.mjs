@@ -1,7 +1,7 @@
 // Sala multijugador: misma lógica para el servidor local (Node) y para Cloudflare (Durable Object)
 const MAX = 16, limpia = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n), num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6, fila = (L, n) => Array.isArray(L) && L.length === n && L.every(num);
 export class Sala {
-  constructor() { this.J = new Map(); this.id = 0; }
+  constructor() { this.J = new Map(); this.id = this.nc = 0; }
   todos(o, menos) { const s = JSON.stringify(o); for (const [i, j] of this.J) if (i !== menos) j.manda(s); }
   lista() { this.todos({ t: 'lista', J: [...this.J].map(([id, j]) => ({ id, n: j.n, y: j.y, q: j.q, c: j.ca })) }); }
   entra(manda) { if (this.J.size >= MAX) { manda(JSON.stringify({ t: 'lleno' })); return 0; } const id = ++this.id; this.J.set(id, { manda, n: 'Jugador ' + id, c: 0, t: Date.now() }); manda(JSON.stringify({ t: 'yo', id })); return id; }
@@ -15,6 +15,8 @@ export class Sala {
     else if (m.t === 'hola') { j.n = limpia(m.n, 18) || j.n; if (fila(m.y, 11)) j.y = m.y.map(v => Math.max(0, Math.min(20, v | 0))); if (fila(m.q, 9)) j.q = m.q.map(v => Math.max(0, Math.min(20, v | 0))); if (Array.isArray(m.c) && m.c.length === 4 && m.c.every(v => typeof v === 'string' && /^([avmg][0-7]\d?)?$/.test(v))) j.ca = m.c; this.lista(); }
     else if (m.t === 'claxon') this.todos({ t: 'claxon', id }, id);
     else if (m.t === 'fin') { if (num(m.s)) this.todos({ t: 'fin', id, s: m.s }, id); }
+    // no: estaba ocupado y no entra a la carrera k, para que no salga en la tabla de los demás
+    else if (m.t === 'no') { if (num(m.k)) this.todos({ t: 'no', id, k: m.k }, id); }
     // futbol: b = en qué cancha y equipo estoy, p = pelota y vecinos, k = patada, g = gol
     else if (m.t === 'b') { if (num(m.c) && [-1, 0, 1].includes(m.e)) this.todos({ t: 'b', id, c: m.c, e: m.e }, id); }
     else if (m.t === 'k') { if (num(m.c) && fila(m.b, 6)) this.todos({ t: 'k', id, c: m.c, b: m.b }, id); }
@@ -28,5 +30,5 @@ export class Sala {
     else if (m.t === 'z') { if (num(m.d) && fila(m.v, 2)) this.J.get(m.a)?.manda(JSON.stringify({ t: 'z', id, n: j.n, d: Math.max(0, Math.min(60, m.d | 0)), v: m.v.map(q => Math.max(-1, Math.min(1, q))) })); }
     else if (m.t === 'hq') m.s ? this.busca(id, j) : this.suelta(id);
     else if (m.t === 'hm') { if (j.hr && fila(m.d, 10)) this.J.get(j.hr)?.manda(JSON.stringify({ t: 'hm', d: m.d })); }
-    else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
+    else if (m.t === 'carrera') { const P = m.p; if (!Array.isArray(P) || P.length < 2 || P.length > 12 || !P.every(q => Array.isArray(q) && q.length === 2 && q.every(num))) return; this.todos({ t: 'carrera', k: ++this.nc, por: j.n, n: limpia(m.n, 50), id: limpia(m.id, 20), v: Math.max(1, Math.min(5, m.v | 0)), ll: Math.max(0, Math.min(2, m.ll | 0)), p: P, orden: [...this.J.keys()] }); } }
 }
