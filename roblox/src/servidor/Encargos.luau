@@ -30,6 +30,10 @@ function Encargos.toma(j: Player)
 		Aviso:FireClient(j, "Dejaste el paquete.")
 		return
 	end
+	if j:GetAttribute("Carrera") ~= nil then
+		Aviso:FireClient(j, "Primero termina la contrarreloj.")
+		return
+	end
 	if j:GetAttribute("Pasaje") then
 		Aviso:FireClient(j, "Primero deja a tu pasaje.")
 		return

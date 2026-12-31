@@ -106,6 +106,25 @@ function Vehiculos.crea(tipo: string, lugar: CFrame, color: Color3): Model
 			if not ch.Anchored then
 				ch:SetNetworkOwner(nil)
 				quieto(ch)
+				-- si se bajó en el aire, el auto baja al piso en vez de quedarse flotando
+				local rp = RaycastParams.new()
+				rp.FilterType = Enum.RaycastFilterType.Exclude
+				local fuera: { Instance } = { m }
+				for _, q in Players:GetPlayers() do
+					if q.Character then
+						table.insert(fuera, q.Character)
+					end
+				end
+				local pat = Workspace:FindFirstChild("Patrullas")
+				if pat then
+					table.insert(fuera, pat)
+				end
+				rp.FilterDescendantsInstances = fuera
+				rp.RespectCanCollide = true
+				local q = Workspace:Raycast(ch.Position, Vector3.new(0, -700, 0), rp)
+				if q and q.Distance > (F.centro + 0.5) * ES then
+					ch.CFrame += Vector3.new(0, q.Position.Y + F.centro * ES - ch.Position.Y, 0)
+				end
 			end
 			task.delay(90, function()
 				-- abandonado lejos: regresa a su lugar

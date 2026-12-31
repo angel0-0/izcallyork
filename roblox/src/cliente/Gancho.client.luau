@@ -127,7 +127,7 @@ end
 
 local function lanza(g: Cuerda)
 	local h, r = partes()
-	if not h or not r or g.estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") then
+	if not h or not r or g.estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") or yo:GetAttribute("Noqueado") or yo:GetAttribute("Preso") ~= nil then
 		return
 	end
 	if g.n == 2 and not yo:GetAttribute("DosGanchos") then
@@ -312,7 +312,25 @@ ContextActionService:BindAction("Rueda", function(_, s)
 	return Enum.ContextActionResult.Sink
 end, true, Enum.KeyCode.X, Enum.KeyCode.ButtonB)
 ContextActionService:SetTitle("Rueda", "Rueda")
-ContextActionService:SetPosition("Rueda", UDim2.new(1, -170, 1, -100))
+-- en tableta el botón de saltar de Roblox es más grande: los demás se recorren
+local function acomoda()
+	local cam = Workspace.CurrentCamera
+	local s = if cam then cam.ViewportSize else Vector2.zero
+	local k = if math.min(s.X, s.Y) > 500 then 80 else 0
+	ContextActionService:SetPosition("Gancho", UDim2.new(1, -170 - k, 1, -170))
+	ContextActionService:SetPosition("Rueda", UDim2.new(1, -170 - k, 1, -100))
+	ContextActionService:SetPosition("Correr", UDim2.new(1, -240 - k, 1, -100))
+	if hayDos then
+		ContextActionService:SetPosition("Gancho2", UDim2.new(1, -170 - k, 1, -240))
+	end
+end
+acomoda()
+if Workspace.CurrentCamera then
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(acomoda)
+end
+yo:GetAttributeChangedSignal("DosGanchos"):Connect(function()
+	task.defer(acomoda)
+end)
 
 local function rodando(q: Rueda, dt: number, h: Humanoid, r: BasePart)
 	q.t += dt

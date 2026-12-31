@@ -565,7 +565,23 @@ ContextActionService:BindAction("Arma", function(_, s)
 	return Enum.ContextActionResult.Sink
 end, true, Enum.KeyCode.DPadUp)
 ContextActionService:SetTitle("Arma", "Arma")
-ContextActionService:SetPosition("Arma", UDim2.new(1, -100, 1, -240))
+-- en tableta el botón de saltar de Roblox es más grande: los demás se recorren
+local function acomoda()
+	local cam = Workspace.CurrentCamera
+	local s = if cam then cam.ViewportSize else Vector2.zero
+	local k = if math.min(s.X, s.Y) > 500 then 80 else 0
+	ContextActionService:SetPosition("Arma", UDim2.new(1, -100, 1, if k > 0 then -290 else -240))
+	if puesto then
+		ContextActionService:SetPosition("Disparar", UDim2.new(1, -240 - k, 1, -170))
+	end
+end
+acomoda()
+if Workspace.CurrentCamera then
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(acomoda)
+end
+yo:GetAttributeChangedSignal("Arma"):Connect(function()
+	task.defer(acomoda)
+end)
 local TECLAS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.One] = "puno",
 	[Enum.KeyCode.Two] = "bat",

@@ -24,6 +24,7 @@ local botin: { [Player]: { cuanto: number, t: number, en: number } } = {}
 local preso: { [Player]: Pena } = {}
 local cerca: { [Player]: number } = {}
 local grito: { [Player]: number } = {}
+local agarro: { [Player]: Player } = {} -- quién lo tiene pegado
 local pendiente: { [number]: Pena } = {} -- quien se fue estando en galeras
 local cajaLista = 0
 local yaArresto: { [string]: number } = {} -- quién arrestó a quién y cuándo
@@ -152,7 +153,7 @@ function Robos.sale(j: Player)
 		pendiente[j.UserId] = preso[j]
 	end
 	preso[j] = nil
-	cerca[j], grito[j] = nil, nil
+	cerca[j], grito[j], agarro[j] = nil, nil, nil
 	Buscado.sale(j)
 	for k, t in yaArresto do
 		if os.clock() - t > Config.Puntos.repetido then
@@ -208,7 +209,8 @@ local function alcanza(j: Player, r: BasePart): (boolean, Player?)
 	local radio = R.alcance * Config.E
 	for _, q in Players:GetPlayers() do
 		local p = if q ~= j and bando(q) == "Policias" and not q:GetAttribute("Noqueado") then raiz(q) else nil
-		if p and (p.Position - r.Position).Magnitude < radio then
+		-- con la protección puesta tampoco se arresta
+		if p and not (p.Parent :: Instance):FindFirstChildOfClass("ForceField") and (p.Position - r.Position).Magnitude < radio then
 			return true, q
 		end
 	end
@@ -228,9 +230,13 @@ local function revisa(j: Player)
 	end
 	local r = raiz(j)
 	if not r then
-		cerca[j] = nil
-		if b then
-			sinBotin(j) -- noqueado: suelta el botín, pero no las estrellas
+		-- reiniciar el personaje cuando ya lo tenían agarrado no lo salva: aparece en galeras
+		local ya, quien = (cerca[j] or 0) >= 0.5, agarro[j]
+		cerca[j], agarro[j] = nil, nil
+		if ya then
+			Robos.arresta(if quien and quien.Parent then quien else nil, j)
+		elseif b then
+			sinBotin(j) -- suelta el botín, pero no las estrellas
 		end
 		return
 	end
@@ -250,7 +256,7 @@ local function revisa(j: Player)
 	-- con la policía pegada dos segundos seguidos, hay arresto
 	local si, quien = alcanza(j, r)
 	local t = if si then (cerca[j] or 0) + 0.25 else 0
-	cerca[j] = t
+	cerca[j], agarro[j] = t, quien :: any
 	if si and t >= R.agarre then
 		Robos.arresta(quien, j)
 		return

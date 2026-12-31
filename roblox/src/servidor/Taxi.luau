@@ -287,10 +287,16 @@ function Taxi.inicia()
 			task.wait(0.1)
 			for _, j in Players:GetPlayers() do
 				local v = V[j]
-				if v then
-					revisa(j, v)
-				else
-					busca(j)
+				-- un error con una persona no debe parar a las demás
+				local ok, e = pcall(function()
+					if v then
+						revisa(j, v)
+					else
+						busca(j)
+					end
+				end)
+				if not ok then
+					warn("Taxi:", e)
 				end
 			end
 			-- nunca menos de MIN; de ahí a MAX van llegando de a poco

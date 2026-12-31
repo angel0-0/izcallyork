@@ -66,6 +66,10 @@ local function toma(j: Player, pista: Pista)
 		Aviso:FireClient(j, "Dejaste la carrera.")
 		return
 	end
+	if j:GetAttribute("Destino") ~= nil then
+		Aviso:FireClient(j, "Primero entrega el paquete.")
+		return
+	end
 	if j:GetAttribute("Pasaje") then
 		Aviso:FireClient(j, "Primero deja a tu pasaje.")
 		return
@@ -122,7 +126,7 @@ local function revisa(j: Player, v: Vuelta)
 	local p = v.asiento.Position
 	v.credito = math.min(v.credito + VEL_MAX * (ya - v.visto), VEL_MAX * COLCHON) - (p - v.antes).Magnitude
 	v.antes, v.visto = p, ya
-	if v.credito < 0 then
+	if not (v.credito >= 0) then -- así también cae una posición inválida (NaN)
 		quita(j)
 		Aviso:FireClient(j, "Ibas más rápido de lo que se puede: no cuenta.")
 		return
@@ -224,7 +228,11 @@ function Carreras.inicia()
 		while true do
 			task.wait(0.1)
 			for j, v in V do
-				revisa(j, v)
+				local ok, e = pcall(revisa, j, v)
+				if not ok then
+					quita(j)
+					warn("Carreras:", e)
+				end
 			end
 		end
 	end)

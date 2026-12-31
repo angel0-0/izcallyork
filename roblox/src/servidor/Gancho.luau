@@ -8,7 +8,7 @@ local Config = require(ReplicatedStorage.Compartido.Config)
 local Remoto: RemoteEvent = ReplicatedStorage.Remotos.Gancho
 
 local G = Config.Gancho
-type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean }
+type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean, gracia: number }
 local E: { [Player]: Estado } = {}
 local ANCLAS = { "Ancla", "Ancla2" } -- mano izquierda y mano derecha
 local Gancho = {}
@@ -45,6 +45,9 @@ local function lanza(j: Player, ancla: any, cual: number)
 	local largo = j:GetAttribute("CableLargo") == true
 	local ahora = os.clock()
 	local h = (raiz.Parent :: Model):FindFirstChildOfClass("Humanoid")
+	if j:GetAttribute("Noqueado") or j:GetAttribute("Preso") ~= nil then
+		return Remoto:FireClient(j, "suelta", cual)
+	end
 	if h and h.SeatPart then
 		return Remoto:FireClient(j, "suelta", cual) -- en un vehículo no se usa
 	end
@@ -52,7 +55,7 @@ local function lanza(j: Player, ancla: any, cual: number)
 	e.carga = math.min(if largo then G.cargasLargo else G.cargas, e.carga + (ahora - e.t) * (if piso then G.recargaPiso else G.recargaAire))
 	e.t = ahora
 	-- margen de carga y de distancia por el retraso de la red
-	local margen = raiz.AssemblyLinearVelocity.Magnitude * 0.3 + 6
+	local margen = math.min(raiz.AssemblyLinearVelocity.Magnitude, Config.VelMaxGancho) * 0.3 + 6
 	local desde = raiz.Position + Vector3.new(0, 1.5, 0)
 	local d = ancla - desde
 	if e.carga < 0.7 or d.Magnitude > (if largo then G.alcanceLargo else G.alcance) + margen or d.Magnitude < 1 then
@@ -81,7 +84,7 @@ local function lanza(j: Player, ancla: any, cual: number)
 end
 
 function Gancho.entra(j: Player)
-	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0, auto = false }
+	E[j] = { carga = G.cargas, t = os.clock(), hasta = 0, pos = nil, tp = os.clock(), faltas = 0, auto = false, gracia = 0 }
 end
 
 function Gancho.sale(j: Player)
@@ -100,8 +103,60 @@ end
 function Gancho.mueve(j: Player)
 	local e = E[j]
 	if e then
-		e.pos = nil
+		-- un momento sin revisar: del teléfono todavía puede llegar la posición de antes
+		e.pos, e.faltas, e.gracia = nil, 0, os.clock() + 0.7
 	end
+end
+
+local function vigila(j: Player, e: Estado, ahora: number)
+	local raiz = raizDe(j)
+	if not raiz or ahora < e.gracia then
+		e.pos = nil
+		return
+	end
+	local c = j.Character :: Model
+	if (c:GetAttribute("Ancla") or c:GetAttribute("Ancla2")) and ahora > e.hasta then
+		suelta(j)
+	end
+	local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")
+	if not vector(p) then
+		return -- posición inválida: se queda la última buena
+	end
+	local auto = h ~= nil and h.SeatPart ~= nil
+	if e.auto and not auto then
+		e.hasta = math.max(e.hasta, ahora - 1) -- quien se baja en marcha todavía lleva vuelo
+	end
+	e.auto = auto
+	if e.pos then
+		local d = Vector3.new(p.X - e.pos.X, 0, p.Z - e.pos.Z).Magnitude / (ahora - e.tp)
+		-- después de soltar todavía lleva vuelo unos segundos
+		local tope = if auto then Config.VelMaxAuto elseif ahora < e.hasta + 3 then Config.VelMaxGancho else Config.VelMaxPie
+		if not (d <= tope * 1.25) then -- así también cae una posición inválida (NaN)
+			e.faltas += 1
+			if e.faltas < 2 then
+				return -- no se acepta la posición nueva: la próxima vuelta mide el promedio desde la última buena
+			else
+				if h and auto then
+					h.Sit = false
+					task.wait()
+				end
+				local buena = e.pos
+				if E[j] ~= e or not buena or not raiz.Parent then
+					e.faltas = 0 -- en ese cuadro lo movió el servidor
+					return
+				end
+				raiz.CFrame = CFrame.new(e.pos)
+				raiz.AssemblyLinearVelocity = Vector3.zero
+				Remoto:FireClient(j, "suelta")
+				suelta(j)
+				p = e.pos
+				e.faltas = 0
+			end
+		else
+			e.faltas = 0
+		end
+	end
+	e.pos, e.tp = p, ahora
 end
 
 function Gancho.inicia()
@@ -131,46 +186,12 @@ function Gancho.inicia()
 			task.wait(0.5)
 			local ahora = os.clock()
 			for j, e in E do
-				local raiz = raizDe(j)
-				if not raiz then
+				-- un error con una persona no debe apagar la vigilancia de las demás
+				local ok, falla = pcall(vigila, j, e, ahora)
+				if not ok then
 					e.pos = nil
-					continue
+					warn("Gancho:", falla)
 				end
-				local c = j.Character :: Model
-				if (c:GetAttribute("Ancla") or c:GetAttribute("Ancla2")) and ahora > e.hasta then
-					suelta(j)
-				end
-				local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")
-				local auto = h ~= nil and h.SeatPart ~= nil
-				if e.auto and not auto then
-					e.hasta = math.max(e.hasta, ahora - 1) -- quien se baja en marcha todavía lleva vuelo
-				end
-				e.auto = auto
-				if e.pos then
-					local d = Vector3.new(p.X - e.pos.X, 0, p.Z - e.pos.Z).Magnitude / (ahora - e.tp)
-					-- después de soltar todavía lleva vuelo unos segundos
-					local tope = if auto then Config.VelMaxAuto elseif ahora < e.hasta + 3 then Config.VelMaxGancho else Config.VelMaxPie
-					if d > tope * 1.25 then
-						e.faltas += 1
-						if e.faltas < 2 then
-							continue -- no se acepta la posición nueva: la próxima vuelta mide el promedio desde la última buena
-						else
-							if h and auto then
-								h.Sit = false
-								task.wait()
-							end
-							raiz.CFrame = CFrame.new(e.pos)
-							raiz.AssemblyLinearVelocity = Vector3.zero
-							Remoto:FireClient(j, "suelta")
-							suelta(j)
-							p = e.pos
-							e.faltas = 0
-						end
-					else
-						e.faltas = 0
-					end
-				end
-				e.pos, e.tp = p, ahora
 			end
 		end
 	end)

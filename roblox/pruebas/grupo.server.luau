@@ -47,6 +47,15 @@ local ok, e = pcall(function()
 	local function escudo() return tostring(otro.Character:FindFirstChildOfClass("ForceField") ~= nil) end
 	di("recién aparecido, escudo", escudo()) tiro(pol, otro, "policía a recién aparecido:")
 	if otro:GetAttribute("Arma") ~= "lanza" then Armas.saca(otro, "lanza") task.wait(.3) end otro:SetAttribute("Apunta", Vector3.new(0, 0, 1)) task.wait(.4) otro:SetAttribute("Apunta", nil) di("tras disparar, escudo", escudo())
+	-- reiniciar el personaje con el policía encima no salva del arresto, y un policía con escudo no arresta
+	local pol2 = J[5]
+	local Buscado = require(M.Buscado)
+	Bandos.pon(otro, "Barrio") Bandos.pon(pol2, "Policias") Armas.sinEscudo(otro) Buscado.falta(otro, 2)
+	for i, j in J do if j ~= otro and j ~= pol2 and not Robos.preso(j) then pon(j, Vector3.new(90 + i * 14, 0, 0)) end end
+	local e = Instance.new("ForceField") e.Parent = pol2.Character
+	pon(otro, Vector3.new(8, 0, 0)) pon(pol2, Vector3.new(12, 0, 0)) task.wait(2.8) di("policía con escudo, preso:", tostring(otro:GetAttribute("Preso")))
+	Armas.sinEscudo(pol2) pon(otro, Vector3.new(8, 0, 0)) pon(pol2, Vector3.new(12, 0, 0)) task.wait(1.2) local d5 = pol2:GetAttribute("Dinero") otro.Character.Humanoid.Health = 0 task.wait(.7) di("reinicia agarrado, preso:", tostring(otro:GetAttribute("Preso")), "policía +" .. pol2:GetAttribute("Dinero") - d5) task.wait(6.5) di("reaparece a", math.floor(otro.Character:GetPivot().Position.Y), "de altura")
+	Robos.libera(otro) task.wait(2.5) di("libre, a", math.floor(otro.Character:GetPivot().Position.Y), "de altura")
 	di("tabla", pol.leaderstats.Rango.Value, pol.leaderstats.Nivel.Value)
 end)
 if not ok then di("ERROR", tostring(e)) end

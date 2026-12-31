@@ -244,7 +244,12 @@ local function explota(q: Tiro, donde: Vector3)
 end
 local function sueltaPerro(j: Player, r: BasePart, dir: Vector3)
 	n += 1
-	local v = dir * A.vel * E + r.AssemblyLinearVelocity * 0.3 + Vector3.new(0, 1.2 * E, 0)
+	-- la velocidad la reporta el teléfono: si no es posible, no se toma en cuenta
+	local w = r.AssemblyLinearVelocity
+	if not (w.Magnitude <= Config.VelMaxGancho) then
+		w = Vector3.zero
+	end
+	local v = dir * A.vel * E + w * 0.3 + Vector3.new(0, 1.2 * E, 0)
 	local q: Tiro = { id = n, j = j, p = r.Position + Vector3.new(0, 1.8, 0) + dir * 2, v = v, t = 0 }
 	table.insert(T, q)
 	-- sale volando la mascota que trae puesta; sin mascota, el chihuahua de siempre
