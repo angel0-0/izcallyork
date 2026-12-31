@@ -17,6 +17,10 @@ local Armas = require(M.Armas)
 local Trafico = require(M.Trafico)
 local Carreras = require(M.Carreras)
 local Retos = require(M.Retos)
+local Zonas = require(M.Zonas)
+local Buscado = require(M.Buscado)
+local Gente = require(M.Gente)
+local Taxi = require(M.Taxi)
 
 Players.CharacterAutoLoads = false
 Datos.inicia()
@@ -28,6 +32,19 @@ Armas.inicia()
 Trafico.inicia()
 Carreras.inicia()
 Retos.inicia()
+Zonas.inicia()
+Gente.inicia()
+Taxi.inicia()
+
+-- carga el personaje y, si un rival está cerca de su aparición, lo pone en otra parte
+local function aparece(j: Player)
+	j:LoadCharacterAsync()
+	local a, c = Zonas.lugar(j), j.Character
+	if a and c and c.Parent and not Robos.preso(j) then
+		c:PivotTo(a)
+		Gancho.mueve(j)
+	end
+end
 
 local function personaje(j: Player, c: Model)
 	Gancho.mueve(j)
@@ -42,7 +59,7 @@ local function personaje(j: Player, c: Model)
 		task.wait(5)
 		-- si mientras tanto ya reapareció (por cambiar de bando), no se carga otra vez
 		if j.Parent and j.Character == c then
-			j:LoadCharacterAsync()
+			aparece(j)
 		end
 	end)
 	task.delay(0.7, Gancho.mueve, j) -- ya en su lugar de aparición
@@ -76,7 +93,7 @@ local function entra(j: Player)
 	j.CharacterAdded:Connect(function(c)
 		personaje(j, c)
 	end)
-	j:LoadCharacterAsync()
+	aparece(j)
 	Robos.entra(j)
 end
 
@@ -91,6 +108,8 @@ Players.PlayerRemoving:Connect(function(j)
 	Robos.sale(j)
 	Armas.sale(j)
 	Carreras.sale(j)
+	Zonas.sale(j)
+	Taxi.sale(j)
 	Datos.guarda(j, true)
 	Datos.olvida(j)
 end)
@@ -105,19 +124,25 @@ local HACE: { [string]: (Player, any, any) -> (boolean, any) } = {
 	pon = Cajas.pon,
 	fianza = Robos.fianza,
 	arma = Armas.saca,
+	compraArma = Armas.compra,
 	bando = function(j, cual)
 		if Robos.preso(j) then
 			return false, "Primero sal de galeras."
+		end
+		if Buscado.nivel(j) > 0 then
+			return false, "Con estrellas no puedes cambiar de bando."
 		end
 		local ok, e = Bandos.cambia(j, cual)
 		if ok then
 			Robos.sale(j)
 			Encargos.sale(j)
+			Taxi.sale(j)
 			Datos.publica(j) -- el rango que se ve es el de la chamba del bando nuevo
-			j:LoadCharacterAsync()
+			aparece(j)
 		end
 		return ok, e
 	end,
+	tutorial = Zonas.salta,
 	retos = function(j)
 		return Datos.de(j) ~= nil, Retos.de(j)
 	end,

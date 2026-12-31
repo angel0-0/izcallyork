@@ -108,9 +108,18 @@ end
 
 -- ---------- cables ----------
 type Cable = { rayo: Beam, a: Attachment, b: Attachment, base: BasePart, punta: Model?, id: string }
-local cables: { [Player]: Cable } = {}
-local function cable(j: Player): Cable
-	local ya = cables[j]
+type Mano = { mia: string, suya: string, parte: string }
+local MANOS: { Mano } = {
+	{ mia = "AnclaMia", suya = "Ancla", parte = "LeftHand" },
+	{ mia = "AnclaMia2", suya = "Ancla2", parte = "RightHand" },
+}
+-- uno por mano: [persona][1 izquierda, 2 derecha]
+local cables: { [Player]: { [number]: Cable } } = {}
+local salida: { [Player]: { [number]: { ancla: Vector3, t: number } } } = {}
+local function cable(j: Player, i: number): Cable
+	local suyos = cables[j] or {}
+	cables[j] = suyos
+	local ya = suyos[i]
 	if ya then
 		return ya
 	end
@@ -126,68 +135,84 @@ local function cable(j: Player): Cable
 	r.LightInfluence, r.LightEmission = 0.4, 0.1
 	r.Parent = base
 	local k: Cable = { rayo = r, a = a, b = b, base = base, punta = nil, id = "?" }
-	cables[j] = k
+	suyos[i] = k
 	return k
 end
 
-local function quitaCable(j: Player)
-	local k = cables[j]
-	if k then
-		cables[j] = nil
-		k.base:Destroy()
-		k.a:Destroy()
+local function quitaCables(j: Player)
+	local suyos = cables[j]
+	cables[j], salida[j] = nil, nil
+	if suyos then
+		for _, k in suyos do
+			k.base:Destroy()
+			k.a:Destroy()
+		end
 	end
 end
 
-local salida: { [Player]: { ancla: Vector3, t: number } } = {}
-RunService.PreRender:Connect(function()
+-- color del cable y forma de la punta, según el gancho puesto
+local function visteCable(j: Player, i: number, k: Cable)
+	local id = (j:GetAttribute("Gancho") :: string?) or ""
+	if k.id == id then
+		return
+	end
+	k.id = id
+	local cosa = Catalogo.Cosas[id]
+	k.rayo.Color = ColorSequence.new(if cosa and cosa.color then cosa.color else Color3.fromHex("2a2630"))
+	if k.punta then
+		k.punta:Destroy()
+		k.punta = nil
+	end
+	task.spawn(function()
+		local h = modelo(if cosa and cosa.modelo then cosa.modelo else "garra")
+		local suyos = cables[j]
+		if h and suyos and suyos[i] == k and k.id == id then
+			local m = Instance.new("Model")
+			pega(h, k.base, 1.5 * Config.E, CFrame.identity, nil, m)
+			m.Parent = k.base
+			k.punta = m
+		end
+	end)
+end
+
+local function dibuja(j: Player, i: number, m: Mano)
+	local c = j.Character
+	local ancla = c and (c:GetAttribute(if j == Players.LocalPlayer then m.mia else m.suya) :: Vector3?)
+	local mano = c and (c:FindFirstChild(m.parte) or c:FindFirstChild("HumanoidRootPart"))
+	local tiros = salida[j] or {}
+	salida[j] = tiros
+	if not ancla or not mano or not mano:IsA("BasePart") then
+		tiros[i] = nil
+		local suyos = cables[j]
+		local k = suyos and suyos[i]
+		if k and k.rayo.Enabled then
+			k.rayo.Enabled = false
+			k.base.CFrame = CFrame.new(0, -500, 0)
+		end
+		return
+	end
+	local s = tiros[i]
+	if not s or s.ancla ~= ancla then
+		s = { ancla = ancla, t = os.clock() }
+		tiros[i] = s
+	end
+	local k = cable(j, i)
+	visteCable(j, i, k)
+	local de = mano.Position
+	local d = ancla - de
+	local f = math.min(1, (os.clock() - s.t) * Config.Gancho.vuela / math.max(1, d.Magnitude))
+	local fin = de + d * f
+	k.a.WorldPosition = de
+	k.base.CFrame = CFrame.lookAt(fin, fin + d) -- el modelo apunta a -z, igual que lookAt
+	local flojo = (1 - f) * 3
+	k.rayo.CurveSize0, k.rayo.CurveSize1 = math.sin(os.clock() * 30) * flojo, math.cos(os.clock() * 24) * flojo
+	k.rayo.Enabled = true
+end
+RunService.Heartbeat:Connect(function()
 	for _, j in Players:GetPlayers() do
-		local c = j.Character
-		local ancla = c and (c:GetAttribute(if j == Players.LocalPlayer then "AnclaMia" else "Ancla") :: Vector3?)
-		local mano = c and (c:FindFirstChild("LeftHand") or c:FindFirstChild("HumanoidRootPart"))
-		if not ancla or not mano or not mano:IsA("BasePart") then
-			salida[j] = nil
-			local k = cables[j]
-			if k and k.rayo.Enabled then
-				k.rayo.Enabled = false
-				k.base.CFrame = CFrame.new(0, -500, 0)
-			end
-			continue
+		for i, m in MANOS do
+			dibuja(j, i, m)
 		end
-		local s = salida[j]
-		if not s or s.ancla ~= ancla then
-			s = { ancla = ancla, t = os.clock() }
-			salida[j] = s
-		end
-		local k = cable(j)
-		local id = (j:GetAttribute("Gancho") :: string?) or ""
-		if k.id ~= id then
-			k.id = id
-			local cosa = Catalogo.Cosas[id]
-			k.rayo.Color = ColorSequence.new(if cosa and cosa.color then cosa.color else Color3.fromHex("2a2630"))
-			if k.punta then
-				k.punta:Destroy()
-				k.punta = nil
-			end
-			task.spawn(function()
-				local h = modelo(if cosa and cosa.modelo then cosa.modelo else "garra")
-				if h and cables[j] == k and k.id == id then
-					local m = Instance.new("Model")
-					pega(h, k.base, 1.5 * Config.E, CFrame.identity, nil, m)
-					m.Parent = k.base
-					k.punta = m
-				end
-			end)
-		end
-		local de = mano.Position
-		local d = ancla - de
-		local f = math.min(1, (os.clock() - s.t) * Config.Gancho.vuela / math.max(1, d.Magnitude))
-		local fin = de + d * f
-		k.a.WorldPosition = de
-		k.base.CFrame = CFrame.lookAt(fin, fin + d) -- el modelo apunta a -z, igual que lookAt
-		local flojo = (1 - f) * 3
-		k.rayo.CurveSize0, k.rayo.CurveSize1 = math.sin(os.clock() * 30) * flojo, math.cos(os.clock() * 24) * flojo
-		k.rayo.Enabled = true
 	end
 end)
 
@@ -208,7 +233,4 @@ Players.PlayerAdded:Connect(sigue)
 for _, j in Players:GetPlayers() do
 	task.spawn(sigue, j)
 end
-Players.PlayerRemoving:Connect(function(j)
-	quitaCable(j)
-	salida[j] = nil
-end)
+Players.PlayerRemoving:Connect(quitaCables)

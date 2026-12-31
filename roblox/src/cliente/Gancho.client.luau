@@ -1,5 +1,5 @@
 --!strict
--- El gancho, del lado de quien juega. Mira hacia el ancla y te jala; mira a otro lado y te balanceas.
+-- Moverse a pie y con gancho, del lado de quien juega. Mira hacia el ancla y te jala; mira a otro lado y te balanceas.
 -- Los números vienen de la versión de navegador (web/js/movimiento.js) multiplicados por la escala.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -12,12 +12,30 @@ local Remoto = ReplicatedStorage:WaitForChild("Remotos"):WaitForChild("Gancho") 
 
 local yo = Players.LocalPlayer
 local G, ES = Config.Gancho, Config.E
-local estado: "nada" | "vuela" | "cuelga" = "nada"
-local ancla, largo, t, viaje = Vector3.zero, 0, 0, 0
-local pared = false
-local orilla: { y: number, dir: Vector3, t: number }? = nil -- azotea a la que se va a trepar
-local sube = 1.1 * ES -- cuánto más arriba del ancla hay que llegar para librar la orilla del techo
-local carga = G.cargas
+
+type Orilla = { y: number, dir: Vector3, t: number, ancla: Vector3 }
+type Cuerda = {
+	n: number, -- 1 = mano izquierda, 2 = mano derecha
+	atributo: string,
+	estado: "nada" | "vuela" | "cuelga",
+	ancla: Vector3,
+	largo: number,
+	t: number,
+	viaje: number,
+	pared: boolean,
+	sube: number, -- cuánto más arriba del ancla hay que llegar para librar la orilla del techo
+	orilla: Orilla?, -- azotea a la que se va a trepar
+	dist: number,
+	vu: number, -- velocidad hacia el ancla
+	ojo: number, -- qué tanto se mira hacia el ancla
+}
+local function cuerda(n: number, atributo: string): Cuerda
+	return { n = n, atributo = atributo, estado = "nada", ancla = Vector3.zero, largo = 0, t = 0, viaje = 0, pared = false, sube = 1.1 * ES, orilla = nil, dist = 0, vu = 0, ojo = 0 }
+end
+local ganchos: { Cuerda } = { cuerda(1, "AnclaMia"), cuerda(2, "AnclaMia2") }
+local trepa: Orilla? = nil -- la orilla del último gancho que se soltó
+local empuje: { v: Vector3, t: number }? = nil -- el rebote aparta de la pared un instante
+local carga = G.cargas -- las dos manos gastan de aquí
 
 local function partes(): (Humanoid?, BasePart?)
 	local c = yo.Character
@@ -26,11 +44,25 @@ local function partes(): (Humanoid?, BasePart?)
 	return if h and h.Health > 0 then h else nil, if r and r:IsA("BasePart") then r else nil
 end
 
-local function mira(): RaycastResult?
-	local cam, _, r = Workspace.CurrentCamera, partes()
-	if not cam or not r then
-		return nil
+local function libre(): boolean
+	for _, g in ganchos do
+		if g.estado ~= "nada" then
+			return false
+		end
 	end
+	return true
+end
+
+local function colgando(): boolean
+	for _, g in ganchos do
+		if g.estado == "cuelga" then
+			return true
+		end
+	end
+	return false
+end
+
+local function sinGente(): RaycastParams
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Exclude
 	local fuera = {}
@@ -40,6 +72,15 @@ local function mira(): RaycastResult?
 		end
 	end
 	rp.FilterDescendantsInstances = fuera
+	return rp
+end
+
+local function mira(): RaycastResult?
+	local cam, _, r = Workspace.CurrentCamera, partes()
+	if not cam or not r then
+		return nil
+	end
+	local rp = sinGente()
 	local alcance = if yo:GetAttribute("CableLargo") then G.alcanceLargo else G.alcance
 	local atras = (cam.CFrame.Position - r.Position).Magnitude
 	local dir = cam.CFrame.LookVector
@@ -53,75 +94,105 @@ local function mira(): RaycastResult?
 	return nil
 end
 
-local function fuera(impulso: boolean)
-	if estado == "nada" then
+local function fuera(g: Cuerda, impulso: boolean)
+	if g.estado == "nada" then
 		return
 	end
 	local h, r = partes()
-	if estado == "cuelga" and r and impulso then
-		local v = r.AssemblyLinearVelocity
-		if v.Magnitude > 9 * ES then
-			r.AssemblyLinearVelocity = v * 1.05 + Vector3.new(0, 2.8 * ES, 0)
+	if g.estado == "cuelga" then
+		trepa = g.orilla or trepa
+	end
+	local colgaba = g.estado == "cuelga"
+	g.orilla = nil -- si la punta no llegó, no hay de qué treparse
+	g.estado = "nada"
+	-- mientras la otra mano siga colgada, el cuerpo sigue suelto y el impulso se guarda para el final
+	if not colgando() then
+		if colgaba and r and impulso then
+			local v = r.AssemblyLinearVelocity
+			if v.Magnitude > 9 * ES then
+				r.AssemblyLinearVelocity = v * 1.05 + Vector3.new(0, 2.8 * ES, 0)
+			end
 		end
-	end
-	if estado == "vuela" then
-		orilla = nil -- la punta no llegó: no hay de qué treparse
-	end
-	estado = "nada"
-	if h then
-		h.PlatformStand = false
-		h:ChangeState(Enum.HumanoidStateType.Freefall)
+		if h then
+			h.PlatformStand = false
+			h:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
 	end
 	local c = yo.Character
 	if c then
-		c:SetAttribute("AnclaMia", nil)
+		c:SetAttribute(g.atributo, nil)
 	end
-	Remoto:FireServer("suelta")
+	Remoto:FireServer("suelta", g.n)
 end
 
-local function lanza()
+local function lanza(g: Cuerda)
 	local h, r = partes()
-	if not h or not r or estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") then
+	if not h or not r or g.estado ~= "nada" or h.SeatPart or carga < 1 or not yo:GetAttribute("TieneGancho") then
+		return
+	end
+	if g.n == 2 and not yo:GetAttribute("DosGanchos") then
 		return
 	end
 	local q = mira()
 	if not q then
 		return
 	end
-	ancla, pared = q.Position, math.abs(q.Normal.Y) < 0.5
-	sube, orilla = 1.1 * ES, nil
-	if pared then
+	local ancla = q.Position
+	g.ancla, g.pared = ancla, math.abs(q.Normal.Y) < 0.5
+	g.sube, g.orilla, trepa, empuje = 1.1 * ES, nil, nil, nil
+	if g.pared then
 		local dentro = ancla - Vector3.new(q.Normal.X, 0, q.Normal.Z).Unit * 2
 		local rp = RaycastParams.new()
 		rp.FilterType = Enum.RaycastFilterType.Exclude
 		rp.FilterDescendantsInstances = { h.Parent :: Instance }
 		local techo = Workspace:Raycast(dentro + Vector3.new(0, 9 * ES, 0), Vector3.new(0, -9 * ES, 0), rp)
 		if techo and techo.Normal.Y > 0.6 then
-			sube = math.max(sube, techo.Position.Y + 1.7 * ES - ancla.Y)
-			orilla = { y = techo.Position.Y, dir = -Vector3.new(q.Normal.X, 0, q.Normal.Z).Unit, t = 0 }
+			g.sube = math.max(g.sube, techo.Position.Y + 1.7 * ES - ancla.Y)
+			g.orilla = { y = techo.Position.Y, dir = -Vector3.new(q.Normal.X, 0, q.Normal.Z).Unit, t = 0, ancla = ancla }
 		end
 	end
-	largo, t = (ancla - r.Position).Magnitude, 0
-	viaje = largo / G.vuela
-	estado = "vuela"
+	g.largo, g.t = (ancla - r.Position).Magnitude, 0
+	g.viaje = g.largo / G.vuela
+	g.estado = "vuela"
 	carga -= 1
 	local c = yo.Character
 	if c then
-		c:SetAttribute("AnclaMia", ancla)
+		c:SetAttribute(g.atributo, ancla)
 	end
-	Remoto:FireServer("lanza", ancla)
+	Remoto:FireServer("lanza", ancla, g.n)
 end
 
-ContextActionService:BindAction("Gancho", function(_, s)
-	if s == Enum.UserInputState.Begin then
-		lanza()
-	elseif s == Enum.UserInputState.End or s == Enum.UserInputState.Cancel then
-		fuera(true)
+local function boton(g: Cuerda, accion: string, titulo: string, lugar: UDim2, ...: Enum.KeyCode)
+	ContextActionService:BindAction(accion, function(_, s)
+		if s == Enum.UserInputState.Begin then
+			lanza(g)
+		elseif s == Enum.UserInputState.End or s == Enum.UserInputState.Cancel then
+			fuera(g, true)
+		end
+		return Enum.ContextActionResult.Sink
+	end, true, ...)
+	ContextActionService:SetTitle(accion, titulo)
+	ContextActionService:SetPosition(accion, lugar)
+end
+boton(ganchos[1], "Gancho", "Gancho", UDim2.new(1, -170, 1, -170), Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+
+-- el de la otra mano solo aparece cuando ya es suyo. Va en R porque E es la tecla de los avisos de cercanía
+local hayDos = false
+local function segundo()
+	local si = yo:GetAttribute("DosGanchos") == true
+	if si == hayDos then
+		return
 	end
-	return Enum.ContextActionResult.Sink
-end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
-ContextActionService:SetTitle("Gancho", "Gancho")
-ContextActionService:SetPosition("Gancho", UDim2.new(1, -170, 1, -170))
+	hayDos = si
+	if si then
+		boton(ganchos[2], "Gancho2", "Gancho 2", UDim2.new(1, -170, 1, -240), Enum.KeyCode.R, Enum.KeyCode.ButtonR1)
+	else
+		fuera(ganchos[2], false)
+		ContextActionService:UnbindAction("Gancho2")
+	end
+end
+yo:GetAttributeChangedSignal("DosGanchos"):Connect(segundo)
+segundo()
 
 ContextActionService:BindAction("Correr", function(_, s)
 	local h = partes()
@@ -133,90 +204,305 @@ end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 ContextActionService:SetTitle("Correr", "Correr")
 ContextActionService:SetPosition("Correr", UDim2.new(1, -240, 1, -100))
 
-Remoto.OnClientEvent:Connect(function(que)
+-- sin número, el servidor suelta las dos manos
+Remoto.OnClientEvent:Connect(function(que, n)
 	if que == "suelta" then
-		fuera(false)
+		for _, g in ganchos do
+			if n == nil or n == g.n then
+				fuera(g, false)
+			end
+		end
 	end
 end)
 
-RunService.PreSimulation:Connect(function(dt)
-	local h, r = partes()
-	if not h or not r then
-		estado = "nada"
+-- ---------- rodar y barrerse ----------
+local RUEDA = {
+	dura = 0.5,
+	barre = 1.2, -- lo más que dura la barrida si no se suelta la tecla
+	espera = 0.9,
+	vel = 8.6 * ES,
+	tope = Config.VelMaxPie, -- la vigilancia del servidor aguanta 1.25 veces esto
+	corriendo = (Config.Camina + Config.Corre) / 2,
+	alto = math.sqrt(2 * Config.Gravedad * 3.8 * ES), -- con qué velocidad se llega al piso desde 3.8 m
+}
+type Rueda = { barre: boolean, t: number, dir: Vector3, vel: number, conserva: boolean }
+local rueda: Rueda? = nil
+local espera, pide, teclaX = 0, 0, false
+-- lo último que se supo del vuelo, para que el piso no se coma la velocidad al caer
+local volaba, vuelo, baja, cayo = false, 0, 0, -9
+
+-- Las posturas se ponen sobre la animación, junta por junta. Sirve con Motor6D y con AnimationConstraint
+local juntas: { [string]: any }? = nil
+local function buscaJuntas(c: Model)
+	local js: { [string]: any } = {}
+	for _, o in c:GetDescendants() do
+		if o:IsA("Motor6D") or o.ClassName == "AnimationConstraint" then
+			js[o.Name] = o
+		end
+	end
+	juntas = js
+end
+
+local function tuerce(nombre: string, ang: number)
+	local m = juntas and juntas[nombre]
+	if m then
+		m.Transform = CFrame.Angles(ang, 0, 0)
+	end
+end
+
+local function postura(cuerpo: CFrame, lomo: number, brazo: number, muslo: number, rodilla: number)
+	local js = juntas
+	local m = js and (js.Root or js.RootJoint)
+	if not m then
 		return
 	end
-	local tope = if yo:GetAttribute("CableLargo") then G.cargasLargo else G.cargas
-	if estado ~= "cuelga" then
-		carga = math.min(tope, carga + dt * (if h.FloorMaterial ~= Enum.Material.Air then G.recargaPiso else G.recargaAire))
+	local base = if m:IsA("Motor6D") then m.C0 elseif m.Attachment0 then m.Attachment0.CFrame else CFrame.identity
+	m.Transform = base:Inverse() * cuerpo * base
+	tuerce("Waist", lomo)
+	for _, lado in { "Left", "Right" } do
+		tuerce(lado .. "Shoulder", brazo)
+		tuerce(lado .. "Hip", muslo)
+		tuerce(lado .. "Knee", rodilla)
 	end
-	yo:SetAttribute("Cargas", math.floor(carga))
-	if estado == "nada" then
-		-- pegado a la orilla del techo: termina de subir y entra, en vez de resbalarse por la pared
-		local o = orilla
-		if o then
-			o.t += dt
-			local pies = r.Position.Y - 3
-			local cerca = Vector3.new(ancla.X - r.Position.X, 0, ancla.Z - r.Position.Z).Magnitude < 4 * ES
-			if o.t > 1.6 or not cerca or o.y - pies > 5 * ES then
-				orilla = nil
+end
+
+local function termina()
+	if rueda then
+		rueda = nil
+		espera = RUEDA.espera
+		postura(CFrame.identity, 0, 0, 0, 0) -- la animación normal vuelve a mandar en el siguiente cuadro
+	end
+end
+
+local function empieza(h: Humanoid, r: BasePart)
+	if rueda or espera > 0 or h.SeatPart or h.PlatformStand or colgando() then
+		return
+	end
+	local v, m = r.AssemblyLinearVelocity, h.MoveDirection
+	local plano = Vector3.new(v.X, 0, v.Z)
+	local rapido, alto = plano.Magnitude, false
+	if os.clock() - cayo < 0.25 then
+		rapido = math.max(rapido, vuelo)
+		alto = baja > RUEDA.alto
+	end
+	local mirando = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local dir = if m.Magnitude > 0.1 then m.Unit elseif plano.Magnitude > 3 then plano.Unit elseif mirando.Magnitude > 0.01 then mirando.Unit else Vector3.new(0, 0, -1)
+	if rapido > RUEDA.corriendo and not alto then
+		local vel = math.max(rapido, math.min(Config.Corre * 1.12 + 2.6 * ES, rapido + 3 * ES))
+		rueda = { barre = true, t = 0, dir = dir, vel = math.min(vel, RUEDA.tope), conserva = false }
+	else
+		rueda = { barre = false, t = 0, dir = dir, vel = math.clamp(rapido, RUEDA.vel, RUEDA.tope), conserva = alto }
+	end
+	pide = 0
+	buscaJuntas(h.Parent :: Model)
+end
+
+ContextActionService:BindAction("Rueda", function(_, s)
+	teclaX = s == Enum.UserInputState.Begin
+	if teclaX then
+		local h, r = partes()
+		if h and r then
+			if h.FloorMaterial == Enum.Material.Air then
+				pide = 0.45 -- en el aire se apunta para cuando toque el piso
 			else
-				local v = r.AssemblyLinearVelocity
-				if pies < o.y + 0.5 then
-					r.AssemblyLinearVelocity = Vector3.new(v.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * (o.y - pies + 2.5))), v.Z)
-				else
-					r.AssemblyLinearVelocity = Vector3.new(o.dir.X * 5 * ES, v.Y, o.dir.Z * 5 * ES)
-					if o.t > 0.25 and h.FloorMaterial ~= Enum.Material.Air then
-						orilla = nil
-					end
-				end
+				empieza(h, r)
 			end
 		end
-		return
 	end
-	t += dt
-	local d = ancla + Vector3.new(0, sube, 0) - r.Position
-	local dist = d.Magnitude
-	if estado == "vuela" then
-		if t < viaje then
-			return
+	return Enum.ContextActionResult.Sink
+end, true, Enum.KeyCode.X, Enum.KeyCode.ButtonB)
+ContextActionService:SetTitle("Rueda", "Rueda")
+ContextActionService:SetPosition("Rueda", UDim2.new(1, -170, 1, -100))
+
+local function rodando(q: Rueda, dt: number, h: Humanoid, r: BasePart)
+	q.t += dt
+	local v, st = r.AssemblyLinearVelocity, h:GetState()
+	local plano = Vector3.new(v.X, 0, v.Z).Magnitude
+	local vuela = h.FloorMaterial == Enum.Material.Air or st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.Jumping
+	-- se acaba al saltar, al quedarse sin piso, al chocar o al subirse a algo
+	if h.Jump or h.SeatPart or (q.t > 0.1 and (vuela or plano < q.vel * 0.25)) then
+		return termina()
+	end
+	local vel = q.vel
+	if q.barre then
+		q.vel -= (2.3 * ES + q.vel * 0.05) * dt
+		vel = q.vel
+		if vel < Config.Camina or q.t > RUEDA.barre or (not teclaX and q.t > 0.4) then
+			return termina()
 		end
-		estado, t = "cuelga", 0
-		h.PlatformStand = true
-		local v = r.AssemblyLinearVelocity
-		r.AssemblyLinearVelocity = v + d.Unit * 5.5 * ES + Vector3.new(0, 2.4 * ES, 0)
-		largo = dist
-		return
+		local m = h.MoveDirection
+		if m.Magnitude > 0.1 then
+			-- barriéndose solo se puede corregir un poco el rumbo
+			local ang = math.atan2(q.dir:Cross(m.Unit).Y, q.dir:Dot(m.Unit))
+			q.dir = CFrame.Angles(0, math.clamp(ang, -1.5 * dt, 1.5 * dt), 0) * q.dir
+		end
+	else
+		local k = q.t / RUEDA.dura
+		if k >= 1 then
+			return termina()
+		end
+		if not q.conserva then
+			vel *= 1 - 0.35 * k
+		end
 	end
-	local u = d.Unit
-	local cam = Workspace.CurrentCamera
-	local look = if cam then cam.CFrame.LookVector else u
+	r.AssemblyLinearVelocity = Vector3.new(q.dir.X * vel, v.Y, q.dir.Z * vel)
+	-- con cuerpo de seis piezas no hay rodillas que doblar: solo gira o se acuesta el tronco
+	local dobla = juntas ~= nil and juntas.RightKnee ~= nil
+	if q.barre then
+		local w = math.min(1, q.t / 0.12)
+		postura(CFrame.new(0, -1.3 * w, 0) * CFrame.Angles((if dobla then 0.55 else 0.9) * w, 0, 0), 0.1 * w, -0.7 * w, 1 * w, -0.25 * w)
+	else
+		local k = q.t / RUEDA.dura
+		local w = math.min(1, math.sin(k * math.pi) * 2)
+		postura(CFrame.new(0, if dobla then -0.5 * w else 0, 0) * CFrame.Angles(-2 * math.pi * k, 0, 0), -1.15 * w, 1.5 * w, 2 * w, -2.2 * w)
+	end
+end
+
+-- lo de ir a pie, mientras no se cuelga de nada
+local function aPie(dt: number, h: Humanoid, r: BasePart)
 	local v = r.AssemblyLinearVelocity
-	local ojo = look:Dot(u)
-	-- la gravedad del mundo es más fuerte: aquí se compensa para que el vuelo se sienta suave
-	v += Vector3.new(0, (Workspace.Gravity - G.gravedadColgado) * dt, 0)
+	local plano = Vector3.new(v.X, 0, v.Z).Magnitude
+	if h.FloorMaterial == Enum.Material.Air then
+		-- el último cuadro antes de tocar ya viene frenado: se guarda lo de un instante antes
+		vuelo = if volaba then math.max(plano, vuelo - 120 * dt) else plano
+		baja = if volaba then math.max(-v.Y, baja - 200 * dt) else -v.Y
+		volaba = true
+	else
+		empuje = nil
+		if volaba then
+			volaba, cayo = false, os.clock()
+			if pide > 0 or teclaX then
+				empieza(h, r)
+			end
+		end
+	end
+	local q, e = rueda, empuje
+	if q then
+		rodando(q, dt, h, r)
+	elseif e then
+		e.t -= dt
+		if e.t <= 0 then
+			empuje = nil
+		else
+			r.AssemblyLinearVelocity = Vector3.new(e.v.X, v.Y, e.v.Z)
+		end
+	end
+end
+
+-- ---------- un paso ----------
+-- pegado a la orilla del techo: termina de subir y entra, en vez de resbalarse por la pared
+local function trepando(o: Orilla, dt: number, h: Humanoid, r: BasePart)
+	o.t += dt
+	local pies = r.Position.Y - 3
+	local cerca = Vector3.new(o.ancla.X - r.Position.X, 0, o.ancla.Z - r.Position.Z).Magnitude < 4 * ES
+	if o.t > 1.6 or not cerca or o.y - pies > 5 * ES then
+		trepa = nil
+	else
+		local v = r.AssemblyLinearVelocity
+		if pies < o.y + 0.5 then
+			r.AssemblyLinearVelocity = Vector3.new(v.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * (o.y - pies + 2.5))), v.Z)
+		else
+			r.AssemblyLinearVelocity = Vector3.new(o.dir.X * 5 * ES, v.Y, o.dir.Z * 5 * ES)
+			if o.t > 0.25 and h.FloorMaterial ~= Enum.Material.Air then
+				trepa = nil
+			end
+		end
+	end
+end
+
+local function hacia(g: Cuerda, r: BasePart): Vector3
+	return g.ancla + Vector3.new(0, g.sube, 0) - r.Position
+end
+
+-- lo que un cable le hace a la velocidad en este paso. parte: cuánto jala cada uno cuando son dos
+local function jalon(g: Cuerda, v: Vector3, look: Vector3?, parte: number, dt: number, r: BasePart): Vector3
+	local d = hacia(g, r)
+	local dist, u = d.Magnitude, d.Unit
+	local ve = look or u
+	local ojo = ve:Dot(u)
 	local jala = if ojo > 0.82 then 1 elseif ojo > 0.3 then 0.45 + (ojo - 0.3) * 1.05 else 0.26
-	if pared and ojo < 0.82 then
+	if g.pared and ojo < 0.82 then
 		-- balanceo: el impulso sigue el arco hacia donde miras
-		local tan = look - u * look:Dot(u)
+		local tan = ve - u * ve:Dot(u)
 		if tan.Magnitude > 0.05 then
-			v += tan.Unit * G.balanceo * math.clamp(1.2 - v.Magnitude / (25 * ES), 0, 1) * dt
+			v += tan.Unit * G.balanceo * parte * math.clamp(1.2 - v.Magnitude / (25 * ES), 0, 1) * dt
 		end
 		jala = 0.12
 	end
 	local vu = v:Dot(u)
-	v += u * G.jala * jala * math.clamp(1.25 - vu / G.tope, 0, 1) * dt
-	largo = math.min(largo, dist) - (if jala > 0.4 then 3 else 1) * ES * dt * (if pared and jala < 0.2 then 0.3 else 1)
+	v += u * G.jala * jala * parte * math.clamp(1.25 - vu / G.tope, 0, 1) * dt
+	g.largo = math.min(g.largo, dist) - (if jala > 0.4 then 3 else 1) * ES * dt * (if g.pared and jala < 0.2 then 0.3 else 1)
 	vu = v:Dot(u)
-	if dist > largo and vu < 0 then
+	if dist > g.largo and vu < 0 then
 		v -= u * vu * math.min(1, dt * 25)
 	end
 	-- al llegar a la orilla de un techo, justo el empujón que falta para caer arriba
 	local dh, vh = Vector3.new(d.X, 0, d.Z).Magnitude, Vector3.new(v.X, 0, v.Z).Magnitude
-	if sube > 1.2 * ES and dh < math.max(9 * ES, vh * 0.8) and d.Y > 0.3 and v:Dot(u) > 6 * ES then
+	if g.sube > 1.2 * ES and dh < math.max(9 * ES, vh * 0.8) and d.Y > 0.3 and v:Dot(u) > 6 * ES then
 		local quiero = math.min(d.Y / math.max(dh / math.max(6 * ES, vh), 0.12), 17 * ES)
 		if v.Y < quiero then
 			v += Vector3.new(0, (quiero - v.Y) * math.min(1, dt * 9), 0)
 		end
+	end
+	g.dist, g.vu, g.ojo = dist, vu, ojo
+	return v
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	espera, pide = math.max(0, espera - dt), math.max(0, pide - dt)
+	local h, r = partes()
+	if not h or not r then
+		for _, g in ganchos do
+			g.estado = "nada"
+		end
+		termina()
+		return
+	end
+	local tope = if yo:GetAttribute("CableLargo") then G.cargasLargo else G.cargas
+	local cuelgan: { Cuerda } = {}
+	for _, g in ganchos do
+		if g.estado == "cuelga" then
+			table.insert(cuelgan, g)
+		end
+	end
+	if #cuelgan == 0 then
+		carga = math.min(tope, carga + dt * (if h.FloorMaterial ~= Enum.Material.Air then G.recargaPiso else G.recargaAire))
+	end
+	yo:SetAttribute("Cargas", math.floor(carga))
+	if #cuelgan == 0 then
+		local o = trepa
+		if not o then
+			aPie(dt, h, r)
+		elseif libre() then
+			trepando(o, dt, h, r)
+		end
+	end
+	-- las puntas que van en camino; la que llega empieza a jalar en el siguiente paso
+	for _, g in ganchos do
+		if g.estado == "vuela" then
+			g.t += dt
+			if g.t >= g.viaje then
+				termina()
+				volaba = false
+				local d = hacia(g, r)
+				g.estado, g.t = "cuelga", 0
+				h.PlatformStand = true
+				r.AssemblyLinearVelocity += d.Unit * 5.5 * ES + Vector3.new(0, 2.4 * ES, 0)
+				g.largo = d.Magnitude
+			end
+		end
+	end
+	if #cuelgan == 0 then
+		return
+	end
+	local cam = Workspace.CurrentCamera
+	local look = if cam then cam.CFrame.LookVector else nil
+	-- la gravedad del mundo es más fuerte: aquí se compensa (una sola vez, aunque sean dos cables) para que el vuelo se sienta suave
+	local v = r.AssemblyLinearVelocity + Vector3.new(0, (Workspace.Gravity - G.gravedadColgado) * dt, 0)
+	local parte = if #cuelgan > 1 then 0.72 else 1
+	for _, g in cuelgan do
+		g.t += dt
+		v = jalon(g, v, look, parte, dt, r)
 	end
 	if v.Magnitude > 34 * ES then
 		v = v.Unit * 34 * ES
@@ -230,29 +516,81 @@ RunService.PreSimulation:Connect(function(dt)
 		local eje, ang = giro:ToAxisAngle()
 		r.AssemblyAngularVelocity = r.CFrame.Rotation * (eje * math.clamp(ang, -1.5, 1.5) * 8)
 	end
-	if dist < 2.6 * ES or t > G.duraMax or (t > 0.35 and vu < -6 * ES and ojo < -0.4) then
-		fuera(true)
-	elseif h.Jump then
-		fuera(true)
+	for _, g in cuelgan do
+		if g.dist < 2.6 * ES or g.t > G.duraMax or (g.t > 0.35 and g.vu < -6 * ES and g.ojo < -0.4) then
+			fuera(g, true)
+		end
+	end
+	-- saltar suelta las dos manos, con un solo impulso
+	if h.Jump and colgando() then
+		for _, g in cuelgan do
+			fuera(g, true)
+		end
 		r.AssemblyLinearVelocity += Vector3.new(0, 2.4 * ES, 0)
 	end
 end)
 
--- ---------- doble salto ----------
--- uno por vuelo: se vuelve a tener al tocar el piso o al engancharse. Pide un momento en el aire para no gastarse con el primer salto
-local aire, usado, solto = 0, false, false -- solto: ya dejó de apretar el primer salto
+-- ---------- rebote en pared y doble salto ----------
+-- El doble salto es uno por vuelo: se vuelve a tener al tocar el piso o al engancharse. Pide un momento en el aire para no gastarse con el primer salto
+local aire, usado, solto = 0, false, false -- solto: ya dejó de apretar el salto anterior
+local rebotes = 0 -- seguidos, sin tocar el piso
 RunService.Heartbeat:Connect(function(dt)
 	local h = partes()
-	if h and h.FloorMaterial == Enum.Material.Air and estado == "nada" then
+	if h and h.FloorMaterial == Enum.Material.Air and libre() then
 		aire += dt
 		solto = solto or not h.Jump
 	else
 		aire, usado, solto = 0, false, false
+		-- colgado, FloorMaterial puede quedarse con el piso de antes: solo cuenta estando suelto
+		if h and libre() then
+			rebotes = 0
+		end
 	end
 end)
+
+-- hacia dónde apunta la pared más cercana, si hay una pegada al cuerpo
+local function paredCerca(r: BasePart): Vector3?
+	local rp = sinGente()
+	rp.RespectCanCollide = true
+	local mejor, normal = math.huge, nil :: Vector3?
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		local q = Workspace:Raycast(r.Position, r.CFrame.Rotation * Vector3.new(math.sin(a), 0, -math.cos(a)) * 2.6, rp)
+		if q and math.abs(q.Normal.Y) < 0.35 and q.Distance < mejor then
+			mejor, normal = q.Distance, (q.Normal * Vector3.new(1, 0, 1)).Unit
+		end
+	end
+	return normal
+end
+
+local function rebota(): boolean
+	local h, r = partes()
+	if not h or not r or not solto or aire < 0.22 or rebotes >= 3 or trepa or not libre() or h.SeatPart then
+		return false
+	end
+	local n = paredCerca(r)
+	if not n then
+		return false
+	end
+	rebotes += 1
+	-- hay que volver a soltar el salto para el siguiente rebote o para el doble salto, que sigue sin gastarse
+	aire, solto = 0, false
+	local v = r.AssemblyLinearVelocity
+	local plano = Vector3.new(v.X, 0, v.Z)
+	local sale = (plano - n * plano:Dot(n)) * 0.95 + n * 6.6 * ES + h.MoveDirection * 1.4 * ES
+	local tope = math.max(Config.VelMaxPie, plano.Magnitude)
+	if sale.Magnitude > tope then
+		sale = sale.Unit * tope
+	end
+	r.AssemblyLinearVelocity = Vector3.new(sale.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * 1.65 * ES)), sale.Z)
+	empuje = { v = sale, t = 0.18 }
+	h:ChangeState(Enum.HumanoidStateType.Freefall)
+	return true
+end
+
 local function dobla()
 	local h, r = partes()
-	if not h or not r or usado or not solto or aire < 0.22 or estado ~= "nada" or h.SeatPart or not yo:GetAttribute("DobleSalto") then
+	if not h or not r or usado or not solto or aire < 0.22 or not libre() or h.SeatPart or not yo:GetAttribute("DobleSalto") then
 		return
 	end
 	usado = true
@@ -265,8 +603,16 @@ local function dobla()
 	r.AssemblyLinearVelocity = Vector3.new(plano.X, math.max(v.Y, math.sqrt(2 * Workspace.Gravity * Config.DobleSalto)), plano.Z)
 	h:ChangeState(Enum.HumanoidStateType.Freefall)
 end
-UserInputService.JumpRequest:Connect(dobla)
+UserInputService.JumpRequest:Connect(function()
+	if not rebota() then
+		dobla()
+	end
+end)
 
 yo.CharacterAdded:Connect(function()
-	estado, carga, orilla = "nada", G.cargas, nil
+	for _, g in ganchos do
+		g.estado, g.orilla = "nada", nil
+	end
+	carga, trepa, empuje, rueda, juntas = G.cargas, nil, nil, nil, nil
+	espera, pide, volaba, rebotes = 0, 0, false, 0
 end)

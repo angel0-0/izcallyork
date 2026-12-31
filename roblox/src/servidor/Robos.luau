@@ -1,6 +1,6 @@
 --!strict
 -- Lo que hace distinto a cada bando: Barrio puede vaciar una caja y llevar el botín a la bodega; Policías puede arrestar
--- a quien traiga botín. Nadie muere: a quien arrestan pasa un rato en galeras o paga la fianza. A los civiles no se les toca.
+-- a quien traiga botín o estrellas (servidor/Buscado). Nadie muere: a quien arrestan pasa un rato en galeras o paga la fianza. A los civiles no se les toca.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,14 +11,20 @@ local Datos = require(script.Parent.Datos)
 local Rangos = require(script.Parent.Rangos)
 local Retos = require(script.Parent.Retos)
 local Gancho = require(script.Parent.Gancho)
+local Buscado = require(script.Parent.Buscado)
 local Aviso: RemoteEvent = ReplicatedStorage.Remotos.Aviso
 
 local R = Config.Robo
+local ESTRELLAS_ROBO = 2
+local GALERAS, GALERAS_ESTRELLA = 20, 8 -- segundos: lo fijo y lo que suma cada estrella
+local DICE = { "¡Deténgase, joven!", "¡Contra la pared!", "¡Hasta aquí llegó!" }
+type Pena = { hasta: number, fianza: number }
 local Robos = {}
 local botin: { [Player]: { cuanto: number, t: number, en: number } } = {}
-local preso: { [Player]: number } = {}
+local preso: { [Player]: Pena } = {}
 local cerca: { [Player]: number } = {}
-local pendiente: { [number]: number } = {} -- quien se fue estando en galeras
+local grito: { [Player]: number } = {}
+local pendiente: { [number]: Pena } = {} -- quien se fue estando en galeras
 local cajaLista = 0
 local yaArresto: { [string]: number } = {} -- quién arrestó a quién y cuándo
 local azar = Random.new()
@@ -47,11 +53,14 @@ end
 
 local function sinBotin(j: Player)
 	botin[j] = nil
-	j:SetAttribute("Buscado", nil)
+	Buscado.botin(j, false)
 	j:SetAttribute("Botin", nil)
 end
 
 function Robos.roba(j: Player)
+	if j:GetAttribute("Noqueado") then
+		return
+	end
 	if bando(j) ~= "Barrio" then
 		return Aviso:FireClient(j, "Esta caja no es asunto tuyo.")
 	end
@@ -69,7 +78,8 @@ function Robos.roba(j: Player)
 	end
 	local cuanto = math.floor(azar:NextInteger(R.min, R.max) * Progreso.extra(Rangos.de(j, "Asaltante")))
 	botin[j] = { cuanto = cuanto, t = os.clock(), en = 0 }
-	j:SetAttribute("Buscado", true)
+	Buscado.falta(j, ESTRELLAS_ROBO)
+	Buscado.botin(j, true)
 	j:SetAttribute("Botin", cuanto)
 	Aviso:FireClient(j, `Traes ${cuanto}. Llévalos a la bodega sin que te agarren.`)
 	for _, q in Players:GetPlayers() do
@@ -79,16 +89,21 @@ function Robos.roba(j: Player)
 	end
 end
 
+-- quien es nil cuando arresta una patrulla de la máquina. Sin botín ni estrellas no hay arresto, lo pida quien lo pida.
 function Robos.arresta(quien: Player?, j: Player)
-	local b = botin[j]
-	if not b then
+	local estrellas = Buscado.nivel(j)
+	if preso[j] or (not botin[j] and estrellas < 1) or (quien and (quien == j or bando(quien) ~= "Policias")) then
 		return
 	end
+	local dura, fianza = GALERAS + GALERAS_ESTRELLA * estrellas, R.fianza * math.max(1, estrellas)
 	sinBotin(j)
-	preso[j] = os.clock() + R.galeras
-	j:SetAttribute("Preso", R.galeras)
-	lleva(j, Zona.galeras)
-	Aviso:FireClient(j, `A galeras {R.galeras} segundos. La fianza cuesta ${R.fianza}.`)
+	Buscado.limpia(j)
+	cerca[j] = nil
+	preso[j] = { hasta = os.clock() + dura, fianza = fianza }
+	j:SetAttribute("Fianza", fianza) -- antes que Preso: la interfaz se repinta con Preso
+	j:SetAttribute("Preso", dura)
+	Aviso:FireClient(j, `A galeras {dura} segundos. La fianza cuesta ${fianza}.`)
+	task.spawn(lleva, j, Zona.galeras)
 	if quien then
 		-- arrestar a la misma persona una y otra vez no paga: así no sirve ponerse de acuerdo
 		local k = `{quien.UserId}_{j.UserId}`
@@ -97,13 +112,14 @@ function Robos.arresta(quien: Player?, j: Player)
 			return
 		end
 		yaArresto[k] = os.clock()
-		-- un rango alto vale más: conviene perseguir a quien ya sabe, no a quien empieza
+		-- un rango alto y más estrellas valen más: conviene perseguir a quien ya sabe, no a quien empieza
 		local suRango = Rangos.de(j, "Asaltante")
-		local premio = math.floor(R.premio * Progreso.extra(Rangos.de(quien, "Patrullero")) * (1 + 0.15 * (suRango - 1)))
+		local extras = math.max(0, estrellas - 1)
+		local premio = math.floor(R.premio * Progreso.extra(Rangos.de(quien, "Patrullero")) * (1 + 0.15 * (suRango - 1)) * (1 + 0.2 * extras))
 		Datos.suma(quien, premio)
 		Retos.suma(quien, "arrestos")
 		Aviso:FireClient(quien, `Arrestaste a {j.DisplayName}: +${premio}`)
-		Rangos.gana(quien, "Patrullero", Config.Puntos.arresto + Config.Puntos.arrestoPorRango * (suRango - 1))
+		Rangos.gana(quien, "Patrullero", Config.Puntos.arresto + Config.Puntos.arrestoPorRango * (suRango - 1) + 10 * extras)
 	end
 end
 
@@ -111,30 +127,33 @@ function Robos.libera(j: Player)
 	if preso[j] then
 		preso[j] = nil
 		j:SetAttribute("Preso", nil)
+		j:SetAttribute("Fianza", nil)
 		lleva(j, Zona.salida)
 		Aviso:FireClient(j, "Quedaste libre.")
 	end
 end
 
 function Robos.fianza(j: Player): (boolean, string?)
-	if not preso[j] then
+	local pena = preso[j]
+	if not pena then
 		return false, "No estás en galeras."
 	end
-	if not Datos.cobra(j, R.fianza) then
-		return false, `Te falta dinero: son ${R.fianza}.`
+	if not Datos.cobra(j, pena.fianza) then
+		return false, `Te falta dinero: son ${pena.fianza}.`
 	end
 	Robos.libera(j)
 	return true, nil
 end
 
--- al cambiar de bando o irse se pierde el botín
+-- al cambiar de bando o irse se pierde el botín; las estrellas y las galeras esperan a que vuelva
 function Robos.sale(j: Player)
 	sinBotin(j)
 	if preso[j] then
 		pendiente[j.UserId] = preso[j]
 	end
 	preso[j] = nil
-	cerca[j] = nil
+	cerca[j], grito[j] = nil, nil
+	Buscado.sale(j)
 	for k, t in yaArresto do
 		if os.clock() - t > Config.Puntos.repetido then
 			yaArresto[k] = nil
@@ -143,17 +162,112 @@ function Robos.sale(j: Player)
 end
 -- salir y volver a entrar no quita las galeras
 function Robos.entra(j: Player)
-	local hasta = pendiente[j.UserId]
+	if not j.Parent then
+		return -- se fue mientras cargaba: lo pendiente se queda para la próxima
+	end
+	Buscado.entra(j)
+	local pena = pendiente[j.UserId]
 	pendiente[j.UserId] = nil
-	if hasta and hasta > os.clock() then
-		preso[j] = hasta -- el ciclo pone el atributo y lo lleva
+	if pena and pena.hasta > os.clock() then
+		preso[j] = pena -- el ciclo lo lleva
+		j:SetAttribute("Fianza", pena.fianza)
+		j:SetAttribute("Preso", math.ceil(pena.hasta - os.clock()))
+	end
+end
+-- a quien noquean se le cae el botín
+function Robos.suelta(j: Player)
+	if botin[j] then
+		sinBotin(j)
+		Aviso:FireClient(j, "Se te cayó el botín.")
 	end
 end
 function Robos.preso(j: Player): boolean
-	return preso[j] ~= nil
+	local pena = pendiente[j.UserId] -- quien acaba de volver y todavía no termina de entrar
+	return preso[j] ~= nil or (pena ~= nil and pena.hasta > os.clock())
+end
+
+local function enGaleras(j: Player, pena: Pena)
+	local ahora = os.clock()
+	if ahora > pena.hasta then
+		Robos.libera(j)
+		return
+	end
+	local r = raiz(j)
+	j:SetAttribute("Preso", math.ceil(pena.hasta - ahora))
+	if r and (r.Position - Zona.galeras.Position).Magnitude > 60 then
+		lleva(j, Zona.galeras)
+	end
+end
+
+-- quién alcanza a j: primero una persona; si no, una patrulla de la máquina
+local function alcanza(j: Player, r: BasePart): (boolean, Player?)
+	-- quien acaba de aparecer trae protección
+	if (r.Parent :: Instance):FindFirstChildOfClass("ForceField") then
+		return false, nil
+	end
+	local radio = R.alcance * Config.E
+	for _, q in Players:GetPlayers() do
+		local p = if q ~= j and bando(q) == "Policias" and not q:GetAttribute("Noqueado") then raiz(q) else nil
+		if p and (p.Position - r.Position).Magnitude < radio then
+			return true, q
+		end
+	end
+	return Buscado.patrullaCerca(j, radio), nil
+end
+
+local function revisa(j: Player)
+	local pena = preso[j]
+	if pena then
+		enGaleras(j, pena)
+		return
+	end
+	local b = botin[j]
+	if not b and Buscado.nivel(j) < 1 then
+		cerca[j] = nil
+		return
+	end
+	local r = raiz(j)
+	if not r then
+		cerca[j] = nil
+		if b then
+			sinBotin(j) -- noqueado: suelta el botín, pero no las estrellas
+		end
+		return
+	end
+	if b then
+		-- hay que quedarse un momento: así la revisión de velocidad alcanza a regresar a quien llegó de un salto
+		b.en = if (r.Position - Zona.bodega).Magnitude < R.radio * Config.E then b.en + 0.25 else 0
+		if b.en >= 1.25 then
+			local cuanto = b.cuanto
+			sinBotin(j)
+			Datos.suma(j, cuanto)
+			Retos.suma(j, "botines")
+			Aviso:FireClient(j, `Entregaste el botín: +${cuanto}`)
+			Rangos.gana(j, "Asaltante", Config.Puntos.robo)
+			return
+		end
+	end
+	-- con la policía pegada dos segundos seguidos, hay arresto
+	local si, quien = alcanza(j, r)
+	local t = if si then (cerca[j] or 0) + 0.25 else 0
+	cerca[j] = t
+	if si and t >= R.agarre then
+		Robos.arresta(quien, j)
+		return
+	end
+	local ahora = os.clock()
+	if si and t >= 0.5 and ahora - (grito[j] or -1e9) > 5 then
+		grito[j] = ahora
+		Aviso:FireClient(j, `«{DICE[azar:NextInteger(1, #DICE)]}» Aléjate o te arrestan.`)
+	end
+	if b and ahora - b.t > R.dura then
+		sinBotin(j)
+		Aviso:FireClient(j, "Tardaste demasiado: el botín ya no vale.")
+	end
 end
 
 function Robos.inicia()
+	Buscado.inicia()
 	local caja = Workspace:FindFirstChild("CajaFuerte", true)
 	local pr = caja and caja:FindFirstChildOfClass("ProximityPrompt")
 	if caja and caja:IsA("BasePart") and pr then
@@ -167,51 +281,11 @@ function Robos.inicia()
 	task.spawn(function()
 		while true do
 			task.wait(0.25)
-			local ahora = os.clock()
-			for j, hasta in preso do
-				if ahora > hasta then
-					Robos.libera(j)
-				else
-					local r = raiz(j)
-					j:SetAttribute("Preso", math.ceil(hasta - ahora))
-					if r and (r.Position - Zona.galeras.Position).Magnitude > 60 then
-						lleva(j, Zona.galeras)
-					end
-				end
-			end
-			for j, b in botin do
-				local r = raiz(j)
-				if not r then
-					sinBotin(j) -- noqueado: suelta el botín
-					continue
-				end
-				-- hay que quedarse un momento: así la revisión de velocidad alcanza a regresar a quien llegó de un salto
-				b.en = if (r.Position - Zona.bodega).Magnitude < R.radio * Config.E then b.en + 0.25 else 0
-				if b.en >= 1.25 then
-					local cuanto = b.cuanto
-					sinBotin(j)
-					Datos.suma(j, cuanto)
-					Retos.suma(j, "botines")
-					Aviso:FireClient(j, `Entregaste el botín: +${cuanto}`)
-					Rangos.gana(j, "Asaltante", Config.Puntos.robo)
-					continue
-				end
-				-- un policía pegado dos segundos seguidos lo arresta
-				local agarra: Player? = nil
-				for _, q in Players:GetPlayers() do
-					local p = bando(q) == "Policias" and raiz(q)
-					if p and (p.Position - r.Position).Magnitude < R.alcance * Config.E then
-						agarra = q
-						break
-					end
-				end
-				cerca[j] = if agarra then (cerca[j] or 0) + 0.25 else 0
-				if agarra and cerca[j] >= R.agarre then
-					cerca[j] = 0
-					Robos.arresta(agarra, j)
-				elseif ahora - b.t > R.dura then
-					sinBotin(j)
-					Aviso:FireClient(j, "Tardaste demasiado: el botín ya no vale.")
+			for _, j in Players:GetPlayers() do
+				-- un error con una persona no debe parar la revisión de las demás
+				local ok, e = pcall(revisa, j)
+				if not ok then
+					warn("Robos:", e)
 				end
 			end
 		end

@@ -9,7 +9,7 @@ local L: { Reto } = {
 	{ id = "entrega50", nombre = "Toda la colonia", descripcion = "Entrega 50 paquetes", contador = "entregas", meta = 50, premio = 1000 },
 	{ id = "botin1", nombre = "Primer golpe", descripcion = "Lleva un botín a la bodega", contador = "botines", meta = 1, premio = 100 },
 	{ id = "botin10", nombre = "Bodega llena", descripcion = "Lleva 10 botines a la bodega", contador = "botines", meta = 10, premio = 500 },
-	{ id = "arresto1", nombre = "Primer arresto", descripcion = "Arresta a alguien que traiga botín", contador = "arrestos", meta = 1, premio = 100 },
+	{ id = "arresto1", nombre = "Primer arresto", descripcion = "Arresta a alguien con botín o estrellas", contador = "arrestos", meta = 1, premio = 100 },
 	{ id = "arresto10", nombre = "Mano firme", descripcion = "Haz 10 arrestos pagados", contador = "arrestos", meta = 10, premio = 500 },
 	{ id = "cajas25", nombre = "Coleccionista", descripcion = "Abre 25 cajas", contador = "cajas", meta = 25, premio = 500 },
 	{ id = "auto", nombre = "Al volante", descripcion = "Maneja un auto", contador = "auto", meta = 1, premio = 50 },

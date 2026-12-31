@@ -30,6 +30,10 @@ function Encargos.toma(j: Player)
 		Aviso:FireClient(j, "Dejaste el paquete.")
 		return
 	end
+	if j:GetAttribute("Pasaje") then
+		Aviso:FireClient(j, "Primero deja a tu pasaje.")
+		return
+	end
 	local lejos = {}
 	for _, p in Zona.entregas do
 		if (p - r.Position).Magnitude > 60 * Config.E then

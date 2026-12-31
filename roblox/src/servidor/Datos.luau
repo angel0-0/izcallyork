@@ -7,7 +7,7 @@ local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage").Compartido.Config)
 local Progreso = require(game:GetService("ReplicatedStorage").Compartido.Progreso)
 
-export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number }, retos: { [string]: number } }
+export type Perfil = { v: number, dinero: number, tiene: { [string]: boolean }, puesto: { [string]: string }, habil: { [string]: boolean }, bando: string, cajas: number, encargos: number, puntos: number, rangos: { [string]: number }, retos: { [string]: number }, tutorial: number }
 
 local CANDADO = 600 -- segundos sin noticias para dar por muerto al otro servidor
 local CADA = 180
@@ -18,7 +18,7 @@ local ocupado: { [Player]: boolean } = {}
 local almacen: DataStore? = nil
 
 local function nuevo(): Perfil
-	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {}, retos = {} }
+	return { v = 1, dinero = Config.DINERO_INICIAL, tiene = {}, puesto = {}, habil = {}, bando = "Civiles", cajas = 0, encargos = 0, puntos = 0, rangos = {}, retos = {}, tutorial = 0 }
 end
 
 local function completa(p: any): Perfil
@@ -67,6 +67,7 @@ function Datos.publica(j: Player)
 	j:SetAttribute("TieneGancho", Config.GANCHO_PRESTADO or p.habil.gancho == true)
 	j:SetAttribute("CableLargo", p.habil.cable == true)
 	j:SetAttribute("DobleSalto", p.habil.doble == true)
+	j:SetAttribute("DosGanchos", p.habil.par == true)
 	local nivel = Progreso.nivel(p.puntos)
 	j:SetAttribute("Puntos", p.puntos)
 	j:SetAttribute("Nivel", nivel)

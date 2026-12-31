@@ -66,6 +66,10 @@ local function toma(j: Player, pista: Pista)
 		Aviso:FireClient(j, "Dejaste la carrera.")
 		return
 	end
+	if j:GetAttribute("Pasaje") then
+		Aviso:FireClient(j, "Primero deja a tu pasaje.")
+		return
+	end
 	local s = volante(j)
 	if not s then
 		Aviso:FireClient(j, "Para correr, llega manejando.")

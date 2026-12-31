@@ -10,6 +10,7 @@ local Remoto: RemoteEvent = ReplicatedStorage.Remotos.Gancho
 local G = Config.Gancho
 type Estado = { carga: number, t: number, hasta: number, pos: Vector3?, tp: number, faltas: number, auto: boolean }
 local E: { [Player]: Estado } = {}
+local ANCLAS = { "Ancla", "Ancla2" } -- mano izquierda y mano derecha
 local Gancho = {}
 
 local function raizDe(j: Player): BasePart?
@@ -23,23 +24,29 @@ local function vector(v: any): boolean
 	return typeof(v) == "Vector3" and v.X == v.X and v.Y == v.Y and v.Z == v.Z and v.Magnitude < 1e5
 end
 
-local function suelta(j: Player)
+-- sin número, las dos manos
+local function suelta(j: Player, cual: number?)
 	local c = j.Character
 	if c then
-		c:SetAttribute("Ancla", nil)
+		for i, a in ANCLAS do
+			if cual == nil or cual == i then
+				c:SetAttribute(a, nil)
+			end
+		end
 	end
 end
 
-local function lanza(j: Player, ancla: any)
+-- cual: 1 o 2. Las cargas son las mismas para las dos manos
+local function lanza(j: Player, ancla: any, cual: number)
 	local e, raiz = E[j], raizDe(j)
-	if not e or not raiz or not vector(ancla) or not j:GetAttribute("TieneGancho") then
-		return Remoto:FireClient(j, "suelta")
+	if not e or not raiz or not vector(ancla) or not j:GetAttribute("TieneGancho") or (cual == 2 and not j:GetAttribute("DosGanchos")) then
+		return Remoto:FireClient(j, "suelta", cual)
 	end
 	local largo = j:GetAttribute("CableLargo") == true
 	local ahora = os.clock()
 	local h = (raiz.Parent :: Model):FindFirstChildOfClass("Humanoid")
 	if h and h.SeatPart then
-		return Remoto:FireClient(j, "suelta") -- en un vehículo no se usa
+		return Remoto:FireClient(j, "suelta", cual) -- en un vehículo no se usa
 	end
 	local piso = h and h.FloorMaterial ~= Enum.Material.Air
 	e.carga = math.min(if largo then G.cargasLargo else G.cargas, e.carga + (ahora - e.t) * (if piso then G.recargaPiso else G.recargaAire))
@@ -49,7 +56,7 @@ local function lanza(j: Player, ancla: any)
 	local desde = raiz.Position + Vector3.new(0, 1.5, 0)
 	local d = ancla - desde
 	if e.carga < 0.7 or d.Magnitude > (if largo then G.alcanceLargo else G.alcance) + margen or d.Magnitude < 1 then
-		return Remoto:FireClient(j, "suelta")
+		return Remoto:FireClient(j, "suelta", cual)
 	end
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Exclude
@@ -63,13 +70,13 @@ local function lanza(j: Player, ancla: any)
 	-- desde el cuerpo hacia el ancla debe haber algo sólido muy cerca del ancla
 	local r = Workspace:Raycast(desde, d.Unit * (d.Magnitude + 4), rp)
 	if not r or (r.Position - ancla).Magnitude > 5 + margen * 0.4 then
-		return Remoto:FireClient(j, "suelta")
+		return Remoto:FireClient(j, "suelta", cual)
 	end
 	e.carga = math.max(0, e.carga - 1)
 	e.hasta = ahora + G.duraMax + 2.5
 	local c = j.Character
 	if c then
-		c:SetAttribute("Ancla", ancla) -- los demás dibujan el cable con esto
+		c:SetAttribute(ANCLAS[cual], ancla) -- los demás dibujan el cable con esto
 	end
 end
 
@@ -99,7 +106,7 @@ end
 
 function Gancho.inicia()
 	local cuenta: { [Player]: { n: number, t: number } } = {}
-	Remoto.OnServerEvent:Connect(function(j, que, ancla)
+	Remoto.OnServerEvent:Connect(function(j, que, ancla, cual)
 		local k = cuenta[j] or { n = 0, t = os.clock() }
 		cuenta[j] = k
 		if os.clock() - k.t > 1 then
@@ -110,9 +117,10 @@ function Gancho.inicia()
 			return
 		end
 		if que == "lanza" then
-			lanza(j, ancla)
+			lanza(j, ancla, if cual == 2 then 2 else 1)
 		elseif que == "suelta" then
-			suelta(j)
+			-- al soltar, el número de la mano viene en el lugar del ancla
+			suelta(j, if ancla == 1 or ancla == 2 then ancla else nil)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(j)
@@ -129,7 +137,7 @@ function Gancho.inicia()
 					continue
 				end
 				local c = j.Character :: Model
-				if c:GetAttribute("Ancla") and ahora > e.hasta then
+				if (c:GetAttribute("Ancla") or c:GetAttribute("Ancla2")) and ahora > e.hasta then
 					suelta(j)
 				end
 				local p, h = raiz.Position, c:FindFirstChildOfClass("Humanoid")

@@ -43,6 +43,7 @@ local Config = {
 		doble = { nombre = "Doble salto", precio = 1200, nivel = 8 },
 		gancho = { nombre = "Gancho", precio = 2500, nivel = 18 },
 		cable = { nombre = "Cable largo", precio = 3500, nivel = 35, pide = "gancho" },
+		par = { nombre = "Segundo gancho", precio = 9000, nivel = 60, pide = "gancho" },
 	},
 
 	Bandos = {
@@ -57,16 +58,25 @@ local Config = {
 	Chambas = {
 		Repartidor = { nombre = "Repartidor", bando = "Civiles", rangos = { "Aprendiz", "Cumplido", "Rayo", "Relámpago", "Imparable" }, como = "Lleva paquetes" },
 		Piloto = { nombre = "Piloto", bando = "Civiles", rangos = { "Novato", "Callejero", "Semipro", "Pro", "Campeón" }, como = "Termina contrarrelojes", extra = true },
+		Taxista = { nombre = "Taxista", bando = "Civiles", rangos = { "Chalán", "Operador", "Ruletero", "Jefe de ruta", "Dueño de base" }, como = "Lleva pasaje en auto", extra = true },
 		Asaltante = { nombre = "Asaltante", bando = "Barrio", rangos = { "Carterista", "Ratero", "Asaltante", "Profesional", "Maestro del golpe" }, como = "Lleva el botín a la bodega" },
-		Patrullero = { nombre = "Patrullero", bando = "Policias", rangos = { "Cadete", "Oficial", "Oficial primero", "Sargento", "Comandante" }, como = "Arresta a quien trae botín" },
+		Patrullero = { nombre = "Patrullero", bando = "Policias", rangos = { "Cadete", "Oficial", "Oficial primero", "Sargento", "Comandante" }, como = "Arresta a quien trae botín o estrellas" },
 	},
 
 	-- medidas en metros, de los modelos propios; centro = altura del chasis sobre el piso
 	Autos = AUTOS,
 
+	Armas = {
+		puno = { nombre = "Puños", precio = 0, orden = 1 },
+		bat = { nombre = "Bat inflable", precio = 400, orden = 2 },
+		chancla = { nombre = "Chancla que regresa", precio = 1500, orden = 3 },
+		confeti = { nombre = "Cañón de confeti", precio = 3200, orden = 4 },
+		pintura = { nombre = "Lanzapintura", precio = 5200, orden = 5 },
+		lanza = { nombre = "Lanzachihuahuas", precio = 9500, orden = 6 },
+	},
 	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 6.5, radioPropio = 5.5 },
 
-	Robo = { min = 160, max = 320, espera = 60, dura = 240, galeras = 30, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
+	Robo = { min = 160, max = 320, espera = 60, dura = 240, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
 
 	Caja = { precio = 250, porVez = { 1, 5 } },
 	Encargo = { base = 40, porMetro = 0.55, radio = 6 * E, velMax = 32 },

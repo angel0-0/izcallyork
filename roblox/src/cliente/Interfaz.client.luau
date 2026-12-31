@@ -123,6 +123,7 @@ end)
 local function refresca()
 	local p, b = yo:GetAttribute("Preso"), yo:GetAttribute("Botin")
 	estado.Visible, pagar.Visible = p ~= nil or b ~= nil, p ~= nil
+	pagar.Text = `Pagar fianza · ${yo:GetAttribute("Fianza") or Config.Robo.fianza}`
 	estado.Text = if p then `En galeras: {p} s` elseif b then `Llevas ${b} de botín: busca la bodega` else ""
 end
 yo:GetAttributeChangedSignal("Preso"):Connect(refresca)
@@ -304,7 +305,7 @@ local function rangos()
 	borde(g)
 	texto(`  Nivel de ciudad {n}`, 28, { Size = UDim2.new(1, 0, 0, 34), TextXAlignment = Enum.TextXAlignment.Left }, g)
 	barra(g, parte, { Position = UDim2.new(0, 12, 0, 38), Size = UDim2.new(1, -24, 0, 12) })
-	parrafo("Sube con todo lo que haces. Abre el doble salto en el 8, el gancho en el 18 y el cable largo en el 35. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
+	parrafo("Sube con todo lo que haces. Abre el doble salto en el 8, el gancho en el 18, el cable largo en el 35 y el segundo gancho en el 60. Cada chamba tiene además su propio rango, que se conserva aunque cambies de bando:")
 	for k, C in Config.Chambas :: any do
 		local p = (yo:GetAttribute("Puntos" .. k) or 0) :: number
 		local r = Progreso.rango(p)
@@ -334,10 +335,12 @@ yo:GetPropertyChangedSignal("Team"):Connect(pintaFicha)
 pintaFicha()
 
 local function tienda()
-	limpia("Habilidades")
-	for _, k in { "doble", "gancho", "cable" } do
+	local _, m = Pide:InvokeServer("mio")
+	local habil = if type(m) == "table" then m.habil else {}
+	limpia("Habilidades y armas")
+	for _, k in { "doble", "gancho", "cable", "par" } do
 		local h = (Config.Habil :: any)[k]
-		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo")) or (k == "doble" and yo:GetAttribute("DobleSalto"))
+		local ya = (k == "gancho" and yo:GetAttribute("TieneGancho")) or (k == "cable" and yo:GetAttribute("CableLargo")) or (k == "doble" and yo:GetAttribute("DobleSalto")) or (k == "par" and yo:GetAttribute("DosGanchos"))
 		local g = renglon(56, Color3.new(1, 1, 1))
 		borde(g)
 		texto(`  {h.nombre}`, 28, { Size = UDim2.new(1, -180, 1, 0), TextXAlignment = Enum.TextXAlignment.Left }, g)
@@ -346,6 +349,25 @@ local function tienda()
 				return
 			end
 			local ok, e = Pide:InvokeServer("compra", k)
+			if ok then
+				tienda()
+			else
+				avisa(e)
+			end
+		end)
+	end
+	parrafo("Armas de juguete: avientan y noquean un momento, nadie sale lastimado. Cada una sirve a distinta distancia.")
+	for _, id in { "bat", "chancla", "confeti", "pintura", "lanza" } do
+		local c = (Config.Armas :: any)[id]
+		local ya = habil["arma_" .. id] or (id == "lanza" and Config.LANZA_PRESTADO)
+		local g = renglon(56, Color3.new(1, 1, 1))
+		borde(g)
+		texto(`  {c.orden}. {c.nombre}`, 28, { Size = UDim2.new(1, -180, 1, 0), TextXAlignment = Enum.TextXAlignment.Left }, g)
+		boton(if ya then "Ya la tienes" else `${c.precio}`, { Position = UDim2.new(1, -164, 0, 8), Size = UDim2.fromOffset(150, 40), BackgroundColor3 = if ya then PAPEL else AMA }, g, function()
+			if ya then
+				return
+			end
+			local ok, e = Pide:InvokeServer("compraArma", id)
 			if ok then
 				tienda()
 			else
@@ -382,5 +404,5 @@ local function retos()
 end
 boton("Retos", { Name = "Retos", Size = UDim2.fromOffset(100, 40), LayoutOrder = 5 }, menu, retos)
 task.delay(4, function()
-	avisa("Q: gancho · 1: lanzachihuahuas · Mayús: correr · E: autos y paquetes")
+	avisa("Q: gancho · 1 a 6: armas · Mayús: correr · E: autos y paquetes")
 end)

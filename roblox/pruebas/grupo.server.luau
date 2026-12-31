@@ -33,7 +33,7 @@ local ok, e = pcall(function()
 	Robos.roba(lad) di("roba Barrio, botín:", tostring(lad:GetAttribute("Botin")), "civil pegado")
 	task.wait(3) di("civil pegado 3 s, preso:", tostring(lad:GetAttribute("Preso")))
 	-- lanzachihuahuas entre personas
-	local function tiro(de, a, t) if de:GetAttribute("Arma") ~= "lanza" then Armas.saca(de) end pon(a, Vector3.new(8, 0, 0)) pon(de, Vector3.new(26, 0, 0)) task.wait(1.2) local p0, h = a.Character:GetPivot().Position, 0 de:SetAttribute("Apunta", (a.Character:GetPivot().Position - Vector3.new(0, 2.6, 0) - de.Character:GetPivot().Position).Unit) for _ = 1, 25 do task.wait(.05) h = math.max(h, a.Character:GetPivot().Position.Y - p0.Y) end de:SetAttribute("Apunta", nil) di("tiro", t, string.format("subió %.1f studs, arma %s", h, tostring(de:GetAttribute("Arma")))) task.wait(1.5) end
+	local function tiro(de, a, t) if de:GetAttribute("Arma") ~= "lanza" then Armas.saca(de, "lanza") end pon(a, Vector3.new(8, 0, 0)) pon(de, Vector3.new(26, 0, 0)) task.wait(1.2) local p0, h = a.Character:GetPivot().Position, 0 de:SetAttribute("Apunta", (a.Character:GetPivot().Position - Vector3.new(0, 2.6, 0) - de.Character:GetPivot().Position).Unit) for _ = 1, 25 do task.wait(.05) h = math.max(h, a.Character:GetPivot().Position.Y - p0.Y) end de:SetAttribute("Apunta", nil) di("tiro", t, string.format("subió %.1f studs, arma %s", h, tostring(de:GetAttribute("Arma")))) task.wait(1.5) end
 	pon(civ, Vector3.new(60, 0, 30))
 	tiro(pol, lad, "policía a buscado:") tiro(lad, pol, "Barrio a policía:")
 	pon(lad, Vector3.new(80, 0, 0)) task.wait(.5) tiro(pol, civ, "policía a civil:")
@@ -46,7 +46,7 @@ local ok, e = pcall(function()
 	otro:LoadCharacterAsync() task.wait(1) otro:SetAttribute("Buscado", true)
 	local function escudo() return tostring(otro.Character:FindFirstChildOfClass("ForceField") ~= nil) end
 	di("recién aparecido, escudo", escudo()) tiro(pol, otro, "policía a recién aparecido:")
-	if otro:GetAttribute("Arma") ~= "lanza" then Armas.saca(otro) end otro:SetAttribute("Apunta", Vector3.new(0, 0, 1)) task.wait(.4) otro:SetAttribute("Apunta", nil) di("tras disparar, escudo", escudo())
+	if otro:GetAttribute("Arma") ~= "lanza" then Armas.saca(otro, "lanza") task.wait(.3) end otro:SetAttribute("Apunta", Vector3.new(0, 0, 1)) task.wait(.4) otro:SetAttribute("Apunta", nil) di("tras disparar, escudo", escudo())
 	di("tabla", pol.leaderstats.Rango.Value, pol.leaderstats.Nivel.Value)
 end)
 if not ok then di("ERROR", tostring(e)) end

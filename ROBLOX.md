@@ -204,6 +204,13 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Parte | Qué hace | Probado en Studio |
 |---|---|---|
 | Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
+| Segundo gancho | Nivel 60, $9,000, tecla R; uno por mano y cargas compartidas | Sí: dos cables a la vez y el servidor revisa cada uno. Falta la tecla y el botón |
+| Rodar y rebotar | X para rodar o barrerse; saltar pegado a una pared rebota, hasta tres veces | Sí por código. Las posturas solo las ve quien juega |
+| Armas de juguete | Puños, bat, chancla, confeti, pintura y chihuahuas. Aguante de 0 a 100; en cero, 3 s en el piso y 8 de protección | Sí, con dos personas simuladas: de 4 a 10 ataques para noquear. La chancla acertó 2 de 4 tiros a 10 m. Falta ver cómo quedan en la mano |
+| Buscado y patrullas | De 1 a 5 estrellas; con dos o más, y pocos Policías, salen patrullas de la máquina. Galeras y fianza crecen con las estrellas | Sí: salieron dos y arrestaron a los 11 s |
+| Taxista | Pasajeros en la banqueta; paga por distancia, tiempo y suavidad | Sí: un viaje pagó $153 |
+| Vecinos | 14 personas caminando por la banqueta, dibujadas en cada teléfono | Aparecen los 14; falta verlos |
+| Plaza segura y tutorial | Ahí nadie pega, salvo a quien buscan. Tutorial de cinco pasos con $150 al final | La plaza, sí; del tutorial, solo que aparece el primer paso |
 | Doble salto | Se compra en el nivel 8 por $1,200; uno por vuelo | Sí: de 5 a 10.3 studs. Falta probarlo con el botón de saltar |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
@@ -214,7 +221,7 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Autos | Sedán, pickup y combi propios, 12 estacionados; física en el teléfono de quien maneja, velocidad vigilada por el servidor | Sí: arranca, da vuelta y choca (hasta 50 km/h) |
 | Motos | Moto y motoneta propias, 4 estacionadas. Se acuestan en la vuelta con todo y quien maneja, y se levantan solas | Sí: 59 km/h, vueltas a los dos lados y freno. Falta verlas en pantalla |
 | Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Sí, con cinco personas simuladas: arresto a los 2.1 s, y un civil pegado no arresta |
-| Lanzachihuahuas | Tecla 1 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Entre bandos rivales empuja 8 m hacia arriba; a un civil, nada |
+| Lanzachihuahuas | Tecla 6 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Entre bandos rivales empuja 8 m hacia arriba; a un civil, nada |
 | Contrarreloj | Dos recorridos con puntos y tiempo límite; suben el rango de Piloto y pagan de $60 a $140 | Sí: a pie no arranca, en moto termina y paga, y no se repite antes de 60 s. Falta el botón de cercanía en pantalla |
 | Retos | 14, pagan una sola vez | Sí: auto, moto, botín y contrarreloj; los demás, no |
 | Pinturas | Caja con 11 colores lisos para el vehículo que manejas; al bajarte recupera el suyo | Sí |
