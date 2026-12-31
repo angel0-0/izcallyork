@@ -85,7 +85,7 @@ local Config = {
 		pintura = { nombre = "Lanzapintura", precio = 5200, orden = 5 },
 		lanza = { nombre = "Lanzachihuahuas", precio = 9500, orden = 6 },
 	},
-	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 7.5, radioPropio = 6, lejos = 34, alto = 46 },
+	Lanza = { cadencia = 0.75, cargador = 3, recarga = 2.2, vel = 31, gravedad = 5, radio = 7.5, radioPropio = 6, lejos = 40, alto = 76 },
 
 	Robo = { min = 160, max = 320, espera = 60, dura = 240, fianza = 80, premio = 200, alcance = 2.6, agarre = 2, radio = 6 },
 

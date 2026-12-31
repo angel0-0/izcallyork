@@ -72,7 +72,16 @@ local function haciaLaCalle(p: Vector3): CFrame
 			local d = Vector3.new(math.sin(i * math.pi / 6), 0, math.cos(i * math.pi / 6))
 			local q = Workspace:Raycast(p + d * r * ES + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), rp)
 			if q and q.Instance.Name == "Calle" then
-				return CFrame.lookAt(p, p + d) * CFrame.new(0, 2, -0.35 * ES)
+				local cf = CFrame.lookAt(p, p + d) * CFrame.new(0, 2, -0.35 * ES)
+				-- a un lado del punto, porque ahí mismo esperan taxi; si no hay banqueta, se queda
+				for _, x in { 2.4, -2.4 } do
+					local otro = cf * CFrame.new(x * ES, 0, 0)
+					local piso = Workspace:Raycast(otro.Position + Vector3.new(0, 5, 0), Vector3.new(0, -14, 0), rp)
+					if piso and piso.Instance.Name == "Banqueta" then
+						return otro + Vector3.new(0, piso.Position.Y + 2 - otro.Position.Y, 0)
+					end
+				end
+				return cf
 			end
 		end
 	end

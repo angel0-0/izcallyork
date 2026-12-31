@@ -21,8 +21,8 @@ Son tres bandos. Cada uno tiene subroles, y cada subrol sube del rango 1 al 5. E
 | Taxista o combi | Lleva jugadores y peatones por ruta | Chalán, Operador, Ruletero, Jefe de ruta, Dueño de base | Pasajeros que pagan más |
 | Piloto | Carreras, arrancones, derrapes **[ya existe: carreras y retos]** | Novato, Callejero, Semipro, Pro, Campeón | Mejoras de motor, eventos cerrados |
 | Empleado | Turnos en tienda, fonda o taller | Prueba, Planta, Encargado, Gerente, Dueño | Un negocio que deja dinero cada turno |
-| Mecánico | Repara y modifica autos de otros jugadores | Ayudante, Oficial, Maestro, Afinador, Preparador | Piezas propias que puede vender |
-| Paramédico o bombero | Levanta noqueados, apaga incendios | Voluntario, Cadete, Titular, Jefe de turno, Comandante | Ambulancia, sirena, paso libre |
+| Mecánico | Repara autos descompuestos en la calle **[ya existe en la prueba]**; después, los de otros jugadores | Ayudante, Oficial, Maestro, Afinador, Preparador | Piezas propias que puede vender |
+| Paramédico o bombero | Atiende a quien se marea en la calle **[ya existe en la prueba]**; después, levanta noqueados y apaga incendios | Voluntario, Cadete, Titular, Jefe de turno, Comandante | Ambulancia, sirena, paso libre |
 
 ### Criminales (malo)
 
@@ -30,9 +30,9 @@ Son tres bandos. Cada uno tiene subroles, y cada subrol sube del rango 1 al 5. E
 |---|---|---|---|
 | Barrio (cholo) | Cuida su cuadra, lowriders, broncas por territorio **[ya existe: bronca]** | Morro, Carnal, Firme, Veterano, Jefe de cuadra | Grupo más grande, lowrider con saltos |
 | Asaltante | Roba cajas de negocios, huye con la mochila | Carterista, Ratero, Asaltante, Profesional, Maestro del golpe | Golpes en equipo, más botín |
-| Robacarros | Roba, entrega o desarma vehículos | Curioso, Ganzúa, Deshuesador, Exportador, Fantasma | Abre autos más caros, taller clandestino |
+| Robacarros | Lleva a la bodega el auto pedido **[ya existe en la prueba]** | Curioso, Ganzúa, Deshuesador, Exportador, Fantasma | Abre autos más caros, taller clandestino |
 | Conductor de fuga | Saca al equipo de la persecución **[ya existe: persecución]** | Chofer, Volante, Escape, Sombra, Intocable | Humo, cambio de placas |
-| Contrabandista | Mueve mercancía por rutas largas | Mandadero, Bodeguero, Rutero, Enlace, Capo de la ruta | Camioneta con doble fondo |
+| Contrabandista | Saca cajas de la bodega y las entrega **[ya existe en la prueba]** | Mandadero, Bodeguero, Rutero, Enlace, Capo de la ruta | Camioneta con doble fondo |
 
 La mercancía es ficticia y chistosa: cohetes sin permiso, estampas falsas, tamales de imitación. Sin drogas ni personas.
 
@@ -41,14 +41,14 @@ La mercancía es ficticia y chistosa: cohetes sin permiso, estampas falsas, tama
 | Subrol | Qué hace | Rangos 1 a 5 | Lo que gana al subir |
 |---|---|---|---|
 | Patrullero | Persigue y arresta | Cadete, Oficial, Oficial primero, Sargento, Comandante | Patrulla más rápida, pide refuerzos |
-| Tránsito | Multas, radares, retenes, grúa | Banderero, Agente, Motociclista, Supervisor, Jefe de sector | Moto oficial, ponchallantas |
+| Tránsito | Multa autos mal estacionados **[ya existe en la prueba]**; faltan radares, retenes y grúa | Banderero, Agente, Motociclista, Supervisor, Jefe de sector | Moto oficial, ponchallantas |
 | Investigador | Sigue pistas de golpes grandes | Auxiliar, Agente, Detective, Inspector, Jefe | Marca a un sospechoso en el mapa |
 | Custodio | Cuida galeras y evita fugas **[ya existe: fuga]** | Guardia, Cabo, Turno, Alcaide auxiliar, Director | Cámaras, cerrar puertas |
 | Fuerza especial | Entra a golpes de rango alto | Se desbloquea con Patrullero 4 | Escudo, gancho policial |
 
 ### Cómo se relacionan
 
-- **Barra del bando:** Notoriedad para criminales, Servicio para policías y Confianza para civiles. Suben jugando y bajan con abusos.
+- **Barra del bando:** Notoriedad para criminales, Servicio para policías y Confianza para civiles **[ya existe en la prueba]**. Suben con las chambas y bajan si te arrestan; cada 25 puntos pagan 3 % más. Falta que bajen por abusos.
 - **Un civil no puede ser arrestado sin falta.** Si un policía multa o golpea sin motivo, pierde Servicio y, si repite, el puesto por un rato.
 - **Buscado de 1 a 5 estrellas** **[ya existe]**. Arrestar a un rango alto paga más que perseguir a un nuevo: así nadie se ensaña con quien empieza.
 - **Diferencia de rango:** noquear a alguien tres rangos abajo no paga.
@@ -203,9 +203,9 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 
 | Parte | Qué hace | Probado en Studio |
 |---|---|---|
-| Gancho | Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí: sube a Luna Parc, y un avance tramposo de 360 studs quedó en 45 |
+| Gancho | Tecla E. Mientras la mantengas no se corta; al soltarla conservas el vuelo. Un marcador junto a la mira enseña las cargas. Jala, balancea y sube a azoteas. Se mueve en el teléfono; el servidor revisa alcance, cargas, pared y velocidad | Sí, y visto en pantalla: 10 cubos con 9 enganches, hasta 33 m/s. Un avance tramposo de 360 studs quedó en 45 |
 | Segundo gancho | Nivel 60, $9,000, tecla R; uno por mano y cargas compartidas | Sí: dos cables a la vez y el servidor revisa cada uno. Falta la tecla y el botón |
-| Rodar y rebotar | X para rodar o barrerse; saltar pegado a una pared rebota, hasta tres veces | Sí por código. Las posturas solo las ve quien juega |
+| Rodar y rebotar | Q (o X) para rodar o barrerse; saltar pegado a una pared rebota, hasta tres veces | Sí por código. Las posturas solo las ve quien juega |
 | Armas de juguete | Puños, bat, chancla, confeti, pintura y chihuahuas. Aguante de 0 a 100; en cero, 3 s en el piso y 8 de protección | Sí, con dos personas simuladas: de 4 a 10 ataques para noquear. La chancla acertó 2 de 4 tiros a 10 m. Falta ver cómo quedan en la mano |
 | Buscado y patrullas | De 1 a 5 estrellas; con dos o más, y pocos Policías, salen patrullas de la máquina. Galeras y fianza crecen con las estrellas | Sí: salieron dos y arrestaron a los 11 s |
 | Taxista | Pasajeros en la banqueta; paga por distancia, tiempo y suavidad | Sí: un viaje pagó $153 |
@@ -214,15 +214,20 @@ Los porcentajes de pago son **supuestos míos** para dimensionar, no un pronóst
 | Doble salto | Se compra en el nivel 8 por $1,200; uno por vuelo | Sí: de 5 a 10.3 studs. Falta probarlo con el botón de saltar |
 | Dinero | Solo lo cambia el servidor | Sí |
 | Encargos | Paquetería con destino al azar; paga por distancia y tiempo | Sí: llegar al instante no paga |
-| Cajas | Gorros, ganchos y mascotas y pinturas, 68 cosas, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
-| Mascotas | Las 24 de las cajas del navegador. La que te pones camina contigo y es la que sale del lanzachihuahuas; en un vehículo no se ve | Sí: aparece en 0.15 s, pisa el suelo y te alcanza. Los colores se revisaron fuera de Studio |
+| Cajas e inventario | Ruleta con el premio al final; lo ganado va a un inventario aparte. Gorros, ganchos, mascotas y pinturas, 68 cosas con foto, probabilidad de cada una a la vista; el sorteo es del servidor | Sí |
+| Mascotas | Las 24 de las cajas del navegador. La que te pones camina contigo y es la que sale del lanzachihuahuas; en moto se sube atrás y te abraza, y en auto va en el techo | Sí: aparece en 0.15 s, pisa el suelo y te alcanza. Los colores se revisaron fuera de Studio |
 | Bandos | Civiles, Barrio y Policías, con cupo y 5 minutos de espera | Sí: con cinco personas, la tercera ya no entra a Barrio ni puede cambiar antes de 5 minutos |
 | Gorros y puntas | Son los de Blender, armados al momento con EditableMesh: no se sube nada a la cuenta | Sí |
 | Autos | Sedán, pickup y combi propios, 12 estacionados; física en el teléfono de quien maneja, velocidad vigilada por el servidor | Sí: arranca, da vuelta y choca (hasta 50 km/h) |
 | Motos | Moto y motoneta propias, 4 estacionadas. Se acuestan en la vuelta con todo y quien maneja, y se levantan solas | Sí: 59 km/h, vueltas a los dos lados y freno. Falta verlas en pantalla |
 | Robo y arresto | Barrio vacía la caja de Luna Parc y lleva el botín a la bodega; un policía pegado 2 segundos lo arresta; galeras 30 s o fianza | Sí, con cinco personas simuladas: arresto a los 2.1 s, y un civil pegado no arresta |
+| Fuga de galeras | Se aflojan cinco barrotes de la ventana mientras el custodio no ve; si te ve, 6 segundos más. Sales con tres estrellas | Sí, y visto en pantalla: fuga completa |
+| Torres de cubos | Dos torres de cubos flotantes, de 130 y 210 m, para subir de gancho en gancho; la cima paga una vez al día | Se subieron 10 de 16 cubos con teclas; falta cobrar una cima |
+| Llamados | Auto descompuesto, persona mareada, auto mal estacionado, caja de la bodega y auto pedido | Paramédico, sí: pagó $73. Los otros cuatro, no |
+| Día y noche | Un día dura 20 minutos, igual para todos; de noche se prenden ventanas, lámparas y faros | Sí, visto en pantalla |
+| Trucos en vehículo | Caballito con Mayús en moto; bajarse en marcha te deja rodando de trapo | Sí, visto en pantalla |
 | Lanzachihuahuas | Tecla 6 lo saca, clic dispara. El servidor calcula el vuelo y a quién avienta: Barrio y Policías entre sí, y a quien dispara; a los civiles no | Sí: 60 pedidos en 3 segundos dieron 3 disparos. Entre bandos rivales empuja 8 m hacia arriba; a un civil, nada |
-| Contrarreloj | Dos recorridos con puntos y tiempo límite; suben el rango de Piloto y pagan de $60 a $140 | Sí: a pie no arranca, en moto termina y paga, y no se repite antes de 60 s. Falta el botón de cercanía en pantalla |
+| Contrarreloj | Dos recorridos con puntos y tiempo límite; suben el rango de Piloto y pagan de $60 a $140 | Sí: a pie no arranca, en moto termina y paga, y no se repite antes de 60 s. Falta el botón de cercanía en pantalla (ahora con F) |
 | Retos | 14, pagan una sola vez | Sí: auto, moto, botín y contrarreloj; los demás, no |
 | Pinturas | Caja con 11 colores lisos para el vehículo que manejas; al bajarte recupera el suyo | Sí |
 | Trampas | Saltar de golpe a la bodega no paga y te regresa; salir y entrar no quita galeras ni la espera de bando | El salto, sí; salir y entrar, no |
