@@ -1,4 +1,6 @@
 // Mascotas del lanzador: ocho perros y ocho gatos esculpidos por raza. Cuerpo y patas van aparte para que corran. Los chihuahuas son mini
+// PARA EL MENÚ (viven en perros.js): J.per.mias() → [{ que: 'calle' | 'caja', id: 'm10', nom: 'Canelo' }], las que te siguen ahora (id sirve para J.caj.fo.img(id)).
+// J.per.desadopta(que) → devuelve la pregunta de confirmación y no hace nada; J.per.desadopta(que, true) → la deja en adopción y devuelve la despedida (también sale como aviso).
 import * as THREE from '../lib/three.module.js'; import { hueso, bola, oreja, par, campo, esculpe, lisa, junta } from './escultor.js';
 const { sin, cos, max, min, abs, hypot } = Math, N = '#231f26', NB = ['#1c0a52', '#d44ae0', '#3f6bff'].map(c => new THREE.Color(c));
 export const neb = (a, b) => { const c = NB[0].clone().lerp(NB[1], a).lerp(NB[2], b * .6); return [c.r, c.g, c.b]; };

@@ -6,6 +6,12 @@ export const COL = {
 };
 const ASF = ['#55545c', '#57565e', '#5c5b62', '#605f65', '#65646a', '#6b696c', '#6f6d6f', '#7a7672', '#77757a', '#b08d5c', '#8a4a44', 0, 0, 0, 0, 0, '#5a5960'];
 const TINTA = '#1b1620';
+const conOrilla = r => (r[0] < 9 || r[0] === 16) && !(r[3] & 2);
+// distancia a la orilla del asfalto (de .75 m adentro a .75 m afuera), guardada en la transparencia del piso (140 a 255; 0 = hoyo):
+// con ella el sombreador dibuja la guarnición nítida a cualquier distancia, sin depender de la resolución de la textura
+export function orilla(D, d, ox, oy, lado, px) { const g = new OffscreenCanvas(px, px).getContext('2d', { alpha: false, willReadFrequently: true }), e = px / lado, X = v => (v / 10 - ox) * e, Y = v => px - (v / 10 - oy) * e, R = (d.r || []).filter(r => !r[4] && conOrilla(r)); g.fillStyle = '#000'; g.fillRect(0, 0, px, px); g.lineJoin = g.lineCap = 'round';
+  for (let k = 1; k <= 12; k++) { const a = .75 - (k - .5) * .125, c = Math.round(k / 12 * 255); g.strokeStyle = `rgb(${c},${c},${c})`; for (const r of R) { const w = r[1] / 10 + 2 * a; if (w < .1) continue; g.lineWidth = w * e; g.beginPath(); for (let i = 5; i < r.length; i += 2) i === 5 ? g.moveTo(X(r[i]), Y(r[i + 1])) : g.lineTo(X(r[i]), Y(r[i + 1])); g.stroke(); } }
+  const M = g.getImageData(0, 0, px, px).data; for (let i = 0; i < M.length; i += 4) D[i + 3] = D[i + 3] < 128 ? 0 : 140 + (M[i] * 115 / 255 | 0); }
 // d: datos del bloque; (ox, oy, lado) ventana en metros dentro del bloque; px: tamaño en pixeles
 export function pintaSuelo(g, d, ox, oy, lado, px, op = {}) {
   const e = px / lado, X = v => (v / 10 - ox) * e, Y = v => px - (v / 10 - oy) * e; const det = e > 1.4, fino = e > 5;
@@ -30,9 +36,9 @@ export function pintaSuelo(g, d, ox, oy, lado, px, op = {}) {
     g.lineWidth = Math.max(.7, w * e); if (guion) g.setLineDash(guion.map(v => v * e)); g.beginPath(); let px0, py0; const n = (a.length - i0) / 2; for (let k = 0; k < n; k++) { const i = i0 + k * 2; const ax = a[k ? i - 2 : i], ay = a[k ? i - 1 : i + 1], bx = a[k < n - 1 ? i + 2 : i], by = a[k < n - 1 ? i + 3 : i + 1]; let dx = bx - ax, dy = by - ay; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const x = X(a[i] - dy * o * 10), y = Y(a[i + 1] + dx * o * 10); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); if (guion) g.setLineDash([]); }
   if (e > .7) { // banqueta, guarnición de tinta, asfalto
     for (const r of R) if (r[0] < 8 && !(r[3] & 2)) { camino(r, 5); g.strokeStyle = r[0] < 2 ? '#a79c7c' : '#d3c9b6'; g.lineWidth = (r[1] / 10 + (r[0] < 2 ? 2.4 : 2.6)) * e; g.stroke(); }
-    if (det) for (const r of R) { camino(r, 5); g.strokeStyle = TINTA; g.lineWidth = (r[1] / 10 + .42) * e; g.stroke(); }
+    if (det) for (const r of R) { if (op.orilla && conOrilla(r)) continue; camino(r, 5); g.strokeStyle = TINTA; g.lineWidth = (r[1] / 10 + .42) * e; g.stroke(); }
   }
-  for (const r of R) { camino(r, 5); g.strokeStyle = r[3] & 2 ? '#b3925f' : r[3] & 8 ? '#a09b93' : ASF[r[0]]; g.lineWidth = Math.max(1, r[1] / 10 * e); g.stroke(); }
+  for (const r of R) { camino(r, 5); g.strokeStyle = r[3] & 2 ? '#b3925f' : r[3] & 8 ? '#a09b93' : ASF[r[0]]; g.lineWidth = Math.max(1, (r[1] / 10 + (op.orilla && conOrilla(r) ? .2 : 0)) * e); g.stroke(); }
   if (det) { g.lineCap = 'butt'; for (const r of R) { if (r[0] > 6 || r[3] & 2) continue; const w = r[1] / 10, k = r[2], uno = r[3] & 1; const L = w / k; if (r[0] === 6) { if (w > 6.2 && !uno) { g.strokeStyle = 'rgba(242,196,60,.75)'; desfase(r, 5, 0, .14, [3, 5]); } continue; }
     if (uno) { g.strokeStyle = '#f3efdf'; for (let i = 1; i < k; i++) desfase(r, 5, -w / 2 + L * i, .16, [4, 6]); if (r[0] < 4) { desfase(r, 5, -w / 2 + .35, .16); g.strokeStyle = '#f2c43c'; desfase(r, 5, w / 2 - .35, .16); } }
     else { g.strokeStyle = '#f2c43c'; if (r[0] < 5) { desfase(r, 5, -.17, .14); desfase(r, 5, .17, .14); } else desfase(r, 5, 0, .15, [3, 4]); g.strokeStyle = '#f3efdf'; for (let i = 1; i < k; i++) if (Math.abs(i - k / 2) > .3) desfase(r, 5, -w / 2 + L * i, .15, [3, 5]); } } }

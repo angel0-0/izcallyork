@@ -7,7 +7,7 @@ const llega = (J, L, va, f) => { const c0 = { ...J.centro() }, no = new Set(), v
 // rampas comprobadas, por si no hay una cerca
 export const FIJAS = [{ x: 2784.6, y: 842.3, g: 3.3876 }, { x: 3906, y: -1410.2, g: 3.8362 }, { x: 3827.7, y: 3661.6, g: 1.0558 }];
 export const IDEAS = [
-  ['rampa', 'Volar en una rampa', J => { const c = J.centro(); let r = cerca(J.ram.L, c); if (!r || hypot(r.x - c.x, r.y - c.y) > 1500) r = cerca(FIJAS, c); const x = r.x - sin(r.g) * 44, y = r.y - cos(r.g) * 44; J.car.fin(); J.enc.cierra(); J.pol.quita(); J.pon('manejar', { exacto: 1, x, y, g: r.g, z: J.mundo.alto(x, y) }); J.salto = 1; J.ram.ya = [Math.floor(r.x / 500), Math.floor(r.y / 500)]; J.aviso('Acelera derecho hacia la rampa.', 4000); }],
+  ['rampa', 'Volar en una rampa', J => J.ram.reto()],
   ['gol', 'Jugar una cascarita', J => { gente(J); llega(J, J.can.L.filter(q => q.k === 0 && q.l > 14), c => pie(J, c.x - c.ex * 4, c.y - c.ey * 4, atan2(c.ex, c.ey)), c => c.P.length === 2); J.aviso('Corre hacia la pelota para patearla.', 4000); }],
   ['canasta', 'Tirar a canasta', J => { const ve = (c, s) => pie(J, c.x + c.ex * (c.l - 5) * s, c.y + c.ey * (c.l - 5) * s, atan2(c.ex * s, c.ey * s)), lado = (c, s) => c.P.some(q => q[0] === 'mB' && ((q[1] - c.x) * c.ex + (q[2] - c.y) * c.ey) * s > 0); llega(J, J.can.L.filter(q => q.k === 1), c => ve(c, 1), c => lado(c, 1) || lado(c, -1) && (ve(c, -1), true)); }],
   ['parque', 'Pasear por un parque', J => { gente(J); llega(J, J.par.L.filter(q => q.j), c => pie(J, c.x + 7, c.y - 7, atan2(-7, 7)), c => c.P.length > 3); }],

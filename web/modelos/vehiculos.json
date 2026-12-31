@@ -522,10 +522,10 @@
   }
  },
  "pulsar.glb": {
-  "largo": 1.956,
-  "ancho": 0.79,
-  "ancho_sin_espejos": 0.79,
-  "alto": 1.184,
+  "largo": 1.969,
+  "ancho": 0.775,
+  "ancho_sin_espejos": 0.775,
+  "alto": 1.244,
   "distancia_ejes": 1.351,
   "via": 0,
   "via_trasera": 0,
@@ -538,25 +538,30 @@
    1.38,
    0.12
   ],
-  "triangulos": 4386,
+  "triangulos": 6008,
   "tipo": "moto",
   "caja_min": [
-   -0.395,
+   -0.388,
    0,
    -0.975
   ],
   "caja_max": [
-   0.395,
-   1.184,
-   0.98
+   0.388,
+   1.244,
+   0.993
+  ],
+  "materiales_extra": [
+   "grafito",
+   "filo",
+   "dorado"
   ],
   "manubrio": {
    "pos": [
     0,
-    0.9,
-    -0.38
+    0.93,
+    -0.36
    ],
-   "inclinacion_x": 0.43,
+   "inclinacion_x": 0.37,
    "gira_en": "y local"
   }
  },

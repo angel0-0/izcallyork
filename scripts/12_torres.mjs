@@ -2,7 +2,7 @@
 // node scripts/12_torres.mjs        → solo cuenta
 // node scripts/12_torres.mjs mueve  → las recorre al lugar libre más cercano y guarda los bloques
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { Red } from '../web/js/red.js';
-const M = path.join(path.dirname(fileURLToPath(import.meta.url)), '../web/mundo'), TD = path.join(M, 't'), mueve = process.argv[2] === 'mueve', T = JSON.parse(fs.readFileSync(path.join(M, 'indice.json'))).T;
+const M = process.env.MUNDO || path.join(path.dirname(fileURLToPath(import.meta.url)), '../web/mundo'), TD = path.join(M, 't'), mueve = process.argv[2] === 'mueve', T = JSON.parse(fs.readFileSync(path.join(M, 'indice.json'))).T;
 const b = fs.readFileSync(path.join(M, 'red.bin')), R = new Red(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), { alto: () => 0 }, []);
 const via = (x, y) => { let v = 99; R.cerca(x, y, 30, (e, i, d) => { if (R.C[e] < 9) v = Math.min(v, d - R.W[e] / 2); }); return v; }, LIBRE = 2.4; // 2.4 m de la orilla de la calle al centro de la torre
 const D = new Map(); for (const f of fs.readdirSync(TD)) { const d = JSON.parse(fs.readFileSync(path.join(TD, f))); D.set(f.slice(0, -5), d); }

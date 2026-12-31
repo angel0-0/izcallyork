@@ -3,7 +3,8 @@
 // Coordenadas locales en metros: x = este, y = norte. Los mosaicos guardan decímetros relativos a su esquina SO.
 import fs from 'fs'; import path from 'path'; import pc from 'polygon-clipping';
 import { RAIZ, DATOS, CAJA, aXY, leer } from './comun.mjs'; import { suelo as aSuelo } from './suelo.mjs';
-const MUNDO = path.join(RAIZ, 'web', 'mundo'); fs.mkdirSync(path.join(MUNDO, 't'), { recursive: true });
+const MUNDO = process.env.MUNDO || path.join(RAIZ, 'web', 'mundo'); // MUNDO=carpeta para generar aparte y comparar antes de pasarlo
+ fs.mkdirSync(path.join(MUNDO, 't'), { recursive: true });
 const t0 = performance.now(), log = (...a) => console.log(((performance.now() - t0) / 1000).toFixed(1) + 's', ...a);
 const T = 500, PASO = 25;
 let _s = 1234567; const azar = () => ((_s = Math.imul(_s ^ (_s >>> 15), 2246822507) + 0x9e3779b9 | 0), ((_s ^ (_s >>> 13)) >>> 0) / 4294967296);

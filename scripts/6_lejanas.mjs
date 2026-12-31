@@ -1,6 +1,6 @@
 // Texturas para ver la ciudad de lejos: 2 km por imagen, con los techos pintados
 import fs from 'fs'; import path from 'path'; import { createCanvas } from '@napi-rs/canvas'; import { RAIZ } from './comun.mjs'; import { pintaSuelo } from '../web/js/pintar.js';
-const M = path.join(RAIZ, 'web', 'mundo'), I = JSON.parse(fs.readFileSync(path.join(M, 'indice.json'))), N = 4, PX = 128; fs.mkdirSync(path.join(M, 'l'), { recursive: true });
+const M = process.env.MUNDO || path.join(RAIZ, 'web', 'mundo'), I = JSON.parse(fs.readFileSync(path.join(M, 'indice.json'))), N = 4, PX = 128; fs.mkdirSync(path.join(M, 'l'), { recursive: true });
 const TE = ['#c4b298', '#be6a4e', '#cec8bc', '#b4967c', '#d6cec0', '#a6a09a'], NA = ['#ced2d4', '#e2e0d6', '#96b0c6', '#c4c8be', '#d6c4a0', '#b0bac4', '#ececea'];
 const techos = b => { const h = Math.abs(b[3] * 7919 + b[4] * 104729); return b[0] === 3 ? NA[h % 7] : b[0] === 6 ? '#d6d6d0' : TE[h % 6]; };
 let n = 0, by = 0; const sup = [];

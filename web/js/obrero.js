@@ -1,7 +1,7 @@
 // Obrero: arma la geometría y el suelo de cada bloque sin frenar el juego
 import earcut from '../lib/earcut.js';
 import { Relieve } from './relieve.js';
-import { pintaSuelo } from './pintar.js';
+import { pintaSuelo, orilla } from './pintar.js';
 const T = 500; let R, base, LUG = [];
 const dentro = (P, x, y) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 const toca = (P, x, y, l) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of P) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return a < x + l && c > x && b < y + l && d > y; };
@@ -74,8 +74,8 @@ let RED; const redes = async (i, j) => { RED ||= fetch(base + 'canchas.json').th
 onmessage = async ({ data: m }) => {
   if (m.tipo === 'inicio') { R = new Relieve(m.relieve); base = m.base; LUG = m.lugares || []; return; }
   try { const [d, red] = await Promise.all([datos(m.i, m.j), redes(m.i, m.j)]); const cv = new OffscreenCanvas(m.px, m.px), g = cv.getContext('2d', { alpha: LUG.some(l => l.hoyos.some(P => toca(P, m.i * T, m.j * T, T))), willReadFrequently: true }), crudo = () => g.getImageData(0, 0, m.px, m.px).data.buffer; // bytes crudos: suben a la tarjeta 4 veces más rápido que un ImageBitmap
-    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j, redes: red }); r.hueco = hueco(g, m.i * T, m.j * T, T, m.px); r.mapa = crudo(); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.tinN, r.linN, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
-    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b, redes: red }); const h = hueco(g, m.i * T + m.a * 125, m.j * T + m.b * 125, 125, m.px); const b = crudo(); postMessage({ id: m.id, r: { mapa: b, hueco: h } }, [b]); }
+    if (m.tipo === 'bloque') { const r = bloque(d, m.i, m.j); pintaSuelo(g, d, 0, 0, T, m.px, { semilla: m.i * 91 + m.j, redes: red, orilla: 1 }); r.hueco = hueco(g, m.i * T, m.j * T, T, m.px); r.mapa = crudo(); orilla(new Uint8Array(r.mapa), d, 0, 0, T, m.px); const tr = [r.mapa]; for (const v of [...Object.values(r.m), r.tin, r.lin, r.tinN, r.linN, r.arb, r.pos, r.tor, r.col.L, r.col.ini, r.col.ids, r.cir.L, r.cir.ini, r.cir.ids]) tr.push(v.buffer); postMessage({ id: m.id, r }, tr); }
+    else { pintaSuelo(g, d, m.a * 125, m.b * 125, 125, m.px, { semilla: m.i * 911 + m.j * 37 + m.a * 5 + m.b, redes: red, orilla: 1 }); const h = hueco(g, m.i * T + m.a * 125, m.j * T + m.b * 125, 125, m.px); const b = crudo(); orilla(new Uint8Array(b), d, m.a * 125, m.b * 125, 125, m.px); postMessage({ id: m.id, r: { mapa: b, hueco: h } }, [b]); }
   } catch (e) { postMessage({ id: m.id, error: String(e.stack || e) }); }
 };
 export { colorTecho, semillaDe };
