@@ -1,6 +1,6 @@
 // Física de vehículos: cuerpo con cabeceo y balanceo, suspensión por rueda, llantas con adherencia combinada y motor con caja automática.
 // Ejes: x este, y norte, z arriba. Rumbo g en radianes, 0 = norte, positivo a la derecha.
-const G = 9.81, sg = Math.sign, abs = Math.abs, lim = (v, a, b) => v < a ? a : v > b ? b : v;
+const G = 9.81, GM = G * 1.9, AM = 1.7, /* moto de juego: con la misma inclinación gira más que una de verdad, y sus llantas lo aguantan */ sg = Math.sign, abs = Math.abs, lim = (v, a, b) => v < a ? a : v > b ? b : v;
 export const TIPOS = {
   sedan: { n: 'Sedán', hp: 125, m: 1280, tr: 'd', gr: 1.02, vm: 190, rl: 6400, giro: 35, rig: 1 },
   vocho: { n: 'Vochito', hp: 54, m: 830, tr: 't', gr: .92, vm: 135, rl: 4900, giro: 36, rig: .8, cx: .48 },
@@ -37,23 +37,23 @@ export class Vehiculo {
     this.cd = .5 * 1.2 * (t.cx || .36) * W * H * .84 * (this.moto ? .6 : 1); this.mu = t.gr; }
   pon(x, y, g, z) { this.x = x; this.y = y; this.g = g; this.vx = this.vy = this.vz = this.w = this.pit = this.vp = this.rol = this.vr = this.incl = this.vi = this.cae = this.lb = this.dir = 0; this.z = z ?? this.w0.piso(x, y, 1e9); this.marcha = 1; for (const r of this.rued) { r.om = 0; r.gz = null; } }
   // ajustes de quien maneja: llantas (normal, total, drift), velocidad máxima en km/h (0 = la del vehículo) y cambios manuales
-  ajusta({ llantas = 'normal', tope = 0, cambios = 'auto', tc = true } = {}) { const nd = this.moto ? 1 : 2, [kd, kt, ks] = { total: [2.6, 2.8, .52], drift: [1.12, .70, 1.4] }[llantas] || [1, 1, 1], e = lim(tope / this.t.vm, 1, 3); this.lla = llantas; this.kd = kd; this.kt = this.moto && llantas === 'drift' ? .88 : kt; this.ks = ks; this.man = cambios === 'manual'; this.tc = llantas === 'drift' ? false : tc; for (const r of this.rued) { r.mot0 ??= r.mot; r.mot = llantas === 'drift' ? (r.d ? 0 : 1 / nd) : r.mot0; } this.rel0 ??= this.rel; this.rel = this.rel0.map(v => v / e); this.fT = e ** 3; this.fcd = 1; this.vmax = tope ? tope / 3.6 : 1e9; if (!this.man && this.marcha > this.rel.length) this.marcha = this.rel.length; return this; }
+  ajusta({ llantas = 'normal', tope = 0, cambios = 'auto', tc = true } = {}) { const nd = this.moto ? 1 : 2, [kd, kt, ks] = { total: [2.6, 2.8, .52], drift: [1.12, .70, 1.4] }[llantas] || [1, 1, 1], e = lim(tope / this.t.vm, 1, 3); this.lla = llantas; const am = this.moto && kd < 2 ? AM : 1; this.kd = kd * am; this.kt = (this.moto && llantas === 'drift' ? .88 : kt) * am; this.ks = ks; this.man = cambios === 'manual'; this.tc = llantas === 'drift' ? false : tc; for (const r of this.rued) { r.mot0 ??= r.mot; r.mot = llantas === 'drift' ? (r.d ? 0 : 1 / nd) : r.mot0; } this.rel0 ??= this.rel; this.rel = this.rel0.map(v => v / e); this.fT = e ** 3; this.fcd = 1; this.vmax = tope ? tope / 3.6 : 1e9; if (!this.man && this.marcha > this.rel.length) this.marcha = this.rel.length; return this; }
   // cambio manual: +1 sube, -1 baja; en primera y casi detenido, bajar mete reversa. Devuelve false si el motor se pasaría de vueltas
   cambia(d) { const n = this.marcha, wr = this.t.rl * Math.PI / 30, om = abs(this.v) / this.R; if (d > 0) { if (n < 0) { if (this.v < -2.5) return false; this.marcha = 1; } else if (n < this.rel.length) this.marcha++; else return false; } else if (n === 1) { if (this.v > 1.5) return false; this.marcha = -1; } else if (n > 1) { if (om * this.rel[n - 2] > wr * 1.1) return false; this.marcha--; } else return false; this.camb = .26; return true; }
   // Moto: para dar vuelta primero se acuesta. El manillar pide una inclinación y la moto llega a ella con su peso (resorte con inercia);
   // la dirección sale de lo acostada que ya va. Al soltar se levanta sola, más rápido con gas; frenar acostada le quita agarre.
   inclina(dt, c, vf, vl, V, amax, mx, rev, ayuda) {
-    const t = this.t, LM = t.inc || .8, li = this.incl, al = abs(li), ag = t.agil || 6, d = c.dir || 0;
+    const t = this.t, LM = (t.inc || .8) * .86, li = this.incl, al = abs(li), ag = t.agil || 6, d = c.dir || 0;
     if (this.cae > 0) { this.cae -= dt; const ob = this.cae > .7 ? sg(li || 1) * 1.36 : 0; this.vi += (ob - li) * (ob ? 60 : 30) * dt - this.vi * (ob ? 11 : 10) * dt; this.incl += this.vi * dt; if (this.cae > .7 && V > 1) this.cae = Math.max(this.cae, .75); if (tocaPiso(this)) { const k = Math.max(0, 1 - 6.2 * dt / Math.max(V, .5)); this.vx *= k; this.vy *= k; } return 0; }
-    const v2 = V * V, tope = Math.min(LM, Math.atan(v2 * Math.tan(mx) / (this.E * G))), pide = lim(Math.atan(v2 * Math.tan(d * amax) / (this.E * G)), -tope, tope);
+    const v2 = V * V, tope = Math.min(LM, Math.atan(v2 * Math.tan(mx) * .8 / (this.E * GM))), pide = lim(Math.atan(v2 * Math.tan(d * amax) / (this.E * GM)), -tope, tope);
     const vuelve = abs(pide) < al - .02 || pide * li < 0, w0 = ag / (1 + V / 95) * (vuelve ? .50 + .16 * this.gas : 1) * (V < 7 ? .7 + V * .043 + (vuelve ? .3 : 0) : 1), z = vuelve ? .92 : .86;
     // cuando la llanta delantera ya no da, la gravedad la sigue acostando
-    const falta = V > 5 ? lim(Math.tan(li) * G - V * this.w, -6, 6) * sg(li) : 0, hunde = this.derrape > .05 && falta > 0 ? sg(li) * falta * .55 * this.derrape : 0;
+    const falta = V > 5 ? lim(Math.tan(li) * GM - V * this.w, -6, 6) * sg(li) : 0, hunde = this.derrape > .05 && falta > 0 ? sg(li) * falta * .55 * this.derrape : 0;
     this.vi += (w0 * w0 * (pide - li) - 2 * z * w0 * this.vi + hunde) * dt; this.incl = lim(li + this.vi * dt, -1.25, 1.25);
     // carga del freno estando acostada: entra rápido y se va poco a poco
     const L = lim((al - .16) / .5, 0, 1), ob = L * Math.max(this.fre, c.mano ? .8 : 0) * (V > 5 ? 1 : 0); this.lb += (ob - this.lb) * Math.min(1, dt * (ob > this.lb ? 5 : 2.2)); this.ries = Math.max(0, (this.ries || 0) + ((this.lb > .68 && this.derrape > .25 ? 1 : -1.6)) * dt); if (this.caidas && this.ries > 1.2 && V > 7) { this.cae = 2.1; this.ries = 0; this.lb = 0; this.golpe = Math.max(this.golpe, .35); return this.dir; }
     if (rev || vf < 0) return lim(d * mx, -mx, mx);
-    const wq = G * Math.tan(this.incl) / Math.max(V, 1.5), gira = lim(Math.atan(this.E * wq / Math.max(V, 1.5)) + lim(wq - this.w, -.7, .7) * .2 * (1 - .7 * this.lb) + ayuda * .8, -mx, mx), b = lim((V - 2) / 4, 0, 1); return d * mx * (1 - b) + gira * b;
+    const wq = GM * Math.tan(this.incl) / Math.max(V, 1.5), gira = lim(Math.atan(this.E * wq / Math.max(V, 1.5)) + lim(wq - this.w, -.7, .7) * .2 * (1 - .7 * this.lb) + ayuda * .8, -mx, mx), b = lim((V - 2) / 4, 0, 1); return d * mx * (1 - b) + gira * b;
   }
   get v() { return this.vx * Math.sin(this.g) + this.vy * Math.cos(this.g); }
   giroMax(v2) { return Math.min(this.t.giro * Math.PI / 180, Math.atan(this.E * this.mu * (this.kd || 1) * CL.agarre * G * 1.12 * (this.ks || 1) / Math.max(9, v2)) + (this.moto && !this.ia ? 0 : .045)); }
